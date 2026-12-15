@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v164 – Persistent Cloud Connection</title>
+<title>Weekly Gantt Manpower Planner v165 – Team Dashboard</title>
 <style>
 :root{
   --bg:#0f1115; --panel:#171a21; --panel2:#1d222b; --text:#f2f4f7; --muted:#9aa3b2;
@@ -5388,8 +5388,54 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #ghToolbar #ghBadge[data-status="busy"]{color:#bddaff}
 
 </style>
+<style>
+.td-shell{color:#e5edf6;background:#101720;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.35;font-size:13px}
+.td-shell *{box-sizing:border-box}
+.td-shell h1,.td-shell h2,.td-shell h3{margin:0;color:#e5edf6;font-weight:750}
+.td-shell h1{font-size:20px}.td-shell h2{font-size:15px}.td-shell h3{font-size:15px}
+.td-shell small,.td-muted{color:#a6b5c8;font-size:11px}
+.td-shell button,.td-shell select,.td-shell input{font-family:inherit;border:1px solid #3c4d63;background:#1a2635;color:#e5edf6;border-radius:6px;font-size:12px;padding:7px 9px;max-width:100%}
+.td-shell button{cursor:pointer}.td-shell button:hover{background:#283b52}
+.td-shell button:disabled{opacity:.5;cursor:default}
+.td-filterbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.td-filterbar label,.td-shell .td-field{display:grid;gap:4px;color:#a6b5c8;font-size:11px}
+.td-filterbar select{min-width:126px}.td-updated{margin-left:auto}
+.td-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.td-card{background:#182331;border:1px solid #2b3b50;border-radius:9px;padding:13px;margin-bottom:12px;min-width:0}
+.td-kpis .td-card{margin:0}.td-kpis strong{display:block;font-size:27px;line-height:1.2;margin-top:5px;letter-spacing:-.5px;color:#eaf1fb}
+.td-sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.td-nav{display:flex;gap:4px}.td-nav button{padding:4px 8px}
+.td-roadscroll{overflow-x:auto}.td-roadinner{min-width:720px}
+.td-roadrow{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:8px;min-height:29px}
+.td-roadhead{min-height:28px;font-size:10px;color:#a6b5c8}
+.td-weeks{display:grid;grid-template-columns:repeat(12,1fr);text-align:center;font-size:10px}
+.td-track{height:23px;position:relative;border-radius:4px;background:repeating-linear-gradient(90deg,#111a25 0,#111a25 calc(8.3333% - 1px),#2c3a4c calc(8.3333% - 1px),#2c3a4c 8.3333%)}
+.td-roadbar{position:absolute;inset-block:2px;overflow:hidden;white-space:nowrap;background:color-mix(in srgb,var(--td-color) 29%,#172434);border:1px solid var(--td-color);color:#f1f6ff;display:flex;align-items:center;padding:0 6px;font-size:10px;border-radius:4px;font-weight:650}
+.td-shell .td-projectlink{border:0;background:transparent;text-align:left;padding:5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.td-projectgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:10px}
+.td-projectcard{margin:0;border-top:2px solid var(--td-color);display:flex;flex-direction:column;gap:10px}
+.td-projecthead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.td-projecthead h3{overflow-wrap:anywhere}
+.td-tag{font-size:10px;border:1px solid #42546c;border-radius:99px;background:#25354a;color:#c9d9ed;padding:3px 8px;white-space:nowrap;font-weight:650}
+.td-now{color:#a8e7c6;border-color:#397454;background:#18382d}
+.td-roster-group{padding-top:8px;border-top:1px solid #2c3b4c}
+.td-roster-heading{font-size:11px;font-weight:700;color:#acc3de;display:flex;justify-content:space-between;margin-bottom:6px}
+.td-chips{display:flex;flex-wrap:wrap;gap:5px}
+.td-person{background:#1e2c3d;border:1px solid #36495f;border-radius:5px;padding:4px 6px;font-size:11px}
+.td-person small{font-size:9px;color:#9baec6}.td-active-person{border-color:#44846c;background:#1c3b35}
+.td-marker{border-left:2px solid var(--td-color);margin:3px 6px 3px 0;display:inline-block;padding:3px 6px;background:#111c28;border-radius:3px;font-size:10px;color:#b4c1d2}.td-marker b{color:var(--td-color)}
+.td-schedule{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #2c3b4c}.td-schedule div{flex:1}.td-schedule small{display:block}.td-dot{width:7px;height:7px;border-radius:99px;flex:none}
+#tdPreview{padding:0;background:#101720;border:1px solid #3d4e66;border-radius:12px;width:min(1180px,96vw);max-width:96vw;max-height:93vh;overflow:auto}
+#tdPreview::backdrop{background:#000b}.td-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#141f2d;padding:12px 16px;border-bottom:1px solid #2c3c50;gap:10px;flex-wrap:wrap}
+.td-top-actions{display:flex;gap:6px;flex-wrap:wrap}.td-main{padding:14px 16px 18px}
+@media(max-width:600px){.td-main{padding:10px}.td-kpis{gap:5px}.td-card{padding:10px}.td-kpis strong{font-size:22px}.td-kpis small{font-size:10px}.td-updated{margin:0;width:100%}}
+
+</style>
 </head>
 <body>
+<dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
+  <div class="td-top"><div><h1 id="tdPreviewTitle">Team Dashboard</h1><small>Local preview · read-only · confirmed projects and booked artists</small></div><div class="td-top-actions"><button type="button" id="tdRefresh">Refresh</button><button type="button" id="tdClose">Close</button></div></div>
+  <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
+</dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
 <h3 id="ghTitle">GitHub Cloud Sync</h3>
 <p>Repository remembered on this device; token is never stored by the planner. Connect again after reopening the tab.</p>
@@ -5512,6 +5558,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxUndo"></span>
         <button type="button" class="btn cx-only cx-trigger " data-cx-panel="cxFile" aria-expanded="false" aria-controls="cxFile">File</button><button type="button" class="btn cx-only cx-trigger primary" id="cxNewBtn" data-cx-panel="cxNew" aria-expanded="false" aria-controls="cxNew">+ New</button>
         <span class="cx-only" id="cxAdd"></span>
+        <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <span id="ghToolbar" role="group" aria-label="Cloud controls">
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
@@ -6351,7 +6398,7 @@ function cxInit(){
 }
 
 const PRIOR_KEY='weeklyGanttManpower_demo_v46_multi_artist_assign';
-const KEY='weeklyGanttManpower_v164_persistent_cloud';
+const KEY='weeklyGanttManpower_v165_team_dashboard';
 const SIDEBAR_COLLAPSE_KEY='weeklyGanttManpower_sidebar_collapsed_v1';
 const PEOPLE_GROUP_PROJECT_KEY='weeklyGanttManpower_people_group_project_v1';
 const TENTATIVE_SCENARIO_KEY='weeklyGanttManpower_tentative_scenario_v1';
@@ -6757,7 +6804,7 @@ function normalizeState(data){
 function load(){
   let data;
   try{
-    const x=localStorage.getItem(KEY)||localStorage.getItem('weeklyGanttManpower_v163_github_cloud_sync')||localStorage.getItem('weeklyGanttManpower_v162_clean_markers')||localStorage.getItem('weeklyGanttManpower_v161_timeline_markers')||localStorage.getItem('weeklyGanttManpower_v160_simplified')||localStorage.getItem('weeklyGanttManpower_v159_unified_heatmap')||localStorage.getItem('weeklyGanttManpower_v158_actual_used')||localStorage.getItem('weeklyGanttManpower_v157_compact')||localStorage.getItem('weeklyGanttManpower_v156_unified')||localStorage.getItem(PRIOR_KEY);
+    const x=localStorage.getItem(KEY)||localStorage.getItem('weeklyGanttManpower_v164_persistent_cloud')||localStorage.getItem('weeklyGanttManpower_v163_github_cloud_sync')||localStorage.getItem('weeklyGanttManpower_v162_clean_markers')||localStorage.getItem('weeklyGanttManpower_v161_timeline_markers')||localStorage.getItem('weeklyGanttManpower_v160_simplified')||localStorage.getItem('weeklyGanttManpower_v159_unified_heatmap')||localStorage.getItem('weeklyGanttManpower_v158_actual_used')||localStorage.getItem('weeklyGanttManpower_v157_compact')||localStorage.getItem('weeklyGanttManpower_v156_unified')||localStorage.getItem(PRIOR_KEY);
     data=x?JSON.parse(x):JSON.parse(JSON.stringify(defaultState));
   }catch(e){
     data=JSON.parse(JSON.stringify(defaultState));
@@ -15707,14 +15754,14 @@ async function ghSave(){
   const r=await ghRemote(c),remoteSha=r?r.sha:null;
   ghStateStatus(r);
   if(ghBase===undefined||ghBase!==remoteSha)throw Error('Save blocked: cloud version changed or has not been loaded. Load latest first; export your local edits if needed.');
-  if(r&&ghSavedText===before){ghSay('Already up to date. No new commit.');return;}
+  if(r&&ghSavedText===before){await tdAfterCloudSave(before,c,r.sha,'Main already up to date.');return;}
   if(ghText()!==before||scenario||hmInlineEdit)throw Error('Local plan changed during request. Retry save.');
   if(!r&&!confirm('Create the first JSON backup in the private repository '+c.repo+'?'))throw Error('Save cancelled.');
   const body={message:'Update manpower plan '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
   const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
   if(!out?.content?.sha){ghBase=undefined;throw Error('Unexpected GitHub response. Check / load cloud before retrying.');}
   ghBase=out.content.sha;ghSavedText=before;ghRemoteStatus='ready';ghRememberBaseline();
-  ghSay(ghText()===before?'Saved to GitHub · '+new Date().toLocaleTimeString():'Saved snapshot · newer local changes are not uploaded.');
+  await tdAfterCloudSave(before,c,ghBase,ghText()===before?'Saved to GitHub · '+new Date().toLocaleTimeString():'Saved snapshot · newer local changes are not uploaded.');
 }
 async function ghVersions(){
   const c=ghConnection;await ghPrivate(c);
@@ -15746,6 +15793,136 @@ $('#ghHistory').addEventListener('change',ghControls);
 $('#ghRestore').addEventListener('click',()=>ghTask(()=>ghLoad($('#ghHistory').value)));
 $('#ghAuto').addEventListener('change',ghStartCheck);
 $('#ghRecovery').addEventListener('click',()=>{const s=cxRead(ghBackupKey,'');if(!s){ghSay('No local recovery copy yet.');return;}downloadTextFile('manpower_before_cloud_load.json',s,'application/json');});
+
+const TD_KIND='manpower-team-dashboard-v1';
+const tdEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tdDay=d=>new Date(d+'T00:00:00Z');
+const tdISO=d=>d.toISOString().slice(0,10);
+const tdAdd=(d,n)=>tdISO(new Date(+tdDay(d)+n*86400000));
+const tdDiff=(a,b)=>Math.round((+tdDay(b)-+tdDay(a))/86400000);
+const tdToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const tdMonday=d=>tdAdd(d,-((tdDay(d).getUTCDay()+6)%7));
+const tdDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(+tdDay(d))&&tdISO(tdDay(d))===d;
+const tdOverlap=(a,b,c,d)=>a<=d&&b>=c;
+const tdFmt=d=>tdDate(d)?tdDay(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}):'—';
+const tdColor=x=>/^#[0-9a-f]{6}$/i.test(x||'')?x:'#6c9be8';
+const tdRoleRank=x=>['Head of','Supervisor','Lead','Senior','Mid','Junior','Outsource'].indexOf(x);
+const tdSortPeople=(a,b)=>(tdRoleRank(a.role)<0?99:tdRoleRank(a.role))-(tdRoleRank(b.role)<0?99:tdRoleRank(b.role))||a.name.localeCompare(b.name);
+function tdValid(x){
+  if(!x||x.kind!==TD_KIND||!Array.isArray(x.projects)||!Array.isArray(x.people)||!Array.isArray(x.bookings))throw Error('Not a Team Dashboard snapshot.');
+  if(x.projects.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!tdDate(p.start)||!tdDate(p.end)||p.start>p.end||!Array.isArray(p.markers)||p.markers.some(m=>!m||typeof m.name!=='string'||!tdDate(m.start)||!tdDate(m.end)||m.start>m.end))||x.people.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!['Layout','Animation'].includes(p.department)||typeof p.role!=='string')||x.bookings.some(a=>!a||typeof a.personId!=='string'||typeof a.projectId!=='string'||!tdDate(a.start)||!tdDate(a.end)||a.start>a.end))throw Error('Invalid Team Dashboard data.');
+  return x;
+}
+function tdRender(snapshot,root,opts={}){
+  tdValid(snapshot);
+  const day=tdToday(),dept=opts.dept||'all',selected=opts.person||'',proj=opts.project||'all',offset=Number(opts.offset)||0;
+  const pmap=new Map(snapshot.projects.map(p=>[p.id,p])),amap=new Map(snapshot.people.map(p=>[p.id,p]));
+  const persons=snapshot.people.filter(p=>dept==='all'||p.department===dept).sort(tdSortPeople),ids=new Set(persons.map(p=>p.id));
+  const eligible=snapshot.bookings.filter(a=>ids.has(a.personId)&&pmap.has(a.projectId)&&a.end>=day);
+  const allProjects=snapshot.projects.filter(p=>p.end>=day||eligible.some(a=>a.projectId===p.id)).sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
+  const projects=allProjects.filter(p=>(proj==='all'||p.id===proj)&&(dept==='all'||eligible.some(a=>a.projectId===p.id)||p.markers.some(m=>m.dept===dept)));
+  const pids=new Set(projects.map(p=>p.id));
+  const bookings=eligible.filter(a=>pids.has(a.projectId));
+  const active=projects.filter(p=>p.start<=day&&p.end>=day);
+  const activePeople=new Set(bookings.filter(a=>a.start<=day&&a.end>=day).map(a=>a.personId));
+  const from=tdAdd(tdMonday(day),offset*7),to=tdAdd(from,83);
+  const fmtRegion=(s,e)=>tdFmt(s)+' – '+tdFmt(e);
+  const opt=(a,sel)=>'<option value="'+tdEsc(a.id)+'"'+(sel===a.id?' selected':'')+'>'+tdEsc(a.name)+'</option>';
+  const status=a=>a.start<=day&&a.end>=day?'Now':a.start>day?'Upcoming':'Past';
+  const roadmap=projects.filter(p=>tdOverlap(p.start,p.end,from,to)).map(p=>{
+    const start=Math.max(0,tdDiff(from,p.start)),end=Math.min(83,tdDiff(from,p.end)),left=start/84*100,width=(end-start+1)/84*100;
+    return '<div class="td-roadrow"><button type="button" class="td-projectlink" data-td-project="'+tdEsc(p.id)+'">'+tdEsc(p.name)+'</button><div class="td-track"><div class="td-roadbar" style="left:'+left+'%;width:'+width+'%;--td-color:'+tdColor(p.color)+'" title="'+tdEsc(fmtRegion(p.start,p.end))+'">'+tdEsc(p.name)+'</div></div></div>';
+  }).join('');
+  const monthTicks=Array.from({length:12},(_,i)=>'<span>'+tdEsc(tdDay(tdAdd(from,i*7)).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}))+'</span>').join('');
+  const me=amap.get(selected);
+  const my=me?bookings.filter(a=>a.personId===me.id).sort((a,b)=>a.start.localeCompare(b.start)):[];
+  const myRows=my.map(a=>'<div class="td-schedule"><span class="td-dot" style="background:'+tdColor(pmap.get(a.projectId).color)+'"></span><div><strong>'+tdEsc(pmap.get(a.projectId).name)+'</strong><small>'+tdEsc(fmtRegion(a.start,a.end))+'</small></div><span class="td-tag '+(status(a)==='Now'?'td-now':'')+'">'+status(a)+'</span></div>').join('');
+  const roster=projects.map(p=>{
+    const rows=bookings.filter(a=>a.projectId===p.id),peopleById=new Map();
+    for(const a of rows){const curr=peopleById.get(a.personId)||false;peopleById.set(a.personId,curr||(a.start<=day&&a.end>=day));}
+    const groups=['Layout','Animation'].map(d=>{
+      if(dept!=='all'&&dept!==d)return '';
+      const list=[...peopleById.keys()].map(i=>amap.get(i)).filter(v=>v?.department===d).sort(tdSortPeople);
+      return '<div class="td-roster-group"><div class="td-roster-heading">'+d+' <span>'+list.length+'</span></div><div class="td-chips">'+(list.map(v=>'<span class="td-person '+(peopleById.get(v.id)?'td-active-person':'')+'" title="'+tdEsc(v.role+(peopleById.get(v.id)?' · Booked now':' · Upcoming'))+'">'+tdEsc(v.name)+' <small>'+tdEsc(v.role)+'</small></span>').join('')||'<span class="td-muted">No current or upcoming booking</span>')+'</div></div>';
+    }).join('');
+    const marks=p.markers.filter(m=>m.end>=day&&(dept==='all'||m.dept===dept)).sort((a,b)=>a.start.localeCompare(b.start));
+    return '<article class="td-card td-projectcard" style="--td-color:'+tdColor(p.color)+'"><div class="td-projecthead"><div><h3>'+tdEsc(p.name)+'</h3><small>'+tdEsc(fmtRegion(p.start,p.end))+'</small></div><span class="td-tag">'+(p.start>day?'Upcoming':p.end<day?'Booking continues':'Active')+'</span></div>'+groups+(marks.length?'<div class="td-markers"><div class="td-roster-heading">Timeline markers</div>'+marks.map(m=>'<span class="td-marker" style="--td-color:'+tdColor(m.color)+'" title="'+tdEsc(m.dept)+'"><b>'+tdEsc(m.name)+'</b> '+tdEsc(fmtRegion(m.start,m.end))+'</span>').join('')+'</div>':'')+'</article>';
+  }).join('');
+  root.innerHTML='<div class="td-filterbar"><label>Department<select data-td-filter="dept"><option value="all">All departments</option><option value="Layout"'+(dept==='Layout'?' selected':'')+'>Layout</option><option value="Animation"'+(dept==='Animation'?' selected':'')+'>Animation</option></select></label><label>Project<select data-td-filter="project"><option value="all">All projects</option>'+allProjects.map(p=>opt(p,proj)).join('')+'</select></label><label>My schedule<select data-td-filter="person"><option value="">Choose artist</option>'+persons.map(p=>opt(p,selected)).join('')+'</select></label><span class="td-muted td-updated">Updated '+tdEsc(snapshot.updatedAt?new Date(snapshot.updatedAt).toLocaleString():'—')+'</span></div><div class="td-kpis"><div class="td-card"><small>Team members</small><strong>'+persons.length+'</strong></div><div class="td-card"><small>Active projects</small><strong>'+active.length+'</strong></div><div class="td-card"><small>Booked now</small><strong>'+activePeople.size+'</strong></div></div><section class="td-card td-roadmap"><div class="td-sectionhead"><h2>Project roadmap</h2><div class="td-nav"><button type="button" data-td-nav="-12" title="Previous 12 weeks">‹</button><button type="button" data-td-nav="0">Today</button><button type="button" data-td-nav="12" title="Next 12 weeks">›</button></div></div><div class="td-roadscroll"><div class="td-roadinner"><div class="td-roadrow td-roadhead"><b>Project</b><div class="td-weeks">'+monthTicks+'</div></div>'+(roadmap||'<p class="td-muted">No projects in this range.</p>')+'</div></div></section>'+(me?'<section class="td-card"><h2>'+tdEsc(me.name)+' · My schedule</h2>'+(myRows||'<p class="td-muted">No current or upcoming booking for these filters.</p>')+'</section>':'')+'<div class="td-sectionhead"><h2>Project teams</h2><span class="td-muted">Current and upcoming bookings</span></div><div class="td-projectgrid">'+(roster||'<p class="td-muted">No matching projects.</p>')+'</div>';
+}
+function tdBind(root,getSnapshot,opts){
+  const refresh=()=>{const x=getSnapshot();if(x)tdRender(x,root,opts);};
+  root.addEventListener('change',e=>{const k=e.target?.dataset?.tdFilter;if(!['dept','project','person'].includes(k))return;opts[k]=e.target.value;if(k==='dept')opts.person='';refresh();});
+  root.addEventListener('click',e=>{const nav=e.target.closest?.('[data-td-nav]'),project=e.target.closest?.('[data-td-project]');if(nav){const n=Number(nav.dataset.tdNav);opts.offset=n===0?0:Math.max(-104,Math.min(104,(opts.offset||0)+n));refresh();}else if(project){opts.project=project.dataset.tdProject;refresh();}});
+  return refresh;
+}
+
+// Team snapshot contains only an explicit shareable allowlist. No plan HC,
+// capacity, leave, employment dates, private notes, tentative or archived shows.
+const tdTeamConfigKey='wg.v165.team.config';
+let tdPreviewData=null,tdLastSyncMessage="";
+const tdOpts={department:'all',dept:'all',project:'all',person:'',offset:0};
+function tdBuild(source,day=tdToday()){
+  const activePeople=(source.people||[]).filter(p=>['Layout','Animation'].includes(p.department)&&p.role!=='Outsource'&&!['inactive','resigned','terminated','archived'].includes(String(p.employmentStatus||'').toLowerCase())&&(!tdDate(p.lastWorkingDay)||p.lastWorkingDay>=day)&&(!tdDate(p.contractEnd)||p.contractEnd>=day));
+  const people=activePeople.map(p=>({id:String(p.id),name:String(p.name||''),department:p.department,role:String(p.role||'')}));
+  const ids=new Set(people.map(p=>p.id));
+  const rawBookings=(source.assignments||[]).filter(a=>ids.has(String(a.personId))&&tdDate(a.start)&&tdDate(a.end)&&a.start<=a.end&&a.end>=day&&(Number(a.fte)>0||Number(a.otHours)>0));
+  const bookedProjects=new Set(rawBookings.map(a=>String(a.projectId)));
+  const projects=(source.projects||[]).filter(p=>projectStatus(p)==='confirmed'&&tdDate(p.start)&&tdDate(p.end)&&p.start<=p.end&&(p.end>=day||bookedProjects.has(String(p.id)))).map(p=>({id:String(p.id),name:String(p.name||''),start:p.start,end:p.end,color:tdColor(p.color),markers:tmList(p).filter(m=>m.end>=day).map(m=>({name:m.name,dept:m.dept,start:m.start,end:m.end,color:tdColor(m.color)}))}));
+  const projectIds=new Set(projects.map(p=>p.id));
+  const seen=new Set(),bookings=[];
+  for(const a of rawBookings){const x={personId:String(a.personId),projectId:String(a.projectId),start:a.start,end:a.end};if(!projectIds.has(x.projectId))continue;const key=JSON.stringify(x);if(!seen.has(key)){seen.add(key);bookings.push(x);}}
+  return {kind:TD_KIND,updatedAt:new Date().toISOString(),projects,people,bookings};
+}
+function tdConfigRead(){
+  try{const x=JSON.parse(cxRead(tdTeamConfigKey,'{}'));return {repo:x.repo||'minkchanate-bit/manpower-team',branch:x.branch||'main',path:'team_dashboard.json',enabled:x.enabled===true};}catch{return {repo:'minkchanate-bit/manpower-team',branch:'main',path:'team_dashboard.json',enabled:false};}
+}
+function tdConfigUI(){
+  const x=tdConfigRead();
+  $('#tdRepo').value=x.repo;$('#tdBranch').value=x.branch;$('#tdAutoPublish').checked=x.enabled;
+}
+function tdSaveConfig(){
+  const repo=$('#tdRepo').value.trim(),branch=$('#tdBranch').value.trim()||'main',enabled=$('#tdAutoPublish').checked;
+  if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||repo.split('/').some(s=>s==='.'||s==='..')||!/^[\w./-]+$/.test(branch)||branch.includes('..')||branch.startsWith('/')||branch.endsWith('/'))throw Error('Enter a valid separate team repository and branch.');
+  const main=ghConnection||ghReadConfig();
+  if(repo.toLowerCase()===main.repo.toLowerCase())throw Error('Team repository must be different from the management repository.');
+  cxWrite(tdTeamConfigKey,JSON.stringify({repo,branch,path:'team_dashboard.json',enabled}));
+  tdLastSyncMessage='';$('#tdOpen').textContent='Team';$('#tdOpen').title='Read-only team dashboard';$('#tdCloudInfo').textContent=enabled?'Automatic team sync enabled · next Cloud Save updates Team Dashboard.':'Local preview only · nothing is uploaded.';
+}
+function tdOpen(){
+  if(!hmInlineClose(true))return;cxCloseMenu();
+  // Scenario is never publishable; preview the main state, not the temporary draft.
+  tdPreviewData=tdBuild(scenario?JSON.parse(scenario.main):state);
+  tdRefresh();tdConfigUI();$('#tdCloudInfo').textContent=tdLastSyncMessage||(tdConfigRead().enabled?'Team sync enabled · updates with Cloud Save.':'Local preview only · not shared yet.');
+  $('#tdPreview').showModal();
+}
+const tdRefresh=tdBind($('#tdContent'),()=>tdPreviewData,tdOpts);
+$('#tdOpen').addEventListener('click',tdOpen);
+$('#tdClose').addEventListener('click',()=>$('#tdPreview').close());
+$('#tdRefresh').addEventListener('click',()=>{if(!hmInlineClose(true))return;tdPreviewData=tdBuild(scenario?JSON.parse(scenario.main):state);tdRefresh();});
+$('#tdConfigSave').addEventListener('click',()=>{try{tdSaveConfig();}catch(e){$('#tdCloudInfo').textContent=e.message;}});
+function tdComparable(x){const {updatedAt,...rest}=x;return JSON.stringify(rest);}
+async function tdPublishSaved(snapshotText,main,mainSHA){
+  const c=tdConfigRead();if(!c.enabled)return '';
+  if(c.repo.toLowerCase()===main.repo.toLowerCase())throw Error('Use a SEPARATE private repository for Team Dashboard.');
+  // Validate visibility and branch; never share the management backup.
+  await ghPrivate(c);await ghAPI(ghRepoURL(c)+'/branches/'+encodeURIComponent(c.branch));
+  const next=tdBuild(JSON.parse(snapshotText));
+  const existing=await ghRemote(c);
+  if(existing){
+    let previous;try{previous=tdValid(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(existing.content.replace(/\s/g,'')),v=>v.charCodeAt(0)))));}catch{throw Error('Team file exists but is not a dashboard snapshot. Refusing to overwrite it.');}
+    if(tdComparable(previous)===tdComparable(next))return ' · Team already up to date';
+  }
+  const latest=await ghRemote(main);
+  if(!latest||latest.sha!==mainSHA)throw Error('Management cloud changed during team sync. Load latest and save again.');
+  const out=await ghAPI(ghFileURL(c),{method:'PUT',body:{message:'Update read-only team dashboard',content:ghEncode(JSON.stringify(next)),branch:c.branch,...(existing?{sha:existing.sha}:{})}});
+  if(!out?.content?.sha)throw Error('Unexpected team write response. Check before retrying.');
+  return ' · Team updated';
+}
+async function tdAfterCloudSave(snapshotText,main,sha,message){
+  try{const suffix=await tdPublishSaved(snapshotText,main,sha);ghSay(message+suffix);tdLastSyncMessage=suffix?suffix.trim().replace(/^·\s*/,''):'Team sync disabled.';$('#tdCloudInfo').textContent=tdLastSyncMessage;$('#tdOpen').textContent='Team';$('#tdOpen').title=tdLastSyncMessage;}
+  catch(e){const msg='Main saved · Team sync failed: '+e.message;ghSay(msg);tdLastSyncMessage=msg;$('#tdCloudInfo').textContent=msg;$('#tdOpen').textContent='Team !';$('#tdOpen').title=msg;}
+}
 
 ghFillConfig();ghControls();
 initialDates();
