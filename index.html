@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v165 – Team Dashboard</title>
+<title>Weekly Gantt Manpower Planner v169 – People View Fix</title>
+
 <style>
 :root{
   --bg:#0f1115; --panel:#171a21; --panel2:#1d222b; --text:#f2f4f7; --muted:#9aa3b2;
@@ -5430,6 +5431,52 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 @media(max-width:600px){.td-main{padding:10px}.td-kpis{gap:5px}.td-card{padding:10px}.td-kpis strong{font-size:22px}.td-kpis small{font-size:10px}.td-updated{margin:0;width:100%}}
 
 </style>
+<style>.td-rangebar{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 14px;padding:10px 12px}
+.td-rangegroup{display:flex;align-items:flex-end;gap:3px;flex-wrap:wrap}
+.td-rangegroup button{white-space:nowrap}
+.td-rangegroup button[aria-pressed="true"]{color:#dbeaff;background:#294b77;border-color:#7aa8ed}
+.td-rangedates{gap:6px}.td-rangedates label{display:grid;gap:3px;font-size:10px;color:#a6b5c8}
+.td-rangedates input{min-width:116px;color-scheme:dark}
+.td-rangesummary{margin-left:auto;display:grid;text-align:right;gap:2px}
+.td-rangesummary strong{font-size:12px;white-space:nowrap}
+.td-rangeerror:not(:empty){color:#f8a5a5;width:100%;font-size:12px}
+.td-weeks{display:block;position:relative;height:25px}
+.td-weeks>span{position:absolute;inset-block:0;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border-left:1px solid #2c3a4c;padding:0 2px}
+.td-track{background:#111a25;overflow:hidden}
+.td-gridline,.td-todayline{position:absolute;inset-block:0;display:block;width:1px;background:#2c3a4c;pointer-events:none}
+.td-todayline{background:#e37e82;z-index:2;opacity:.85}
+.td-roadgroup{margin-bottom:3px}
+.td-markerrow{min-height:19px}
+.td-markername{color:#9fb0c5;font-size:10px;padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-markertrack{height:17px}
+.td-markerbar{background:transparent;border-color:var(--td-color);color:var(--td-color);font-size:9px;padding:0 4px;inset-block:1px}
+.td-booking-only{border-style:dashed;background:transparent}
+@media(max-width:600px){.td-rangebar{gap:8px;padding:9px}.td-rangesummary{margin-left:0;text-align:left}.td-rangedates input{min-width:100px}}
+
+.td-roadlegend{display:flex;align-items:center;gap:5px;font-size:10px;color:#b7c5d7;flex-wrap:wrap}
+.td-roadlegend i{width:8px;height:8px;border-radius:2px;background:var(--td-color);display:inline-block}
+.td-epgroup{border-left:1px solid #39485c;margin:2px 0 7px;padding-left:0}
+.td-shell .td-eptoggle{font-size:10px;background:transparent;border:0;padding:3px 5px;color:#b5c7df}
+.td-eprow,.td-deptrow{min-height:21px}
+.td-epname,.td-deptname{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:10px}
+.td-epname{font-weight:700;color:#d6c9fb}.td-deptname{padding-left:20px;color:var(--td-color)}
+.td-eprow .td-track,.td-depttrack{height:19px}
+.td-epbar,.td-deptbar{font-size:9px;inset-block:1px}
+.td-no-span{font-size:9px;color:#8797ac;padding-left:6px}
+.td-milestone{font-size:12px;position:absolute;top:0;transform:translateX(-50%);z-index:3;color:var(--td-color);text-shadow:0 0 3px black;cursor:help}
+</style>
+<style>
+/* v169: Keep scrolling timeline layers behind the opaque, sticky People label.
+   Isolation also prevents selected bars, today frames and free/leave bars crossing into names. */
+.people-booking-row > .timeline{isolation:isolate;min-width:0}
+.people-booking-row > .person-info,
+.people-project-group-header > .people-project-group-label,
+.people-department-header > .people-department-label{z-index:35}
+.people-booking-row .free-line{min-width:0;max-width:100%;overflow:hidden;height:14px;z-index:2}
+.people-booking-row .free-line span{top:0;left:4px;max-width:calc(100% - 4px);overflow:hidden;white-space:nowrap}
+.people-booking-row .people-context-bar{background:#372b33;color:#ffced0;border:1px dashed #f87171;outline:1px dashed #ff777c!important;outline-offset:-1px!important;box-shadow:none!important;cursor:default}
+.people-hidden-booking{color:#eac78d;font-weight:700}
+</style>
 </head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
@@ -8463,8 +8510,11 @@ function freeSegmentsForUnassignedPerson(p,start,rangeEnd){
 }
 function freeLineHtml(p,start,rangeEnd,pxPerDay,topPx){
   return freeSegmentsForUnassignedPerson(p,start,rangeEnd).map(seg=>{
-    const left=timelineLeftPx(start,seg.start,pxPerDay)+3;
-    const width=Math.max(10,timelineWidthPx(seg.start,seg.end,pxPerDay)-6);
+    const span=timelineWidthPx(seg.start,seg.end,pxPerDay);
+    if(span<=0)return '';
+    const inset=Math.min(3,span/4);
+    const left=Math.max(0,timelineLeftPx(start,seg.start,pxPerDay))+inset;
+    const width=Math.max(0,span-inset*2);
     return `<div class="free-line"
       title="FREE · No project booking · ${seg.start} → ${seg.end}"
       style="left:${left}px;top:${topPx}px;width:${width}px">
@@ -8535,12 +8585,49 @@ function renderPeopleProjectDock(){
     </div>
   `).join('') || '<span class="note" style="margin:0">ยังไม่มี Project</span>';
 }
+// People rows need their own visual lane packing: booking endpoints are inclusive,
+ // and minimum-width bars at low zoom must not paint over the next booking.
+function peopleBookingLanes(assigns,start,rangeEnd,pxPerDay){
+  const sorted=assigns.slice().sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)||Number(a.__context)-Number(b.__context));
+  const lanes=[];
+  for(const a of sorted){
+    const cs=a.start<start?start:a.start,ce=a.end>rangeEnd?rangeEnd:a.end;
+    const left=timelineLeftPx(start,cs,pxPerDay)+2;
+    const right=left+Math.max(18,timelineWidthPx(cs,ce,pxPerDay)-4);
+    let lane=0;
+    while(lanes[lane]&&(lanes[lane].end>=cs||lanes[lane].right>left))lane++;
+    lanes[lane]={end:ce,right};
+    a.__lane=lane;
+  }
+  return sorted;
+}
+function peopleContextBookingHtml(a,lane,start,rangeEnd,pxPerDay,hits){
+  const cs=a.start<start?start:a.start,ce=a.end>rangeEnd?rangeEnd:a.end;
+  const left=timelineLeftPx(start,cs,pxPerDay)+2,width=Math.max(18,timelineWidthPx(cs,ce,pxPerDay)-4);
+  const name=(project(a.projectId)?.name||'Project')+' · '+(episode(a.episodeId)?.name||'General');
+  // Context copies are intentionally display-only. The original booking stays
+  // editable in its own project group / By Artist mode.
+  return `<div class="bar people-context-bar project-booking-overlap" data-context-booking="${a.id}"
+    title="Other project booking (view only) · ${esc(name)} · ${a.start} → ${a.end} · ${fmt(a.fte)} FTE | Overlap: ${esc(projectBookingOverlapText(hits))}"
+    style="left:${left}px;top:${5+lane*21}px;width:${width}px">
+    <span>↳ ${esc(name)} · ${fmt(a.fte)}</span>
+  </div>`;
+}
 function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
   const weekHeaders=Array.from({length:weeks},(_,i)=>{
     const ws=addDays(start,i*7);
     return weekHeaderHtml(ws);
   }).join('');
   const visiblePeople=sortPeopleByDepartmentAndRole(filteredPeople());
+  const overlapIndex=projectBookingOverlapIndex();
+  const visibleHits=a=>(overlapIndex.get(a.id)||[]).filter(h=>overlaps(h.start,h.end,start,rangeEnd));
+  const liveByPerson=new Map(),liveById=new Map();
+  for(const a of state.assignments){
+    if(!assignmentCountsForCapacity(a)||!overlaps(a.start,a.end,start,rangeEnd))continue;
+    if(!(Number(a.fte)>0||Number(a.otHours)>0))continue;
+    if(!liveByPerson.has(a.personId))liveByPerson.set(a.personId,[]);
+    liveByPerson.get(a.personId).push(a);liveById.set(a.id,a);
+  }
   function renderPersonRow(p, scopedAssignments=null){
     const sourceAssignments=(scopedAssignments || state.assignments)
       .filter(a=>
@@ -8548,8 +8635,23 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
         assignmentMatchesPlannerFilter(a) &&
         overlaps(a.start,a.end,start,rangeEnd)
       );
-    const pas=laneAssignments(sourceAssignments.map(a=>({...a})));
+    const primaryIds=new Set(sourceAssignments.map(a=>a.id));
+    const contextIds=new Set();
+    // Show cross-project conflicts next to the primary bars, without adding
+    // new assignments, changing filters, or exposing non-overlapping bookings.
+    if(scopedAssignments!==null&&sourceAssignments.length){
+      for(const a of sourceAssignments){
+        for(const hit of visibleHits(a)){
+          const other=liveById.get(hit.otherId);
+          if(other&&other.personId===p.id&&other.projectId!==a.projectId&&!primaryIds.has(other.id))contextIds.add(other.id);
+        }
+      }
+    }
+    const context=[...contextIds].map(id=>({...liveById.get(id),__context:true}));
+    const pas=peopleBookingLanes([...sourceAssignments.map(a=>({...a,__context:false})),...context],start,rangeEnd,pxPerDay);
     const hasVisibleAssignments=pas.length>0;
+    const hasHiddenBookings=!hasVisibleAssignments&&(liveByPerson.get(p.id)||[]).length>0;
+    const showFree=!hasVisibleAssignments&&!hasHiddenBookings;
     const maxLane=hasVisibleAssignments?Math.max(...pas.map(a=>a.__lane)):0;
     const baseRowH=cxOn?(hasVisibleAssignments?Math.max(36,14+(maxLane+1)*21):18):hasVisibleAssignments
       ? Math.max(44,6+(maxLane+1)*23+6)
@@ -8563,15 +8665,15 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
       employment?.valid &&
       (employment.start || employment.status!=='active') &&
       personEmploymentOverlaps(p,start,rangeEnd);
-    const freeLineExtra=!hasVisibleAssignments?18:0;
+    const freeLineExtra=showFree?18:0;
     const capacityBarExtra=(visibleContract || visibleEmployment)?18:0;
     const leaveExtra=visibleLeaves.length?21:0;
     const rowH=baseRowH+freeLineExtra+capacityBarExtra+leaveExtra;
     const maxLoad=computeMaxWeeklyLoad(p,start,weeks);
     const over=maxLoad>1 && counted(p);
     const capacityConflictCount=assignmentCapacityConflicts(p).length;
-    const bars=pas.map(a=>barHtml(a,a.__lane,start,rangeEnd,pxPerDay,over)).join('');
-    const freeLine=!hasVisibleAssignments
+    const bars=pas.map(a=>a.__context?peopleContextBookingHtml(a,a.__lane,start,rangeEnd,pxPerDay,visibleHits(a)):barHtml(a,a.__lane,start,rangeEnd,pxPerDay,over,visibleHits(a))).join('');
+    const freeLine=showFree
       ? freeLineHtml(p,start,rangeEnd,pxPerDay,baseRowH)
       : '';
     const capacityBar=visibleContract
@@ -8585,7 +8687,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     const todayLine=todayVisible
       ? `<div class="today-line" style="left:${timelineLeftPx(start,todayStr,pxPerDay)}px"></div>`
       : '';
-    return `<div class="person-row copy-target-row ${selectedTargetPersonId===p.id?'copy-target-selected':''}"
+    return `<div class="person-row people-booking-row copy-target-row ${selectedTargetPersonId===p.id?'copy-target-selected':''}"
       data-copy-person-id="${p.id}"
       style="min-height:${rowH}px;--cx-lane-height:${rowH}px">
       <div class="person-info" data-copy-person-id="${p.id}">
@@ -8596,7 +8698,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
         </div>
         <div class="person-load">
           ${over?'⚠ Max '+fmt(maxLoad)+' FTE':'Max '+fmt(maxLoad)+' FTE'}
-          ${!hasVisibleAssignments?'<span class="person-free-inline"> · FREE</span>':''}
+          ${showFree?'<span class="person-free-inline"> · FREE</span>':hasHiddenBookings?'<span class="people-hidden-booking" title="Booking exists outside the current filters"> · Booked (filtered)</span>':''}
           ${isFreelance(p)
             ? `<span class="person-contract-inline"> · Contract ${esc(contractLabel(p))}</span>`
             : `<span class="person-employment-inline status-${employment?.status||'active'}"> · ${esc(employmentStatusLabel(p))}${employment?.status!=='active'?` · Last ${esc(employment?.lastWorkingDay||'required')}`:''}</span>`}
@@ -10717,7 +10819,7 @@ function render(){
     $('#viewSubtitle').textContent='People-centric booking view • คนนี้กำลังอยู่ Project ไหน';
     $('#ganttTitle').textContent='People Weekly Gantt';
     $('#ganttDescription').textContent=peopleGroupByProject
-      ? 'Group by Project • FREE ใช้ Employment/Contract window จริง • Leaving หยุด Capacity หลัง Last Working Day • ปิด Group by Project เพื่อกลับมุมมองเดิม'
+      ? 'Group by Project • ↳ = overlapping booking in another project (view only) • FREE = no live booking in range'
       : 'แยก Layout / Animation • FREE / Leave / Employment window • Leaving นับ Capacity ถึง Last Working Day • ตำแหน่งสูง → ต่ำ';
     $('#gantt').innerHTML=renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr);
   }else{
@@ -15811,57 +15913,194 @@ const tdSortPeople=(a,b)=>(tdRoleRank(a.role)<0?99:tdRoleRank(a.role))-(tdRoleRa
 function tdValid(x){
   if(!x||x.kind!==TD_KIND||!Array.isArray(x.projects)||!Array.isArray(x.people)||!Array.isArray(x.bookings))throw Error('Not a Team Dashboard snapshot.');
   if(x.projects.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!tdDate(p.start)||!tdDate(p.end)||p.start>p.end||!Array.isArray(p.markers)||p.markers.some(m=>!m||typeof m.name!=='string'||!tdDate(m.start)||!tdDate(m.end)||m.start>m.end))||x.people.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!['Layout','Animation'].includes(p.department)||typeof p.role!=='string')||x.bookings.some(a=>!a||typeof a.personId!=='string'||typeof a.projectId!=='string'||!tdDate(a.start)||!tdDate(a.end)||a.start>a.end))throw Error('Invalid Team Dashboard data.');
+  if(x.episodes!==undefined&&(!Array.isArray(x.episodes)||x.episodes.some(e=>!e||typeof e.id!=='string'||typeof e.projectId!=='string'||typeof e.name!=='string'||!tdDate(e.start)||!tdDate(e.end)||e.start>e.end||!Array.isArray(e.departments)||e.departments.some(d=>!d||!['Layout','Animation'].includes(d.dept)||!((d.start===null&&d.end===null)||(tdDate(d.start)&&tdDate(d.end)&&d.start<=d.end))||!Array.isArray(d.milestones)||d.milestones.some(m=>!m||typeof m.name!=='string'||!tdDate(m.date))))))throw Error('Invalid episode schedule.');
   return x;
+}
+const tdModes={day:'Day',week:'Week',month:'Month',year:'Year',custom:'Custom'};
+const tdMonthStart=d=>d.slice(0,7)+'-01';
+const tdYearStart=d=>d.slice(0,4)+'-01-01';
+function tdShiftMonths(d,n){const x=tdDay(d);x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()+n);return tdISO(x);}
+function tdPreset(mode,anchor){
+  if(mode==='day'){const from=anchor;return {from,to:tdAdd(from,27)};}
+  if(mode==='month'){const from=tdMonthStart(anchor);return {from,to:tdAdd(tdShiftMonths(from,12),-1)};}
+  if(mode==='year'){const from=tdYearStart(anchor);return {from,to:tdAdd(tdShiftMonths(from,36),-1)};}
+  const from=tdMonday(anchor);return {from,to:tdAdd(from,83)};
+}
+function tdRange(opts,day=tdToday()){
+  const mode=tdModes[opts.mode]?opts.mode:'week';
+  if(mode==='custom'&&tdDate(opts.from)&&tdDate(opts.to)&&opts.from<=opts.to)return {mode,from:opts.from,to:opts.to};
+  const preset=mode==='custom'?'week':mode,anchor=tdDate(opts.anchor)?opts.anchor:day;
+  return {mode:preset,...tdPreset(preset,anchor)};
+}
+function tdNavRange(opts,direction,day=tdToday()){
+  const r=tdRange(opts,day);
+  if(direction===0){opts.mode=r.mode==='custom'?'week':r.mode;opts.anchor=day;delete opts.from;delete opts.to;}
+  else if(r.mode==='custom'){const span=tdDiff(r.from,r.to)+1;opts.from=tdAdd(r.from,direction*span);opts.to=tdAdd(r.to,direction*span);}
+  else{opts.anchor=r.mode==='month'?tdShiftMonths(r.from,12*direction):r.mode==='year'?tdShiftMonths(r.from,36*direction):tdAdd(r.from,(r.mode==='day'?28:84)*direction);}
+  delete opts.draftFrom;delete opts.draftTo;
+}
+function tdTickScale(range){
+  if(range.mode!=='custom')return range.mode==='year'?'quarter':range.mode;
+  const span=tdDiff(range.from,range.to)+1;
+  return span<=31?'day':span<=150?'week':span<=730?'month':span<=1465?'quarter':'year';
+}
+function tdNextTick(d,scale){
+  if(scale==='day')return tdAdd(d,1);
+  if(scale==='week')return tdAdd(tdMonday(d),7);
+  if(scale==='month')return tdShiftMonths(d,1);
+  if(scale==='quarter')return tdShiftMonths(d,3-(+d.slice(5,7)-1)%3);
+  return tdShiftMonths(tdYearStart(d),12);
+}
+function tdTickLabel(d,scale){
+  if(scale==='year')return d.slice(0,4);
+  if(scale==='quarter')return 'Q'+Math.ceil(+d.slice(5,7)/3)+' '+d.slice(0,4);
+  if(scale==='month')return tdDay(d).toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
+  return tdDay(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+}
+function tdTicks(r){
+  const scale=tdTickScale(r),span=tdDiff(r.from,r.to)+1,last=tdAdd(r.to,1),ticks=[];
+  for(let d=r.from;d<last;){
+    const next=tdNextTick(d,scale),end=next<last?next:last;
+    if(end<=d)break;
+    ticks.push({start:d,end:tdAdd(end,-1),left:tdDiff(r.from,d)/span*100,width:tdDiff(d,end)/span*100,label:tdTickLabel(d,scale)});
+    d=end;
+  }
+  return ticks;
 }
 function tdRender(snapshot,root,opts={}){
   tdValid(snapshot);
-  const day=tdToday(),dept=opts.dept||'all',selected=opts.person||'',proj=opts.project||'all',offset=Number(opts.offset)||0;
+  const day=tdToday(),dept=opts.dept||'all',selected=opts.person||'',proj=opts.project||'all';
+  const range=tdRange(opts,day),{mode,from,to}=range,span=tdDiff(from,to)+1;
   const pmap=new Map(snapshot.projects.map(p=>[p.id,p])),amap=new Map(snapshot.people.map(p=>[p.id,p]));
   const persons=snapshot.people.filter(p=>dept==='all'||p.department===dept).sort(tdSortPeople),ids=new Set(persons.map(p=>p.id));
-  const eligible=snapshot.bookings.filter(a=>ids.has(a.personId)&&pmap.has(a.projectId)&&a.end>=day);
-  const allProjects=snapshot.projects.filter(p=>p.end>=day||eligible.some(a=>a.projectId===p.id)).sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
-  const projects=allProjects.filter(p=>(proj==='all'||p.id===proj)&&(dept==='all'||eligible.some(a=>a.projectId===p.id)||p.markers.some(m=>m.dept===dept)));
-  const pids=new Set(projects.map(p=>p.id));
-  const bookings=eligible.filter(a=>pids.has(a.projectId));
-  const active=projects.filter(p=>p.start<=day&&p.end>=day);
-  const activePeople=new Set(bookings.filter(a=>a.start<=day&&a.end>=day).map(a=>a.personId));
-  const from=tdAdd(tdMonday(day),offset*7),to=tdAdd(from,83);
+  const eligible=snapshot.bookings.filter(a=>ids.has(a.personId)&&pmap.has(a.projectId)&&tdOverlap(a.start,a.end,from,to));
+  const allProjects=snapshot.projects.slice().sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
+  const bookedIds=new Set(eligible.map(a=>a.projectId));
+  const episodeData=Array.isArray(snapshot.episodes);
+  const allEpisodes=snapshot.episodes||[],epMap=new Map(allEpisodes.map(e=>[e.id,e]));
+  const visibleEpisodes=allEpisodes.filter(e=>{
+    const ds=e.departments.filter(d=>dept==='all'||d.dept===dept);
+    return (dept==='all'||ds.length>0)&&(tdOverlap(e.start,e.end,from,to)||ds.some(d=>(d.start&&tdOverlap(d.start,d.end,from,to))||d.milestones.some(m=>m.date>=from&&m.date<=to)));
+  });
+  const episodeProjects=new Set(visibleEpisodes.map(e=>e.projectId));
+  const projects=allProjects.filter(p=>(proj==='all'||p.id===proj)&&(tdOverlap(p.start,p.end,from,to)||bookedIds.has(p.id)||episodeProjects.has(p.id)||p.markers.some(m=>tdOverlap(m.start,m.end,from,to)))&&(dept==='all'||bookedIds.has(p.id)||episodeProjects.has(p.id)||p.markers.some(m=>m.dept===dept&&tdOverlap(m.start,m.end,from,to))));
+  const pids=new Set(projects.map(p=>p.id)),bookings=eligible.filter(a=>pids.has(a.projectId));
+  const bookedPeople=new Set(bookings.map(a=>a.personId));
   const fmtRegion=(s,e)=>tdFmt(s)+' – '+tdFmt(e);
   const opt=(a,sel)=>'<option value="'+tdEsc(a.id)+'"'+(sel===a.id?' selected':'')+'>'+tdEsc(a.name)+'</option>';
   const status=a=>a.start<=day&&a.end>=day?'Now':a.start>day?'Upcoming':'Past';
-  const roadmap=projects.filter(p=>tdOverlap(p.start,p.end,from,to)).map(p=>{
-    const start=Math.max(0,tdDiff(from,p.start)),end=Math.min(83,tdDiff(from,p.end)),left=start/84*100,width=(end-start+1)/84*100;
-    return '<div class="td-roadrow"><button type="button" class="td-projectlink" data-td-project="'+tdEsc(p.id)+'">'+tdEsc(p.name)+'</button><div class="td-track"><div class="td-roadbar" style="left:'+left+'%;width:'+width+'%;--td-color:'+tdColor(p.color)+'" title="'+tdEsc(fmtRegion(p.start,p.end))+'">'+tdEsc(p.name)+'</div></div></div>';
+  const ticks=tdTicks(range);
+  const tickHeader=ticks.map(t=>'<span style="left:'+t.left+'%;width:'+t.width+'%" title="'+tdEsc(fmtRegion(t.start,t.end))+'">'+tdEsc(t.label)+'</span>').join('');
+  const gridLines=ticks.slice(1).map(t=>'<i class="td-gridline" style="left:'+t.left+'%"></i>').join('');
+  const todayLine=day>=from&&day<=to?'<i class="td-todayline" style="left:'+(tdDiff(from,day)+.5)/span*100+'%" title="Today"></i>':'';
+  function bar(a,b,color,label,extra=''){
+    if(!tdOverlap(a,b,from,to))return '';
+    const start=Math.max(0,tdDiff(from,a)),end=Math.min(span-1,tdDiff(from,b)),left=start/span*100,width=(end-start+1)/span*100;
+    return '<div class="td-roadbar '+extra+'" style="left:'+left+'%;width:'+width+'%;--td-color:'+tdColor(color)+'" title="'+tdEsc(label+' · '+fmtRegion(a,b))+'">'+tdEsc(label)+'</div>';
+  }
+  const episodeOpen=opts.episodeOpen||(opts.episodeOpen=new Map());
+  const deptColors={Layout:'#38c5b1',Animation:'#75a8ff'};
+  const episodeRows=(p)=>{
+    const eps=visibleEpisodes.filter(e=>e.projectId===p.id).sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
+    if(!eps.length)return '';
+    const opened=episodeOpen.get(p.id)!==false;
+    const toggle='<button type="button" class="td-eptoggle" data-td-episodes="'+tdEsc(p.id)+'" aria-expanded="'+opened+'">'+(opened?'▾':'▸')+' '+eps.length+' EP</button>';
+    if(!opened)return '<div class="td-epgroup">'+toggle+'</div>';
+    const rows=eps.map(e=>{
+      const ds=e.departments.filter(d=>dept==='all'||d.dept===dept);
+      const epRow='<div class="td-roadrow td-eprow"><span class="td-epname" title="'+tdEsc(e.name+' · '+fmtRegion(e.start,e.end))+'">'+tdEsc(e.name)+'</span><div class="td-track">'+gridLines+bar(e.start,e.end,'#a58ce4',e.name,'td-epbar')+todayLine+'</div></div>';
+      const deptRows=ds.map(d=>{
+        const names=[...new Set(bookings.filter(a=>a.episodeId===e.id&&a.projectId===p.id&&amap.get(a.personId)?.department===d.dept).map(a=>a.personId))].map(id=>amap.get(id).name).sort();
+        const label=d.dept+(names.length?' · '+names.length:'');
+        const detail=d.dept+' · '+(d.start?fmtRegion(d.start,d.end):'No department timeline')+(names.length?' · Booked in range: '+names.join(', '):' · No booking in range');
+        const marks=d.milestones.filter(m=>m.date>=from&&m.date<=to).map(m=>'<span tabindex="0" class="td-milestone" style="left:'+((tdDiff(from,m.date)+.5)/span*100)+'%;--td-color:'+deptColors[d.dept]+'" title="'+tdEsc(m.name+' · '+tdFmt(m.date))+'" aria-label="'+tdEsc(m.name+' · '+tdFmt(m.date))+'">◆</span>').join('');
+        return '<div class="td-roadrow td-deptrow"><span class="td-deptname" style="--td-color:'+deptColors[d.dept]+'" title="'+tdEsc(detail)+'">'+tdEsc(label)+'</span><div class="td-track td-depttrack">'+gridLines+(d.start?bar(d.start,d.end,deptColors[d.dept],d.dept,'td-deptbar'):'<span class="td-no-span">No department timeline</span>')+marks+todayLine+'</div></div>';
+      }).join('');
+      return epRow+deptRows;
+    }).join('');
+    return '<div class="td-epgroup">'+toggle+rows+'</div>';
+  };
+  const roadmap=projects.map(p=>{
+    const rows=bookings.filter(a=>a.projectId===p.id);
+    const projectBar=bar(p.start,p.end,p.color,p.name);
+    const bookingOnly=!projectBar&&rows.length?bar(rows.reduce((s,a)=>a.start<s?a.start:s,rows[0].start),rows.reduce((s,a)=>a.end>s?a.end:s,rows[0].end),p.color,'Booking outside project dates','td-booking-only'):'';
+    const markers=p.markers.filter(m=>tdOverlap(m.start,m.end,from,to)&&(dept==='all'||m.dept===dept)).sort((a,b)=>a.start.localeCompare(b.start));
+    const markerRows=markers.map(m=>'<div class="td-roadrow td-markerrow"><span class="td-markername" title="'+tdEsc(m.dept+' · '+m.name)+'">'+tdEsc(m.name)+'</span><div class="td-track td-markertrack">'+gridLines+bar(m.start,m.end,m.color,m.name,'td-markerbar')+todayLine+'</div></div>').join('');
+    return '<div class="td-roadgroup"><div class="td-roadrow"><button type="button" class="td-projectlink" data-td-project="'+tdEsc(p.id)+'">'+tdEsc(p.name)+'</button><div class="td-track">'+gridLines+projectBar+bookingOnly+todayLine+'</div></div>'+episodeRows(p)+markerRows+'</div>';
   }).join('');
-  const monthTicks=Array.from({length:12},(_,i)=>'<span>'+tdEsc(tdDay(tdAdd(from,i*7)).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}))+'</span>').join('');
   const me=amap.get(selected);
   const my=me?bookings.filter(a=>a.personId===me.id).sort((a,b)=>a.start.localeCompare(b.start)):[];
-  const myRows=my.map(a=>'<div class="td-schedule"><span class="td-dot" style="background:'+tdColor(pmap.get(a.projectId).color)+'"></span><div><strong>'+tdEsc(pmap.get(a.projectId).name)+'</strong><small>'+tdEsc(fmtRegion(a.start,a.end))+'</small></div><span class="td-tag '+(status(a)==='Now'?'td-now':'')+'">'+status(a)+'</span></div>').join('');
+  const myRows=my.map(a=>'<div class="td-schedule"><span class="td-dot" style="background:'+tdColor(pmap.get(a.projectId).color)+'"></span><div><strong>'+tdEsc(pmap.get(a.projectId).name+(epMap.has(a.episodeId)?' · '+epMap.get(a.episodeId).name:''))+'</strong><small>'+tdEsc(fmtRegion(a.start,a.end))+'</small></div><span class="td-tag '+(status(a)==='Now'?'td-now':'')+'">'+status(a)+'</span></div>').join('');
   const roster=projects.map(p=>{
     const rows=bookings.filter(a=>a.projectId===p.id),peopleById=new Map();
     for(const a of rows){const curr=peopleById.get(a.personId)||false;peopleById.set(a.personId,curr||(a.start<=day&&a.end>=day));}
     const groups=['Layout','Animation'].map(d=>{
       if(dept!=='all'&&dept!==d)return '';
       const list=[...peopleById.keys()].map(i=>amap.get(i)).filter(v=>v?.department===d).sort(tdSortPeople);
-      return '<div class="td-roster-group"><div class="td-roster-heading">'+d+' <span>'+list.length+'</span></div><div class="td-chips">'+(list.map(v=>'<span class="td-person '+(peopleById.get(v.id)?'td-active-person':'')+'" title="'+tdEsc(v.role+(peopleById.get(v.id)?' · Booked now':' · Upcoming'))+'">'+tdEsc(v.name)+' <small>'+tdEsc(v.role)+'</small></span>').join('')||'<span class="td-muted">No current or upcoming booking</span>')+'</div></div>';
+      return '<div class="td-roster-group"><div class="td-roster-heading">'+d+' <span>'+list.length+'</span></div><div class="td-chips">'+(list.map(v=>'<span class="td-person '+(peopleById.get(v.id)?'td-active-person':'')+'" title="'+tdEsc(v.role+(peopleById.get(v.id)?' · Booked now':' · Booked in selected range'))+'">'+tdEsc(v.name)+' <small>'+tdEsc(v.role)+'</small></span>').join('')||'<span class="td-muted">No booking in this range</span>')+'</div></div>';
     }).join('');
-    const marks=p.markers.filter(m=>m.end>=day&&(dept==='all'||m.dept===dept)).sort((a,b)=>a.start.localeCompare(b.start));
-    return '<article class="td-card td-projectcard" style="--td-color:'+tdColor(p.color)+'"><div class="td-projecthead"><div><h3>'+tdEsc(p.name)+'</h3><small>'+tdEsc(fmtRegion(p.start,p.end))+'</small></div><span class="td-tag">'+(p.start>day?'Upcoming':p.end<day?'Booking continues':'Active')+'</span></div>'+groups+(marks.length?'<div class="td-markers"><div class="td-roster-heading">Timeline markers</div>'+marks.map(m=>'<span class="td-marker" style="--td-color:'+tdColor(m.color)+'" title="'+tdEsc(m.dept)+'"><b>'+tdEsc(m.name)+'</b> '+tdEsc(fmtRegion(m.start,m.end))+'</span>').join('')+'</div>':'')+'</article>';
+    const marks=p.markers.filter(m=>tdOverlap(m.start,m.end,from,to)&&(dept==='all'||m.dept===dept)).sort((a,b)=>a.start.localeCompare(b.start));
+    return '<article class="td-card td-projectcard" style="--td-color:'+tdColor(p.color)+'"><div class="td-projecthead"><div><h3>'+tdEsc(p.name)+'</h3><small>'+tdEsc(fmtRegion(p.start,p.end))+'</small></div><span class="td-tag">'+(p.start>day?'Upcoming':p.end<day?'Past':'Active')+'</span></div>'+groups+(marks.length?'<div class="td-markers"><div class="td-roster-heading">Timeline markers</div>'+marks.map(m=>'<span class="td-marker" style="--td-color:'+tdColor(m.color)+'" title="'+tdEsc(m.dept)+'"><b>'+tdEsc(m.name)+'</b> '+tdEsc(fmtRegion(m.start,m.end))+'</span>').join('')+'</div>':'')+'</article>';
   }).join('');
-  root.innerHTML='<div class="td-filterbar"><label>Department<select data-td-filter="dept"><option value="all">All departments</option><option value="Layout"'+(dept==='Layout'?' selected':'')+'>Layout</option><option value="Animation"'+(dept==='Animation'?' selected':'')+'>Animation</option></select></label><label>Project<select data-td-filter="project"><option value="all">All projects</option>'+allProjects.map(p=>opt(p,proj)).join('')+'</select></label><label>My schedule<select data-td-filter="person"><option value="">Choose artist</option>'+persons.map(p=>opt(p,selected)).join('')+'</select></label><span class="td-muted td-updated">Updated '+tdEsc(snapshot.updatedAt?new Date(snapshot.updatedAt).toLocaleString():'—')+'</span></div><div class="td-kpis"><div class="td-card"><small>Team members</small><strong>'+persons.length+'</strong></div><div class="td-card"><small>Active projects</small><strong>'+active.length+'</strong></div><div class="td-card"><small>Booked now</small><strong>'+activePeople.size+'</strong></div></div><section class="td-card td-roadmap"><div class="td-sectionhead"><h2>Project roadmap</h2><div class="td-nav"><button type="button" data-td-nav="-12" title="Previous 12 weeks">‹</button><button type="button" data-td-nav="0">Today</button><button type="button" data-td-nav="12" title="Next 12 weeks">›</button></div></div><div class="td-roadscroll"><div class="td-roadinner"><div class="td-roadrow td-roadhead"><b>Project</b><div class="td-weeks">'+monthTicks+'</div></div>'+(roadmap||'<p class="td-muted">No projects in this range.</p>')+'</div></div></section>'+(me?'<section class="td-card"><h2>'+tdEsc(me.name)+' · My schedule</h2>'+(myRows||'<p class="td-muted">No current or upcoming booking for these filters.</p>')+'</section>':'')+'<div class="td-sectionhead"><h2>Project teams</h2><span class="td-muted">Current and upcoming bookings</span></div><div class="td-projectgrid">'+(roster||'<p class="td-muted">No matching projects.</p>')+'</div>';
+  const controls=Object.keys(tdModes).filter(k=>k!=='custom').map(k=>'<button type="button" data-td-scale="'+k+'" aria-pressed="'+(mode===k)+'" title="'+({day:'28 days',week:'12 weeks',month:'12 months',year:'3 calendar years'}[k])+'">'+tdModes[k]+'</button>').join('');
+  const historyNote=from<day?'<span class="td-muted">Past bookings may not be included in the published Team snapshot.</span>':'';
+  root.innerHTML='<div class="td-filterbar"><label>Department<select data-td-filter="dept"><option value="all">All departments</option><option value="Layout"'+(dept==='Layout'?' selected':'')+'>Layout</option><option value="Animation"'+(dept==='Animation'?' selected':'')+'>Animation</option></select></label><label>Project<select data-td-filter="project"><option value="all">All projects</option>'+allProjects.map(p=>opt(p,proj)).join('')+'</select></label><label>My schedule<select data-td-filter="person"><option value="">Choose artist</option>'+persons.map(p=>opt(p,selected)).join('')+'</select></label><span class="td-muted td-updated">Updated '+tdEsc(snapshot.updatedAt?new Date(snapshot.updatedAt).toLocaleString():'—')+'</span></div>'+
+    '<div class="td-rangebar td-card"><div class="td-rangegroup" role="group" aria-label="Timeline scale">'+controls+'</div><div class="td-rangegroup td-rangedates"><label>Start<input type="date" data-td-date="from" min="1900-01-01" max="2200-12-31" value="'+tdEsc(opts.draftFrom??from)+'"></label><label>End<input type="date" data-td-date="to" min="1900-01-01" max="2200-12-31" value="'+tdEsc(opts.draftTo??to)+'"></label><button type="button" data-td-apply>Apply</button></div><div class="td-rangegroup td-nav"><button type="button" data-td-nav="-1" aria-label="Previous range">‹</button><button type="button" data-td-nav="0">Today</button><button type="button" data-td-nav="1" aria-label="Next range">›</button></div><div class="td-rangesummary"><strong>'+tdEsc(fmtRegion(from,to))+'</strong><span class="td-muted">'+tdModes[mode]+' view</span></div><span class="td-rangeerror" role="status" data-td-rangeerror></span></div>'+
+    '<div class="td-kpis"><div class="td-card"><small>Team members</small><strong>'+persons.length+'</strong></div><div class="td-card"><small>Projects in range</small><strong>'+projects.length+'</strong></div><div class="td-card"><small>Artists booked in range</small><strong>'+bookedPeople.size+'</strong></div></div>'+
+    '<section class="td-card td-roadmap"><div class="td-sectionhead"><h2>Project &amp; Episode roadmap</h2><span class="td-roadlegend"><i style="--td-color:#a58ce4"></i>EP <i style="--td-color:#38c5b1"></i>Layout <i style="--td-color:#75a8ff"></i>Animation · ◆ Milestone</span>'+historyNote+'</div><div class="td-roadscroll"><div class="td-roadinner" style="min-width:'+Math.max(540,112+ticks.length*(tdTickScale(range)==='day'?32:52))+'px"><div class="td-roadrow td-roadhead"><b>Project</b><div class="td-weeks">'+tickHeader+'</div></div>'+(episodeData?'':'<p class="td-muted">Episode schedule not published yet. Ask your manager to Cloud Save from V168.</p>')+(roadmap||'<p class="td-muted">No projects in this range.</p>')+'</div></div></section>'+
+    (me?'<section class="td-card"><h2>'+tdEsc(me.name)+' · My schedule</h2>'+(myRows||'<p class="td-muted">No booking in this range for these filters.</p>')+'</section>':'')+'<div class="td-sectionhead"><h2>Project teams</h2><span class="td-muted">Bookings in selected range</span></div><div class="td-projectgrid">'+(roster||'<p class="td-muted">No matching projects.</p>')+'</div>';
 }
 function tdBind(root,getSnapshot,opts){
   const refresh=()=>{const x=getSnapshot();if(x)tdRender(x,root,opts);};
+  root.addEventListener('input',e=>{const k=e.target?.dataset?.tdDate;if(k==='from'||k==='to')opts[k==='from'?'draftFrom':'draftTo']=e.target.value;});
   root.addEventListener('change',e=>{const k=e.target?.dataset?.tdFilter;if(!['dept','project','person'].includes(k))return;opts[k]=e.target.value;if(k==='dept')opts.person='';refresh();});
-  root.addEventListener('click',e=>{const nav=e.target.closest?.('[data-td-nav]'),project=e.target.closest?.('[data-td-project]');if(nav){const n=Number(nav.dataset.tdNav);opts.offset=n===0?0:Math.max(-104,Math.min(104,(opts.offset||0)+n));refresh();}else if(project){opts.project=project.dataset.tdProject;refresh();}});
+  root.addEventListener('click',e=>{
+    const nav=e.target.closest?.('[data-td-nav]'),project=e.target.closest?.('[data-td-project]'),scale=e.target.closest?.('[data-td-scale]'),apply=e.target.closest?.('[data-td-apply]');
+    const epToggle=e.target.closest?.('[data-td-episodes]');
+    if(epToggle){const id=epToggle.dataset.tdEpisodes;opts.episodeOpen=opts.episodeOpen||new Map();opts.episodeOpen.set(id,opts.episodeOpen.get(id)===false);refresh();}
+    else if(scale){const m=scale.dataset.tdScale;if(!tdModes[m]||m==='custom')return;const r=tdRange(opts),today=tdToday();opts.mode=m;opts.anchor=r.from<=today&&today<=r.to?today:r.from;delete opts.draftFrom;delete opts.draftTo;refresh();}
+    else if(nav){tdNavRange(opts,Number(nav.dataset.tdNav));refresh();}
+    else if(apply){
+      const a=root.querySelector('[data-td-date="from"]').value,b=root.querySelector('[data-td-date="to"]').value;
+      if(!tdDate(a)||!tdDate(b)||a>b||a<'1900-01-01'||b>'2200-12-31'||tdDiff(a,b)>3653){root.querySelector('[data-td-rangeerror]').textContent='Choose valid dates, Start ≤ End, up to 10 years.';return;}
+      opts.mode='custom';opts.from=a;opts.to=b;delete opts.draftFrom;delete opts.draftTo;refresh();
+    }else if(project){opts.project=project.dataset.tdProject;refresh();}
+  });
   return refresh;
 }
+
 
 // Team snapshot contains only an explicit shareable allowlist. No plan HC,
 // capacity, leave, employment dates, private notes, tentative or archived shows.
 const tdTeamConfigKey='wg.v165.team.config';
 let tdPreviewData=null,tdLastSyncMessage="";
-const tdOpts={department:'all',dept:'all',project:'all',person:'',offset:0};
+const tdOpts={department:'all',dept:'all',project:'all',person:'',mode:'week'};
+
+function tdBuildEpisodes(source,projectIds){
+  const peopleById=new Map((source.people||[]).map(p=>[String(p.id),p]));
+  const byEpisode=new Map();
+  for(const a of source.assignments||[]){
+    const person=peopleById.get(String(a.personId)),dept=person&&(person.department||'Animation');
+    if(!['Layout','Animation'].includes(dept)||!tdDate(a.start)||!tdDate(a.end)||a.start>a.end)continue;
+    const key=String(a.projectId)+'|'+String(a.episodeId)+'|'+dept;
+    const r=byEpisode.get(key);
+    byEpisode.set(key,r?{start:a.start<r.start?a.start:r.start,end:a.end>r.end?a.end:r.end}:{start:a.start,end:a.end});
+  }
+  return (source.episodes||[]).filter(e=>projectIds.has(String(e.projectId))&&tdDate(e.start)&&tdDate(e.end)&&e.start<=e.end).map(e=>{
+    const departments=['Layout','Animation'].filter(d=>e['use'+d]!==false).map(dept=>{
+      const k=dept==='Layout'?'layout':'animation';
+      // Match epDepartmentSpan() without reading or mutating global state.
+      let r=null;
+      if(tdDate(e[k+'Start'])&&tdDate(e[k+'End'])&&e[k+'Start']<=e[k+'End'])r={start:e[k+'Start'],end:e[k+'End']};
+      else if(Number(e[k+'Target']||0)>0||Object.keys(e[k+'Staffing']||{}).length)r={start:e.start,end:e.end};
+      else r=byEpisode.get(String(e.projectId)+'|'+String(e.id)+'|'+dept)||null;
+      const milestones=(Array.isArray(e.milestones?.[dept])?e.milestones[dept]:[]).filter(m=>m&&typeof m.name==='string'&&tdDate(m.date)).map(m=>({name:m.name,date:m.date}));
+      return {dept,start:r?.start??null,end:r?.end??null,milestones};
+    });
+    return {id:String(e.id),projectId:String(e.projectId),name:String(e.name||''),start:e.start,end:e.end,departments};
+  });
+}
+
 function tdBuild(source,day=tdToday()){
   const activePeople=(source.people||[]).filter(p=>['Layout','Animation'].includes(p.department)&&p.role!=='Outsource'&&!['inactive','resigned','terminated','archived'].includes(String(p.employmentStatus||'').toLowerCase())&&(!tdDate(p.lastWorkingDay)||p.lastWorkingDay>=day)&&(!tdDate(p.contractEnd)||p.contractEnd>=day));
   const people=activePeople.map(p=>({id:String(p.id),name:String(p.name||''),department:p.department,role:String(p.role||'')}));
@@ -15870,9 +16109,10 @@ function tdBuild(source,day=tdToday()){
   const bookedProjects=new Set(rawBookings.map(a=>String(a.projectId)));
   const projects=(source.projects||[]).filter(p=>projectStatus(p)==='confirmed'&&tdDate(p.start)&&tdDate(p.end)&&p.start<=p.end&&(p.end>=day||bookedProjects.has(String(p.id)))).map(p=>({id:String(p.id),name:String(p.name||''),start:p.start,end:p.end,color:tdColor(p.color),markers:tmList(p).filter(m=>m.end>=day).map(m=>({name:m.name,dept:m.dept,start:m.start,end:m.end,color:tdColor(m.color)}))}));
   const projectIds=new Set(projects.map(p=>p.id));
+  const episodes=tdBuildEpisodes(source,projectIds),epMap=new Map(episodes.map(e=>[e.id,e]));
   const seen=new Set(),bookings=[];
-  for(const a of rawBookings){const x={personId:String(a.personId),projectId:String(a.projectId),start:a.start,end:a.end};if(!projectIds.has(x.projectId))continue;const key=JSON.stringify(x);if(!seen.has(key)){seen.add(key);bookings.push(x);}}
-  return {kind:TD_KIND,updatedAt:new Date().toISOString(),projects,people,bookings};
+  for(const a of rawBookings){const x={personId:String(a.personId),projectId:String(a.projectId),start:a.start,end:a.end};const ep=epMap.get(String(a.episodeId));if(ep&&ep.projectId===x.projectId)x.episodeId=ep.id;if(!projectIds.has(x.projectId))continue;const key=JSON.stringify(x);if(!seen.has(key)){seen.add(key);bookings.push(x);}}
+  return {kind:TD_KIND,updatedAt:new Date().toISOString(),projects,people,bookings,episodes};
 }
 function tdConfigRead(){
   try{const x=JSON.parse(cxRead(tdTeamConfigKey,'{}'));return {repo:x.repo||'minkchanate-bit/manpower-team',branch:x.branch||'main',path:'team_dashboard.json',enabled:x.enabled===true};}catch{return {repo:'minkchanate-bit/manpower-team',branch:'main',path:'team_dashboard.json',enabled:false};}
