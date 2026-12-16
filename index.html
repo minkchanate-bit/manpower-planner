@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v171 – Squad Sync Fix</title>
+<title>Weekly Gantt Manpower Planner v176 – GitHub Collaboration</title>
 
 <style>
 :root{
@@ -5477,15 +5477,15 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 .people-booking-row .people-context-bar{background:#372b33;color:#ffced0;border:1px dashed #f87171;outline:1px dashed #ff777c!important;outline-offset:-1px!important;box-shadow:none!important;cursor:default}
 .people-hidden-booking{color:#eac78d;font-weight:700}
 </style>
-</head>
+<style>.collab-supervisor #hmMoveMode,.collab-supervisor #tmAdd,.collab-supervisor #hmNewProject,.collab-supervisor #startScenario,.collab-supervisor #resetBtn,.collab-supervisor label:has(#importInput){display:none!important}.collab-supervisor #gantt .hm-fill-handle{display:none!important}</style></head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
   <div class="td-top"><div><h1 id="tdPreviewTitle">Team Dashboard</h1><small>Local preview · read-only · confirmed projects and booked artists</small></div><div class="td-top-actions"><button type="button" id="tdRefresh">Refresh</button><button type="button" id="tdClose">Close</button></div></div>
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">GitHub Cloud Sync</h3>
-<p>Repository remembered on this device; token is never stored by the planner. Connect again after reopening the tab.</p>
+<h3 id="ghTitle">V176 · GitHub collaboration</h3>
+<p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. Working scope is a local guard, not GitHub permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
 <label class="gh-wide">Private repository<input id="ghRepo" placeholder="owner/manpower-private" autocomplete="username" spellcheck="false"></label>
@@ -5494,16 +5494,16 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 </div><div class="gh-actions"><button class="btn" id="ghRemember" type="button">Remember repository</button></div>
 </details>
 <form id="ghAuthForm" autocomplete="on">
-<label>Fine-grained access token<input type="password" id="ghToken" name="password" autocomplete="current-password" spellcheck="false" placeholder="Contents: read and write"></label>
+<label>Your authorized GitHub token<input type="password" id="ghToken" name="password" autocomplete="current-password" spellcheck="false" placeholder="Contents: read and write"></label>
 <div class="gh-actions"><button class="btn primary" id="ghConnect" type="submit">Connect</button><button class="btn" id="ghDisconnect" type="button">Disconnect</button></div>
 </form>
-<label class="gh-auto"><input type="checkbox" id="ghAuto" checked> Check for changes every 60 seconds (never auto-overwrite)</label>
+<label class="gh-auto"><input type="checkbox" id="ghAuto" checked> Refresh every 60 seconds when idle and clean (never overwrite drafts)</label>
 <p id="ghStatus" role="status" aria-live="polite">Local mode · not connected.</p>
 <div class="gh-actions"><button class="btn" id="ghCheck" type="button">Check</button><button class="btn" id="ghLoad" type="button">Load latest</button><button class="btn primary" id="ghSave" type="button">Save to cloud</button></div>
-<div class="gh-actions"><button class="btn" id="ghVersions" type="button">Version history</button><button class="btn" id="ghRecovery" type="button">Download local recovery</button></div>
+<div class="gh-actions"><button class="btn" id="ghVersions" type="button">Version history</button><button class="btn" id="ghDownloadLatest" type="button">Download latest Cloud JSON</button><button class="btn" id="ghRecovery" type="button">Download local recovery</button><button class="btn" id="ghExportCurrent" type="button">Export current local JSON</button></div>
 <label style="margin-top:8px">Previous cloud revision<select id="ghHistory"><option value="">Choose a revision</option></select></label>
-<div class="gh-actions"><button class="btn" id="ghRestore" type="button">Load selected revision</button><button class="btn" id="ghClose" type="button">Close</button></div>
-<p>Cloud saves are manual. A changed cloud revision blocks saving until you load the latest. Export local edits before loading if you want to keep both.</p>
+<div class="gh-actions"><button class="btn" id="ghRestore" type="button">Load selected revision</button><button class="btn" id="ghClose" type="button">Work locally / Close</button></div>
+<p>Cloud writes are manual. Historical or unverified drafts remain locked. If Cloud changes while you work, Save merges compatible edits. Conflicts keep your local draft.</p>
 </dialog>
 <div id="tmMenu" hidden role="menu"><button id="tmMenuAdd" type="button" class="btn" role="menuitem">+ Add Marker</button></div>
 <dialog id="tmDialog" aria-labelledby="tmDialogTitle">
@@ -5606,10 +5606,10 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <button type="button" class="btn cx-only cx-trigger " data-cx-panel="cxFile" aria-expanded="false" aria-controls="cxFile">File</button><button type="button" class="btn cx-only cx-trigger primary" id="cxNewBtn" data-cx-panel="cxNew" aria-expanded="false" aria-controls="cxNew">+ New</button>
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls">
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V176</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
-          <button class="btn" type="button" id="ghQuickSave" title="Save changes to private GitHub repository">↑ Save</button>
+          <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
         </span>
         <span class="cx-only" id="cxScreen"></span>
         <button class="btn" type="button" id="cxToggle" title="Toggle compact workspace" aria-pressed="true">Full view</button>
@@ -14408,14 +14408,14 @@ $('#gantt').addEventListener('pointercancel',endResize,true);
 const ganttEl = $('#gantt');
 let dragState = null;
 function projectViewExpandProject(pr,start,end){
-  if(!pr)return;
+  if(!pr||ghRole!=='HOD')return;
   if(start<pr.start)pr.start=start;
   if(end>pr.end)pr.end=end;
 }
 // EP timeline edits recalculate both ends of the execution Project instead of
 // Keep standalone project totals and existing bookings when fitting the timeline.
 function projectViewFitProjectToEpisodes(pr){
-  if(!pr)return false;
+  if(!pr||ghRole!=='HOD')return false;
   const eps=episodesForProject(pr.id).filter(ep=>ep.start&&ep.end&&ep.start<=ep.end);
   if(!eps.length)return false;
   // Old/imported data can include a booking outside its EP. Keep that booking
@@ -14958,6 +14958,7 @@ function hmInlineClose(commit=true,refresh=true){
   return true;
 }
 function hmInlineOpen(td){
+  if(ghRole!=='HOD')return;
   const info=hmInlineInfo(td);if(!info)return;
   if(hmInlineEdit?.td===td)return;
   if(hmInlineEdit){if(!hmInlineClose(true))return;td=hmInlineCell(info.key);if(!td)return;}
@@ -15147,7 +15148,7 @@ function squadProjectHtml(pr){const s=squadStats(pr),key=squadKey(pr),formation=
 let squadFormationClipboard=null;
 let compactSquadOverviewOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.matches?.(".sq-overview-disclosure"))compactSquadOverviewOpen=e.target.open;},true);
-function renderWeeklySquad(){const projects=squadProjects();if(squadFocus!=='all'&&!projects.some(p=>String(p.id)===squadFocus))squadFocus='all';const people=squadPeople(),bench=people.filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));const drafts=squadEntries(),changes=drafts.length+squadRemovals().length,stats=projects.map(squadStats);squadDuplicateIndex=squadBuildDuplicateIndex(projects,stats);return `<div class="sq-workspace"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>WEEKLY FORMATION · DRAFT</span></div><label>Week <input type="date" id="sqWeek" value="${squadWeek}"></label><button class="btn" data-sq-nav="-7">‹</button><button class="btn" data-sq-nav="7">›</button><button class="btn" data-sq-nav="today">Today</button><label>Department <select id="sqDept"><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqFocus"><option value="all">All squads</option>${projects.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>New booking <select id="sqFte"><option value="1" ${squadFte===1?'selected':''}>1.0 FTE</option><option value="0.5" ${squadFte===.5?'selected':''}>0.5 FTE</option></select></label><button class="btn" data-sq-reset ${changes?'':'disabled'}>Clear week draft</button><button class="btn primary" data-sq-confirm ${changes?'':'disabled'}>Review & confirm (${changes})</button></div><div class="sq-note">${esc(squadNotice||'Drag / select to place · drop on bench to remove · edit FTE · confirm to publish.')} <span>${squadWeek} → ${squadEnd()}</span></div><div class="sq-duplicate-summary" ${squadDuplicateIndex.size?'':'hidden'}>⚠ ${squadDuplicateIndex.size} duplicate artist${squadDuplicateIndex.size===1?'':'s'} this week · red frames identify repeated names, even when combined FTE is ≤ 1.</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${projects.map((p,i)=>{const s=stats[i];return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sq-focus="${p.id}"><b>${esc(p.name)}</b><span>${squadFmt(s.booked+s.planned)} / ${squadFmt(s.target)} FTE</span><small>${squadRoles.map(r=>{const n=new Set([...s.actual.filter(x=>x.p.role===r).map(x=>x.p.id),...s.draft.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)]).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No live projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sq-bench-drop="1"><h3>Artist pool / bench <span>${bench.length}</span></h3><label>Search <input id="sqQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>squadCard(p,squadFree(p),'bench',squadFree(p)>0?'Free this week':'Booked / unavailable · can still plan')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${projects.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(squadProjectHtml).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
+function renderWeeklySquad(){const projects=squadProjects();if(squadFocus!=='all'&&!projects.some(p=>String(p.id)===squadFocus))squadFocus='all';const people=squadPeople(),bench=people.filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));const drafts=squadEntries(),changes=drafts.length+squadRemovals().length,stats=projects.map(squadStats);squadDuplicateIndex=squadBuildDuplicateIndex(projects,stats);return `<div class="sq-workspace"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>WEEKLY FORMATION · DRAFT</span></div><label>Week <input type="date" id="sqWeek" value="${squadWeek}"></label><button class="btn" data-sq-nav="-7">‹</button><button class="btn" data-sq-nav="7">›</button><button class="btn" data-sq-nav="today">Today</button><label>Department <select id="sqDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqFocus"><option value="all">All squads</option>${projects.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>New booking <select id="sqFte"><option value="1" ${squadFte===1?'selected':''}>1.0 FTE</option><option value="0.5" ${squadFte===.5?'selected':''}>0.5 FTE</option></select></label><button class="btn" data-sq-reset ${changes?'':'disabled'}>Clear week draft</button><button class="btn primary" data-sq-confirm ${changes?'':'disabled'}>Review & confirm (${changes})</button></div><div class="sq-note">${esc(squadNotice||'Drag / select to place · drop on bench to remove · edit FTE · confirm to publish.')} <span>${squadWeek} → ${squadEnd()}</span></div><div class="sq-duplicate-summary" ${squadDuplicateIndex.size?'':'hidden'}>⚠ ${squadDuplicateIndex.size} duplicate artist${squadDuplicateIndex.size===1?'':'s'} this week · red frames identify repeated names, even when combined FTE is ≤ 1.</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${projects.map((p,i)=>{const s=stats[i];return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sq-focus="${p.id}"><b>${esc(p.name)}</b><span>${squadFmt(s.booked+s.planned)} / ${squadFmt(s.target)} FTE</span><small>${squadRoles.map(r=>{const n=new Set([...s.actual.filter(x=>x.p.role===r).map(x=>x.p.id),...s.draft.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)]).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No live projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sq-bench-drop="1"><h3>Artist pool / bench <span>${bench.length}</span></h3><label>Search <input id="sqQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>squadCard(p,squadFree(p),'bench',squadFree(p)>0?'Free this week':'Booked / unavailable · can still plan')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${projects.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(squadProjectHtml).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
 function squadConfirm(){const entries=squadEntries(),removals=squadRemovals();if(!entries.length&&!removals.length)return;
  const blockers=[],warnings=[],sourceIds=new Set();
  for(const r of removals){const p=person(r.personId),pr=project(r.projectId);if(!p||!pr||isArchivedProject(pr))blockers.push('Source artist / project missing or archived');const now=squadSourceBookings(r.projectId,r.personId);if(now.length!==r.sources.length||r.sources.some(x=>!now.some(a=>a.id===x.id&&squadBookingFingerprint(a)===x.fingerprint)))blockers.push((p?.name||'Artist')+': source booking changed after draft; clear draft and retry');for(const x of r.sources)sourceIds.add(x.id);}
@@ -15237,7 +15238,7 @@ function sqpRemove(prId,slot){const pr=project(Number(prId));if(!pr||!sqpMembers
 function sqpCard(p,pr,m,idx,actual,kind){const d=idx.get(p.id),conflicts=pr?d?.conflicts.get(pr.id)||[]:[],dup=kind!=='bench'&&conflicts.length>0,selected=sqpSelected?.p===p.id&&sqpSelected?.source===(pr?.id??null)&&sqpSelected?.slot===(m?.id??null);const detail=kind==='bench'?(d?.count?`In ${d.count} squad slot(s)`:'Not in any squad'):(actual?`Booked · ${[...actual.episodes].join(', ')}`:'Roster only · no booking');return `<div class="sq-player ${kind} ${dup?'sq-duplicate':''} ${selected?'selected':''}" draggable="true" data-sqp-person="${p.id}" ${pr?`data-sqp-source="${pr.id}" data-sqp-slot="${esc(m.id)}"`:''} style="--sq-role:${squadColors[p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+p.role+' · '+detail+(pr?' · Date basis: '+sqpArtistRanges(pr,p.id,squadDept).basis:'')+(dup?' · Conflict: '+conflicts.join('; '):''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}</div><div class="sq-player-meta">${esc(p.role)}</div><div class="sq-player-detail">${esc(detail)}</div>${dup?`<div class="sq-duplicate-label">OVERLAP / DUPLICATE</div>`:''}${pr?'<button type="button" class="sq-remove" data-sqp-remove="1" title="Remove from planned roster">×</button>':''}</div>`;}
 function sqpProjectHtml(pr,idx){const plan=sqpPlan(pr),members=sqpMembers(pr),actual=sqpActual(pr),map=new Map(actual.map(x=>[x.personId,x])),unique=new Set(members.map(x=>x.personId)),dirty=Object.hasOwn(sqpStore(),sqpKey(pr)),approved=sqpApproved(pr),missing=actual.filter(x=>!unique.has(x.personId));const roles=squadRoles.filter(r=>r!=='Head of'||members.some(x=>person(x.personId)?.role===r)||Number(plan.goals?.[r])>0);return `<article class="sq-project" data-sqp-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))} · ${dirty?'DRAFT':approved?'CONFIRMED ROSTER':'FROM BOOKINGS'}</span></div><div class="sq-sub" title="Project dates for context only. Conflict checks use artist booking dates or department plan.">${esc(sqpDates(pr).start)} → ${esc(sqpDates(pr).end)}</div><div class="sq-hc"><b>${unique.size}</b> named artists · ${members.length} slots</div><div class="sq-sub">Peak plan ${squadFmt(sqpPeak(pr))} FTE · OS peak ${squadFmt(sqpPeak(pr,true))} FTE · ${actual.length} booked</div>${missing.length?`<div class="sq-sub" style="color:#efbe75">Booking review: ${missing.length} booked artist(s) outside roster: ${esc(missing.map(x=>person(x.personId)?.name).join(', '))}</div>`:''}<div class="sq-actions"><button class="btn" data-sqp-place="${pr.id}" ${sqpSelected?'':'disabled'}>+ Place selected</button><button class="btn" data-sqp-copy="${pr.id}">${cxOn?"Copy":"Copy formation"}</button><button class="btn" data-sqp-paste="${pr.id}" ${sqpClipboard?'':'disabled'}>Paste</button><button class="btn" data-sqp-pull="${pr.id}">${cxOn?"Use bookings":"Use actual roster"}</button></div></header><div class="sq-pitch">${roles.map(role=>{const rows=members.filter(m=>person(m.personId)?.role===role),goal=Math.max(0,Number(plan.goals?.[role]||0)),filled=new Set(rows.map(m=>m.personId)).size,empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label>Slots <input type="number" min="0" max="999" step="1" data-sqp-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${rows.map(m=>sqpCard(person(m.personId),pr,m,idx,map.get(m.personId),dirty?'draft':'actual')).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!rows.length&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
 function sqpSummary(){const ps=squadProjects(),idx=sqpIndex(ps);return [['Projects',ps.length,'whole project · '+squadDept],['Named artists',idx.size,'unique across squads'],['Roster conflicts',[...idx.values()].filter(x=>x.conflicts.size>0).length,'overlapping artist work dates or duplicate slots'],['Draft projects',sqpDirty().length,'review roster or allocation'],['Unassigned pool',squadPeople().filter(p=>!idx.has(p.id)).length,'no squad membership']];}
-function renderSqp(){const ps=squadProjects();if(squadFocus!=='all'&&!ps.some(p=>String(p.id)===squadFocus))squadFocus='all';const idx=sqpIndex(ps),duplicates=[...idx.values()].filter(x=>x.conflicts.size>0).length,dirty=sqpDirty(),bench=squadPeople().filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));return `<div class="sq-workspace sqp-name-only"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>PROJECT FORMATION · NO WEEK REQUIRED</span></div><button class="btn" data-sqp-scope="weekly">${cxOn?"Weekly bookings":"Weekly bookings (optional)"}</button><label>Department <select id="sqpDept"><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqpFocus"><option value="all">All squads</option>${ps.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><button class="btn" data-sqp-reset ${dirty.length?'':'disabled'}>Clear draft</button><button class="btn primary" data-sqp-confirm ${sqpSyncProjects().length?'':'disabled'}>Review &amp; sync (${sqpSyncProjects().length})</button></div><div class="sq-note ${sqpNotice?'cx-notice':''}">${esc(sqpNotice||(cxOn?'':'Drag / select to place · drop on bench to remove · review & confirm to publish.'))}<span>Whole project</span></div><div class="sq-duplicate-summary" ${duplicates?'':'hidden'}>⚠ ${duplicates} artist(s) with roster conflicts · red frames only on overlapping artist work dates or duplicate slots in the same project. Hover for dates and source (booking / department plan).</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${ps.map(p=>{const m=sqpMembers(p);return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sqp-focus="${p.id}"><b>${esc(p.name)}</b><span>${new Set(m.map(x=>x.personId)).size} named · peak ${squadFmt(sqpPeak(p))} FTE</span><small>${squadRoles.map(r=>{const n=new Set(m.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sqp-bench="1"><h3>Artist pool <span>${bench.length}</span></h3><label>Search <input id="sqpQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqpRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>sqpCard(p,null,null,idx,null,'bench')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${ps.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(p=>sqpProjectHtml(p,idx)).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
+function renderSqp(){const ps=squadProjects();if(squadFocus!=='all'&&!ps.some(p=>String(p.id)===squadFocus))squadFocus='all';const idx=sqpIndex(ps),duplicates=[...idx.values()].filter(x=>x.conflicts.size>0).length,dirty=sqpDirty(),bench=squadPeople().filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));return `<div class="sq-workspace sqp-name-only"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>PROJECT FORMATION · NO WEEK REQUIRED</span></div><button class="btn" data-sqp-scope="weekly">${cxOn?"Weekly bookings":"Weekly bookings (optional)"}</button><label>Department <select id="sqpDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqpFocus"><option value="all">All squads</option>${ps.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><button class="btn" data-sqp-reset ${dirty.length?'':'disabled'}>Clear draft</button><button class="btn primary" data-sqp-confirm ${sqpSyncProjects().length?'':'disabled'}>Review &amp; sync (${sqpSyncProjects().length})</button></div><div class="sq-note ${sqpNotice?'cx-notice':''}">${esc(sqpNotice||(cxOn?'':'Drag / select to place · drop on bench to remove · review & confirm to publish.'))}<span>Whole project</span></div><div class="sq-duplicate-summary" ${duplicates?'':'hidden'}>⚠ ${duplicates} artist(s) with roster conflicts · red frames only on overlapping artist work dates or duplicate slots in the same project. Hover for dates and source (booking / department plan).</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${ps.map(p=>{const m=sqpMembers(p);return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sqp-focus="${p.id}"><b>${esc(p.name)}</b><span>${new Set(m.map(x=>x.personId)).size} named · peak ${squadFmt(sqpPeak(p))} FTE</span><small>${squadRoles.map(r=>{const n=new Set(m.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sqp-bench="1"><h3>Artist pool <span>${bench.length}</span></h3><label>Search <input id="sqpQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqpRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>sqpCard(p,null,null,idx,null,'bench')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${ps.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(p=>sqpProjectHtml(p,idx)).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
 // v130: reviewable project roster → dated allocation. No mutation during preview.
 let sqpSyncPreview=null;
 function sqpSyncProjects(){const dirty=sqpDirty();return dirty.length?dirty:squadProjects().filter(p=>sqpApproved(p)&&(squadFocus==='all'||String(p.id)===squadFocus));}
@@ -15285,7 +15286,7 @@ function sqpSyncApply(plan,allocation){
   if(!plan.deleteOT&&ot-retainedOT>1e-8)kept.push({...a,id:a.start<r.start?hmUniqueId([...state.assignments,...kept]):a.id,start:r.start,fte:0,otHours:ot-retainedOT});
  }state.assignments=kept;
  const auto=new Map();for(const a of plan.add){const pr=project(a.projectId);let ep=episode(a.episodeId);if(!ep){const key=pr.id+'|'+plan.dept;ep=auto.get(key);if(!ep){const relevant=plan.add.filter(x=>x.projectId===pr.id&&!x.episodeId);const start=relevant.map(x=>x.start).sort()[0],end=relevant.map(x=>x.end).sort().at(-1);ep={id:hmUniqueId(state.episodes),projectId:pr.id,name:a.episodeName,start,end,animationTarget:0,layoutTarget:0,animationStaffing:{},layoutStaffing:{},useAnimation:plan.dept==='Animation',useLayout:plan.dept==='Layout',milestones:{Layout:[],Animation:[]}};state.episodes.push(ep);auto.set(key,ep);}}
-  if(pr.start>a.start)pr.start=a.start;if(pr.end<a.end)pr.end=a.end;
+  if(ghRole==='HOD'){if(pr.start>a.start)pr.start=a.start;if(pr.end<a.end)pr.end=a.end;}
   const booking={id:hmUniqueId(state.assignments),projectId:pr.id,episodeId:ep.id,personId:a.personId,start:a.start,end:a.end,fte:a.fte,otHours:0};state.assignments.push(booking);expandAssignmentDepartmentSpan(booking);
  }}
  sqpSyncPublish(plan);sqpSelected=null;sqpNotice=allocation?`Project View synced · ${plan.add.length} booking(s) added · ${plan.remove.length} trimmed/removed · ${plan.cutoff?'from '+plan.cutoff:'whole project'}${plan.deleteOT?' · OT removed in scope':' · logged OT retained'}.`:'Confirmed roster only · no booking changes.';renderSelects();render();
@@ -15589,6 +15590,7 @@ function tmMenuAt(x,y){
   $('#tmMenuAdd').focus({preventScroll:true});
 }
 function tmOpen(pr,dept,start,end,m=null){
+  if(ghRole!=='HOD')return;
   if(!pr||isArchivedProject(pr)||$('#tmDialog').open||!hmInlineClose(true))return;
   tmEditing={prId:pr.id,id:m?.id??null,dept};
   $('#tmError').textContent='';
@@ -15711,7 +15713,101 @@ function ghRememberBaseline(){
 function ghPreviousBaseline(c){
   try{const b=ghKnownBaseline;return b&&b.config.repo===c.repo&&b.config.branch===c.branch&&b.config.path===c.path?b.sha:null;}catch{return null;}
 }
-let ghConnection=null,ghToken='',ghBusy=false,ghBase=undefined,ghSavedText=null,ghTimer=null;
+function plain_(x){return x!==null&&typeof x==='object'&&!Array.isArray(x);}
+function keys_(...xs){const k=[...new Set(xs.flatMap(x=>plain_(x)?Object.keys(x):[]))];if(k.some(x=>['__proto__','constructor','prototype'].includes(x)))throw Error('Invalid object key.');return k;}
+function equal_(a,b){if(a===b)return true;if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>equal_(x,b[i]));if(plain_(a)&&plain_(b)){const k=keys_(a,b);return k.every(x=>Object.prototype.hasOwnProperty.call(a,x)&&Object.prototype.hasOwnProperty.call(b,x)&&equal_(a[x],b[x]));}return false;}
+function clone_(x){return x===undefined?undefined:JSON.parse(JSON.stringify(x));}
+function map_(xs){if(!Array.isArray(xs))throw Error('Invalid record list.');const m=new Map();for(const x of xs){if(!plain_(x)||!['number','string'].includes(typeof x.id)||m.has(String(x.id)))throw Error('Missing or duplicate record ID.');m.set(String(x.id),x);}return m;}
+function basic_(x){if(!plain_(x))throw Error('Invalid planner JSON.');for(const k of ['projects','people','episodes','assignments','leaves'])map_(x[k]||[]);if(!Array.isArray(x.projects)||!Array.isArray(x.people)||!Array.isArray(x.assignments)||!Array.isArray(x.episodes))throw Error('Missing planner collections.');return x;}
+function checkDate_(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(new Date(x+'T00:00:00Z').getTime())&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;}
+function validRange_(x){return x&&checkDate_(x.start)&&checkDate_(x.end)&&x.start<=x.end;}
+function merge_(base,draft,latest,role){
+  basic_(base);basic_(draft);basic_(latest);
+  const dept=role==='HOD'?null:role,lower=dept&&dept.toLowerCase(),people=map_(latest.people),projects=map_(latest.projects),episodes=map_(latest.episodes);
+  let changed=0;
+  const owner=id=>{const p=people.get(String(id));return p&&(p.department||'Animation')===dept;};
+  const ownRoster=x=>x===undefined||(plain_(x)&&Array.isArray(x.members)&&x.members.every(m=>plain_(m)&&owner(m.personId)));
+  const deny=p=>{throw Error('Permission: '+p.join(' / ')+' is outside your role. Draft kept; undo the restricted edit or ask HOD.');};
+  function allowed(p,b,l,r){
+    if(!dept)return;
+    const [root,id,field,sub]=p;
+    if(root==='assignments'&&p.length===2){
+      if((r&&!owner(r.personId))||(l&&!owner(l.personId)))deny(p);
+      if(l){const pr=projects.get(String(l.projectId));if(!pr||pr.status==='archived'||!validRange_(l)||Number(l.fte)<0||!Number.isFinite(Number(l.fte)))deny(p);}
+      return;
+    }
+    if(root==='projects'&&field==='squadRoster'&&sub===dept&&p.length===4&&projects.has(id)&&ownRoster(r)&&ownRoster(l))return;
+    if(root==='episodes'&&p.length===2&&b===undefined&&r===undefined&&l&&projects.has(String(l.projectId))&&l['use'+dept]===true&&l['use'+(dept==='Layout'?'Animation':'Layout')]===false&&Number(l.layoutTarget||0)===0&&Number(l.animationTarget||0)===0&&Object.keys(l.layoutStaffing||{}).length===0&&Object.keys(l.animationStaffing||{}).length===0&&Object.values(l.osPlan||{}).every(x=>Object.keys(x||{}).length===0)&&validRange_(l))return;
+    if(root==='episodes'&&episodes.has(id)){
+      const ep=episodes.get(id),other=dept==='Layout'?'Animation':'Layout';
+      if(p.length===3&&[lower+'Start',lower+'End'].includes(field)&&(l===undefined||l===''||l===null||checkDate_(l)))return;
+      if(p.length===3&&field==='use'+dept&&typeof l==='boolean')return;
+      if(p.length===4&&field==='milestones'&&sub===dept)return;
+      if(p.length===3&&['start','end','name'].includes(field)&&ep['use'+dept]!==false&&ep['use'+other]===false&&(field==='name'?typeof l==='string'&&l.length<=250:checkDate_(l)))return;
+    }
+    if(root==='squadPlan'&&p.length===3){
+      if(id==='projectDrafts'&&field.startsWith(dept+'|')&&ownRoster(r)&&ownRoster(l))return;
+      if(['formations','episodes'].includes(id)&&field.split('|')[1]===dept)return;
+      if(['entries','removals'].includes(id)&&field===dept&&[r,l].every(x=>x===undefined||(Array.isArray(x)&&x.every(a=>a.department===dept&&owner(a.personId)))))return;
+    }
+    deny(p);
+  }
+  function leaf(b,l,r,p){
+    if(equal_(b,l))return clone_(r);
+    allowed(p,b,l,r);
+    if(equal_(l,r))return clone_(r);
+    if(!equal_(b,r))throw Error('Conflict: '+p.join(' / ')+' changed in Cloud. Your draft is kept.');
+    changed++;return clone_(l);
+  }
+  function mergeObj(b,l,r,p){
+    if(equal_(b,l))return clone_(r);
+    if((plain_(b)||b===undefined)&&plain_(l)&&(plain_(r)||r===undefined)&&!(b!==undefined&&r===undefined)){
+      const out={};for(const k of keys_(b,l,r)){const v=mergeVal(b?.[k],l[k],r?.[k],p.concat(k));if(v!==undefined)out[k]=v;}return out;
+    }
+    return leaf(b,l,r,p);
+  }
+  function mergeVal(b,l,r,p){
+    if(equal_(b,l))return clone_(r);
+    if(p[0]==='squadPlan'&&p.length===2&&['entries','removals'].includes(p[1])){
+      const groups=x=>{const g={};for(const a of x||[]){if(!a||!['Layout','Animation'].includes(a.department))throw Error('Invalid weekly squad department.');(g[a.department]??=[]).push(a);}return g;};
+      const B=groups(b),L=groups(l),R=groups(r);return ['Layout','Animation'].flatMap(d=>leaf(B[d]||[],L[d]||[],R[d]||[],p.concat(d)));
+    }
+    if(p[0]==='projects'&&p[2]==='squadRoster'&&p.length===4||p[0]==='squadPlan'&&p.length===3&&['projectDrafts','formations','episodes'].includes(p[1]))return leaf(b,l,r,p);
+    return mergeObj(b,l,r,p);
+  }
+  const out={};for(const k of keys_(base,draft,latest)){
+    if(['projects','episodes','people','assignments','leaves'].includes(k)){
+      const B=map_(base[k]||[]),L=map_(draft[k]||[]),R=map_(latest[k]||[]),ids=[...new Set([...R.keys(),...L.keys(),...B.keys()])];
+      out[k]=ids.map(id=>{const b=B.get(id),l=L.get(id),r=R.get(id);return ['assignments','leaves','people'].includes(k)||b===undefined||l===undefined||r===undefined?leaf(b,l,r,[k,id]):mergeObj(b,l,r,[k,id]);}).filter(x=>x!==undefined);
+    }else{const v=mergeVal(base[k],draft[k],latest[k],[k]);if(v!==undefined)out[k]=v;}
+  }
+  // A deletion must not orphan bookings created by a concurrent editor.
+  const P=map_(out.projects),E=map_(out.episodes),A=map_(out.people);
+  for(const e of out.episodes){if(!P.has(String(e.projectId)))throw Error('Conflict: an episode refers to a removed project.');}
+  for(const a of out.assignments){const e=E.get(String(a.episodeId));if(!A.has(String(a.personId))||!P.has(String(a.projectId))||!e||String(e.projectId)!==String(a.projectId))throw Error('Conflict: booking references missing person/project/episode.');}
+  for(const l of out.leaves||[])if(!A.has(String(l.personId)))throw Error('Conflict: leave references missing artist.');
+  // For supervisors, booked ranges must remain inside project/EP; HOD owns master dates.
+  const previousAssignments=map_(latest.assignments);
+  if(dept)for(const a of out.assignments){const old=previousAssignments.get(String(a.id));if(equal_(old,a))continue;const p=P.get(String(a.projectId)),e=E.get(String(a.episodeId));if(!validRange_(a)||!validRange_(p)||!validRange_(e)||a.start<p.start||a.end>p.end||a.start<e.start||a.end>e.end)throw Error('Permission: booking extends outside project/EP dates. Ask HOD to extend the plan.');}
+  if(dept)for(const e of out.episodes){const old=episodes.get(String(e.id));if(equal_(old,e))continue;const p=P.get(String(e.projectId));if(!validRange_(e)||!validRange_(p)||e.start<p.start||e.end>p.end)throw Error('Permission: EP outside master project dates. Ask HOD.');const a=e[lower+'Start'],b=e[lower+'End'];if((a||b)&&(!checkDate_(a)||!checkDate_(b)||a>b||a<e.start||b>e.end))throw Error('Invalid department timeline; keep it within EP.');}
+  return {data:out,changed};
+}
+
+let ghConnection=null,ghToken='',ghBusy=false,ghBase=undefined,ghSavedText=null,ghTimer=null,ghHistorical=false;
+const ghRoleKey='wg.v176.editor.mode';
+let ghRole=cxRead(ghRoleKey,'HOD');if(!['HOD','Layout','Animation'].includes(ghRole))ghRole='HOD';
+let ghLastInteraction=0,ghPointerHeld=false;
+for(const event of ['pointerdown','pointerup','pointercancel','keydown','input'])document.addEventListener(event,e=>{ghLastInteraction=Date.now();if(event==='pointerdown')ghPointerHeld=true;else if(event==='pointerup'||event==='pointercancel')ghPointerHeld=false;},true);
+window.addEventListener('blur',()=>{ghPointerHeld=false;});
+function ghDirty(){return ghSavedText!==null&&!equal_(JSON.parse(ghSavedText),state);}
+function ghRoleUI(){
+ $('#ghRole').value=ghRole;
+ document.body.classList.toggle('collab-supervisor',ghRole!=='HOD');
+ if(ghRole!=='HOD'){departmentFilter=ghRole;hmDepartment=ghRole;squadDept=ghRole;}
+}
+function ghIdle(){return !document.hidden&&!ghPointerHeld&&!scenario&&!hmInlineEdit&&!dragState&&!tmGesture&&!document.querySelector('dialog[open]')&&Date.now()-ghLastInteraction>2000&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);}
+
+function ghCanSave(){return !!ghConnection&&ghBase!==undefined&&!ghHistorical&&['ready','stale','conflict'].includes(ghRemoteStatus)&&!ghBusy&&!scenario;}
 function ghConfig(){
   const repo=$('#ghRepo').value.trim(),branch=$('#ghBranch').value.trim()||'main',path=$('#ghPath').value.trim()||'manpower_data.json';
   if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||repo.split('/').some(s=>s==='.'||s==='..'))throw Error('Enter repository as owner/repository.');
@@ -15730,19 +15826,24 @@ function ghToolbarSync(){
   else if(ghLastError){label=ghLastError==='network'?'Offline':'Check';status='error';}
   else if(ghConnection){
     if(ghRemoteStatus==='conflict'){label='Conflict';status='conflict';}
+    else if(ghHistorical){label='Historical · Load latest';status='conflict';}
     else if(ghRemoteStatus==='needs-load'||ghBase===undefined){label='Load first';status='conflict';}
-    else if(ghBase===null||ghText()!==ghSavedText){label='Unsaved';status='unsaved';}
+    else if(ghBase===null||ghDirty()){label=ghRemoteStatus==='stale'?'Unsaved / newer Cloud':'Unsaved';status='unsaved';}
+    else if(ghRemoteStatus==='stale'){label='Newer Cloud';status='unsaved';}
+    else if(ghRemoteStatus==='blocked'){label='Load first';status='conflict';}
     else{label='Saved';status='saved';}
   }
-  badge.textContent='Cloud · '+label;badge.dataset.status=status;
+  badge.textContent=ghRole+' · '+label;badge.dataset.status=status;
   badge.title=$('#ghStatus').textContent||'Cloud settings';
   $('#ghQuickLoad').disabled=ghBusy||!!scenario;
-  $('#ghQuickSave').disabled=ghBusy||!!scenario;
+  $('#ghQuickSave').disabled=!ghCanSave();
+  $('#ghQuickSave').title=ghCanSave()?'Merge changes into latest private GitHub revision':'Connect and verify / load latest Cloud before saving';
+  $('#ghSave').disabled=!ghCanSave();
 }
 function ghControls(){
   const active=!!ghConnection;
-  for(const id of ['ghRepo','ghBranch','ghPath','ghToken','ghConnect','ghRemember'])$('#'+id).disabled=ghBusy||active;
-  for(const id of ['ghCheck','ghLoad','ghSave','ghVersions','ghDisconnect'])$('#'+id).disabled=ghBusy||!active;
+  for(const id of ['ghRepo','ghBranch','ghPath','ghToken','ghConnect','ghRemember','ghRole'])$('#'+id).disabled=ghBusy||active;
+  for(const id of ['ghCheck','ghLoad','ghVersions','ghDisconnect','ghDownloadLatest'])$('#'+id).disabled=ghBusy||!active;
   $('#ghRestore').disabled=ghBusy||!active||!$('#ghHistory').value;$('#ghClose').disabled=ghBusy;
   $('#ghCloudBtn').textContent=active?'Cloud Sync •':'Cloud Sync';
   $('#ghCloudBtn').title=active?'GitHub connected · open to check or save':'Local mode · configure GitHub';ghToolbarSync();
@@ -15751,7 +15852,7 @@ async function ghTask(fn){
   if(ghBusy)return;
   ghBusy=true;ghLastError='';ghControls();
   try{await fn();}
-  catch(e){const m=e?.message||'Cloud request failed. Local data is unchanged.';ghLastError=/Network unavailable|timeout/.test(m)?'network':/cancelled/i.test(m)?'': 'error';if(/Save blocked|possibly a conflict/.test(m)){ghRemoteStatus='conflict';ghLastError='';}ghSay(m);}
+  catch(e){const m=e?.message||'Cloud request failed. Local data is unchanged.';ghLastError=/Network unavailable|timeout/.test(m)?'network':/cancelled/i.test(m)?'': 'error';if(/^Conflict:|possibly a conflict/.test(m)){ghRemoteStatus='conflict';ghLastError='';}else if(/Save blocked/.test(m)){ghRemoteStatus='blocked';ghLastError='';}ghSay(m);}
   finally{ghBusy=false;ghControls();}
 }
 async function ghAPI(path,{method='GET',body,missing=false,token=ghToken}={}){
@@ -15764,7 +15865,7 @@ async function ghAPI(path,{method='GET',body,missing=false,token=ghToken}={}){
       if(res.status===401)throw Error('GitHub token is invalid or expired. Disconnect and reconnect.');
       if(res.status===403||res.status===429)throw Error('GitHub denied this request or rate-limited it. Check token permissions or try later.');
       if(res.status===404)throw Error('Repository, branch or file not found. Check private repository access.');
-      if(res.status===409||res.status===422)throw Error('GitHub rejected the write (possibly a conflict). Check / Load latest before retrying. No automatic retry.');
+      if(res.status===409||res.status===422)throw Error('Conflict: another GitHub write may have landed. Save again to re-check and merge; no automatic retry.');
       throw Error('GitHub request failed (HTTP '+res.status+').');
     }
     return await res.json();
@@ -15799,51 +15900,74 @@ function ghEncode(text){
   return btoa(s);
 }
 function ghStateStatus(r){
-  ghRemoteStatus=!r?(ghBase===null||ghBase===undefined?'ready':'conflict'):ghBase===undefined?'needs-load':r.sha!==ghBase?'conflict':'ready';
-  if(!r)return ghBase===undefined||ghBase===null?'No cloud file. Save to create the first backup.':'Cloud file was removed. Save blocked until reconnect.';
-  if(ghBase===undefined)return 'Cloud file exists. Load latest before saving.';
-  if(r.sha!==ghBase)return 'Cloud changed since your last load/save. Save blocked; load latest first.';
-  return ghText()===ghSavedText?'Up to date · Local and cloud match.':'Local changes not yet saved to cloud.';
+ if(!r){ghRemoteStatus=ghBase===null?'ready':'blocked';return ghBase===null?'No cloud file. HOD can create the first backup.':'Cloud file missing. Save blocked; reconnect and check repository.';}
+ if(ghBase===undefined||ghBase===null){ghRemoteStatus='needs-load';return 'Cloud file exists. Load latest before saving.';}
+ if(ghHistorical){ghRemoteStatus='ready';return 'Historical revision loaded locally. Load latest before saving.';}
+ ghRemoteStatus=r.sha===ghBase?'ready':'stale';
+ if(r.sha!==ghBase)return ghDirty()?'Cloud changed · your draft is intact. Save merges compatible edits.':'New Cloud revision available. Load or Save to refresh.';
+ return ghDirty()?'Local changes not yet saved to cloud.':'Up to date · Local and cloud match.';
 }
 function ghEnsureLocal(){
   if(scenario)throw Error('Finish or discard your temporary Scenario before cloud transfers.');
   if(!hmInlineClose(true))throw Error('Finish editing your Heat Map cell first.');
 }
 async function ghConnect(){
-  const c=ghConfig(),token=$('#ghToken').value.trim();
-  if(!token)throw Error('Enter a fine-grained GitHub access token.');
+  ghEnsureLocal();
+  const before=ghText(),c=ghConfig(),token=$('#ghToken').value.trim();
+  if(!token)throw Error('Enter your authorized GitHub access token.');
   await ghPrivate(c,token);await ghAPI(ghRepoURL(c)+'/branches/'+encodeURIComponent(c.branch),{token});
-  ghToken=token;$('#ghToken').value='';ghConnection=c;ghBase=undefined;ghSavedText=null;
+  ghToken=token;$('#ghToken').value='';ghConnection=c;ghBase=undefined;ghSavedText=null;ghHistorical=false;
   ghRememberConfig(c);
-  try{const r=await ghRemote(c);if(!r)ghBase=null;else {
-    const remoteText=JSON.stringify(ghDecode(r));
-    if(remoteText===ghText()||ghPreviousBaseline(c)===r.sha){ghBase=r.sha;ghSavedText=remoteText;ghRememberBaseline();}
-  }ghSay(ghStateStatus(r));}
-  catch(e){ghDisconnect();throw e;}
-  $('#ghSettings').open=false;ghStartCheck();
+  try{
+    const r=await ghRemote(c);
+    if(ghText()!==before||scenario||hmInlineEdit)throw Error('Local data changed while connecting. Connect again before any cloud save.');
+    if(!r){ghBase=null;ghSavedText=null;ghSay(ghStateStatus(r));}
+    else{
+      const x=ghDecode(r),remoteText=JSON.stringify(x);
+      if(equal_(x,JSON.parse(before))){
+        ghBase=r.sha;ghSavedText=before;ghRemoteStatus='ready';ghRememberBaseline();ghSay('Cloud verified · Local and cloud match.');
+      }else{
+        // Never trust a remembered SHA by itself. The actual current local
+        // snapshot must match, or the user must explicitly load cloud.
+        ghRemoteStatus='needs-load';
+        if(confirm('Local and Cloud data differ. Load the latest Cloud plan now?\n\nOK = load Cloud (local recovery kept).\nCancel = keep local draft; Cloud Save stays locked until Load latest.')){
+          ghApply(x,before,true);
+          ghBase=r.sha;ghSavedText=ghText();ghRemoteStatus='ready';ghRememberBaseline();
+          ghSay('Cloud loaded · Local recovery available.');
+        }else{
+          ghSay('Local draft kept · Cloud Save locked. Export current local JSON or Load latest to continue.');
+        }
+      }
+    }
+  }catch(e){ghDisconnect();throw e;}
+  $('#ghSettings').open=false;ghRoleUI();if(ghRole!=='HOD'&&ghBase!==undefined&&ghBase!==null){currentView='squad';render();}ghStartCheck();
 }
 function ghDisconnect(){
-  ghToken='';ghConnection=null;ghBase=undefined;ghSavedText=null;ghRemoteStatus='unknown';ghLastError='';clearInterval(ghTimer);ghTimer=null;
+  ghToken='';ghConnection=null;ghBase=undefined;ghSavedText=null;ghRemoteStatus='unknown';ghLastError='';ghHistorical=false;clearInterval(ghTimer);ghTimer=null;
   $('#ghToken').value='';$('#ghHistory').replaceChildren();ghSay('Disconnected · Local data stays on this device.');ghControls();
 }
 function ghStartCheck(){
   clearInterval(ghTimer);ghTimer=null;
-  if(ghConnection&&$('#ghAuto').checked)ghTimer=setInterval(()=>{if(!ghBusy&&ghConnection&&!scenario)ghTask(ghCheck);},60000);
+  if(ghConnection&&$('#ghAuto').checked)ghTimer=setInterval(()=>{if(!ghBusy&&ghConnection&&!scenario)ghTask(()=>ghCheck(true));},60000);
 }
-async function ghCheck(){
-  const c=ghConnection;if(!c)return;
-  await ghPrivate(c);const r=await ghRemote(c);
-  ghSay(ghStateStatus(r));
+async function ghCheck(auto=false){
+ const c=ghConnection;if(!c)return;
+ const before=ghText(),clean=!ghDirty()&&ghSavedText!==null,canRefresh=auto&&ghIdle()&&!ghHistorical&&ghBase!==undefined&&ghBase!==null;
+ await ghPrivate(c);const r=await ghRemote(c);
+ if(r&&r.sha!==ghBase&&clean&&canRefresh&&ghText()===before&&ghIdle()){
+   ghApply(ghDecode(r),before,true);ghBase=r.sha;ghSavedText=ghText();ghRemoteStatus='ready';ghRememberBaseline();ghSay('Refreshed from Cloud · no local changes overwritten.');return;
+ }
+ ghSay(ghStateStatus(r));
 }
-function ghApply(x,before){
+function ghApply(x,before,confirmed=false){
   if(ghText()!==before||scenario||hmInlineEdit)throw Error('Local data changed during the request. Nothing loaded. Retry.');
-  if(!confirm('Replace the local plan with this cloud version? A local recovery copy will be kept.'))throw Error('Load cancelled. Local data unchanged.');
+  if(!confirmed&&!confirm('Replace the local plan with this cloud version? A local recovery copy will be kept.'))throw Error('Load cancelled. Local data unchanged.');
   // Store a recovery copy before altering the working state; failure blocks overwrite.
   try{localStorage.setItem(ghBackupKey,before);}catch{throw Error('Unable to save recovery copy. Export JSON and free storage before loading.');}
   state=x;
   if(projectDepth==='custom'||cxOn)projectDepth=cxOn?'projects':'episodes';
   projectDepthInitialized=false;projectInfoOpen.clear();hmMoveEnabled=false;hmInlineSelection='';cxOSExceptions.clear();
-  try{renderSelects();render();}catch(e){state=normalizeState(JSON.parse(before));lastSavedSnapshot=before;localStorage.setItem(KEY,before);try{renderSelects();render();}catch{}throw Error('Cloud version could not render. Local backup restored.');}
+  try{renderSelects();render();undoStack=[];updateUndoUI();}catch(e){state=normalizeState(JSON.parse(before));lastSavedSnapshot=before;localStorage.setItem(KEY,before);try{renderSelects();render();}catch{}throw Error('Cloud version could not render. Local backup restored.');}
 }
 async function ghLoad(ref=null){
   ghEnsureLocal();const c=ghConnection,before=ghText();
@@ -15852,25 +15976,48 @@ async function ghLoad(ref=null){
   const r=ref?await ghRemote(c,ref,false):latest,x=ghDecode(r);
   if(ghText()!==JSON.stringify(x))ghApply(x,before);
   else if(ghText()!==before||scenario||hmInlineEdit)throw Error('Local data changed during request. Retry.');
-  ghBase=latest.sha;ghSavedText=JSON.stringify(ghDecode(latest));
+  ghHistorical=!!ref;ghBase=latest.sha;ghSavedText=JSON.stringify(ghDecode(latest));
   if(!ref)ghSavedText=ghText();
   ghRemoteStatus='ready';ghRememberBaseline();
-  ghSay(ref?'Historical version loaded locally. Save to publish it as a new commit.':'Cloud loaded · Local recovery available.');
+  ghSay(ref?'Historical version loaded locally for review. Cloud Save is locked; export if needed, then Load latest.':'Cloud loaded · Local recovery available.');
 }
 async function ghSave(){
-  ghEnsureLocal();const c=ghConnection,before=ghText(),encoded=ghEncode(before);
-  await ghPrivate(c);
-  const r=await ghRemote(c),remoteSha=r?r.sha:null;
-  ghStateStatus(r);
-  if(ghBase===undefined||ghBase!==remoteSha)throw Error('Save blocked: cloud version changed or has not been loaded. Load latest first; export your local edits if needed.');
-  if(r&&ghSavedText===before){await tdAfterCloudSave(before,c,r.sha,'Main already up to date.');return;}
-  if(ghText()!==before||scenario||hmInlineEdit)throw Error('Local plan changed during request. Retry save.');
-  if(!r&&!confirm('Create the first JSON backup in the private repository '+c.repo+'?'))throw Error('Save cancelled.');
-  const body={message:'Update manpower plan '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
-  const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
-  if(!out?.content?.sha){ghBase=undefined;throw Error('Unexpected GitHub response. Check / load cloud before retrying.');}
-  ghBase=out.content.sha;ghSavedText=before;ghRemoteStatus='ready';ghRememberBaseline();
-  await tdAfterCloudSave(before,c,ghBase,ghText()===before?'Saved to GitHub · '+new Date().toLocaleTimeString():'Saved snapshot · newer local changes are not uploaded.');
+ ghEnsureLocal();
+ if(!ghConnection||ghBase===undefined||ghHistorical||!['ready','stale','conflict'].includes(ghRemoteStatus))throw Error('Save blocked: load latest Cloud in this session first.');
+ const c=ghConnection,before=ghText(),baseSHA=ghBase,baseText=ghSavedText;
+ const openedHere=!$('#ghDialog').open;if(openedHere)$('#ghDialog').showModal();
+ await ghPrivate(c);
+ const r=await ghRemote(c);
+ if(ghText()!==before||scenario||hmInlineEdit)throw Error('Local plan changed during request. Retry save.');
+ if(baseSHA===null){
+   if(r)throw Error('Save blocked: another editor created the file. Load latest first.');
+   if(ghRole!=='HOD')throw Error('Only HOD mode creates the first cloud backup.');
+   if(!confirm('Create the first JSON backup in the private repository '+c.repo+'?'))throw Error('Save cancelled.');
+ }else if(!r||!baseText){throw Error('Save blocked: cloud file missing or baseline unavailable. Export draft and reconnect.');}
+ const local=JSON.parse(before),cloud=r?ghDecode(r):null;
+ // When SHA matches, the verified normalized baseline is the exact same revision.
+ // When it differs, merge only local edits against the newly retrieved Cloud state.
+ const remote=r?(r.sha===baseSHA?JSON.parse(baseText):cloud):null;
+ const merged=r?merge_(JSON.parse(baseText),local,remote,ghRole):{data:local,changed:1};
+ const next=JSON.stringify(merged.data),encoded=ghEncode(next);
+ const rebased=r&&r.sha!==baseSHA;
+ // Save local recovery before uploading; failure prevents write.
+ try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
+ let sha=r?.sha;
+ if(!r||!equal_(merged.data,cloud)){
+   const body={message:'V176 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
+   if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
+   sha=out.content.sha;
+ }
+ // If a background edit did occur, don't overwrite it or allow a false baseline.
+ if(ghText()!==before||scenario||hmInlineEdit){ghBase=undefined;ghSavedText=null;throw Error('Cloud write completed; local draft changed during Save. Export it before loading latest.');}
+ try{
+   if(!equal_(local,merged.data))ghApply(normalizeState(merged.data),before,true);
+   ghBase=sha;ghSavedText=ghText();ghRemoteStatus='ready';ghRememberBaseline();undoStack=[];updateUndoUI();
+ }catch(e){ghBase=undefined;ghSavedText=null;throw Error('Cloud write completed, but merged screen could not load. Export local recovery and load latest.');}
+ await tdAfterCloudSave(next,c,sha,rebased?'Saved · merged with newer Cloud · '+merged.changed+' edit(s)':'Saved to GitHub · '+merged.changed+' edit(s)');
+ if(openedHere&&$('#ghDialog').open)$('#ghDialog').close();
 }
 async function ghVersions(){
   const c=ghConnection;await ghPrivate(c);
@@ -15883,7 +16030,7 @@ async function ghVersions(){
 function ghOpen(){
   if(!hmInlineClose(true))return;cxCloseMenu();
   if(!ghConnection)ghFillConfig();
-  ghControls();$('#ghDialog').showModal();
+  ghControls();if(!$('#ghDialog').open)$('#ghDialog').showModal();
 }
 $('#ghCloudBtn').addEventListener('click',ghOpen);
 $('#ghClose').addEventListener('click',()=>{if(!ghBusy)$('#ghDialog').close();});
@@ -15893,6 +16040,8 @@ $('#ghRemember').addEventListener('click',()=>{try{ghRememberConfig(ghConfig());
 $('#ghBadge').addEventListener('click',ghOpen);
 $('#ghQuickLoad').addEventListener('click',()=>{if(!ghConnection){ghOpen();return;}ghTask(()=>ghLoad());});
 $('#ghQuickSave').addEventListener('click',()=>{if(!ghConnection){ghOpen();return;}ghTask(ghSave);});
+$('#ghRole').addEventListener('change',()=>{if(ghConnection){$('#ghRole').value=ghRole;return;}ghRole=$('#ghRole').value;cxWrite(ghRoleKey,ghRole);ghRoleUI();render();});
+$('#ghDownloadLatest').addEventListener('click',()=>ghTask(async()=>{const c=ghConnection;await ghPrivate(c);const r=await ghRemote(c);if(!r)throw Error('No Cloud file.');downloadTextFile('manpower_latest_cloud_'+today()+'.json',JSON.stringify(ghDecode(r)),'application/json');ghSay('Latest JSON exported; local draft unchanged.');}));
 $('#ghDisconnect').addEventListener('click',ghDisconnect);
 $('#ghCheck').addEventListener('click',()=>ghTask(ghCheck));
 $('#ghLoad').addEventListener('click',()=>ghTask(()=>ghLoad()));
@@ -15901,8 +16050,13 @@ $('#ghVersions').addEventListener('click',()=>ghTask(ghVersions));
 $('#ghHistory').addEventListener('change',ghControls);
 $('#ghRestore').addEventListener('click',()=>ghTask(()=>ghLoad($('#ghHistory').value)));
 $('#ghAuto').addEventListener('change',ghStartCheck);
+$('#ghExportCurrent').addEventListener('click',()=>downloadTextFile('manpower_local_draft_'+today()+'.json',ghText(),'application/json'));
 $('#ghRecovery').addEventListener('click',()=>{const s=cxRead(ghBackupKey,'');if(!s){ghSay('No local recovery copy yet.');return;}downloadTextFile('manpower_before_cloud_load.json',s,'application/json');});
 
+for(const type of ['pointerdown','mousedown','click','dblclick','contextmenu'])document.addEventListener(type,e=>{
+ if(ghRole!=='HOD'&&currentView==='heatmap'&&e.target.closest?.('[data-hm-cell],[data-hm-edit-project],.hm-fill-handle,.tm-bar')){e.preventDefault();e.stopImmediatePropagation();}
+},true);
+window.addEventListener('beforeunload',e=>{if(ghDirty()){e.preventDefault();e.returnValue='';}});
 const TD_KIND='manpower-team-dashboard-v1';
 const tdEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tdDay=d=>new Date(d+'T00:00:00Z');
@@ -16171,7 +16325,7 @@ async function tdAfterCloudSave(snapshotText,main,sha,message){
   catch(e){const msg='Main saved · Team sync failed: '+e.message;ghSay(msg);tdLastSyncMessage=msg;$('#tdCloudInfo').textContent=msg;$('#tdOpen').textContent='Team !';$('#tdOpen').title=msg;}
 }
 
-ghFillConfig();ghControls();
+ghFillConfig();ghRoleUI();ghControls();
 initialDates();
 renderSelects();
 renderArtistPool();
@@ -16182,6 +16336,8 @@ cxInit();
 render();
 updateUndoUI();
 applySavedGanttHeight();
+// Startup connection prompt; offline work is still available, but writes stay locked.
+$('#ghDialog').showModal();
 if(typeof ResizeObserver!=='undefined'){
   const fitHeightObserver=new ResizeObserver(scheduleFitHeight);
   for(const selector of ['.main-head','#plannerFilterBar','#summary','.gantt-head','#peopleProjectDock','.workspace','#hmScaleToolbar','#cxLive','#cxSelection','#cxScenario']){
