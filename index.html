@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v178 – Permission Guard</title>
+<title>Weekly Gantt Manpower Planner v179 – People Scope Lock</title>
 
 <style>
 :root{
@@ -5491,8 +5491,8 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V178 · GitHub collaboration</h3>
-<p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. Supervisor edits are limited to their department; other departments and master plan are read-only. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
+<h3 id="ghTitle">V179 · GitHub collaboration</h3>
+<p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
 <label class="gh-wide">Private repository<input id="ghRepo" placeholder="owner/manpower-private" autocomplete="username" spellcheck="false"></label>
@@ -5615,7 +5615,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <button type="button" class="btn cx-only cx-trigger " data-cx-panel="cxFile" aria-expanded="false" aria-controls="cxFile">File</button><button type="button" class="btn cx-only cx-trigger primary" id="cxNewBtn" data-cx-panel="cxNew" aria-expanded="false" aria-controls="cxNew">+ New</button>
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V178</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V179</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -7055,7 +7055,8 @@ function departmentBadge(d){
 }
 function personMatchesDepartment(p){
   if(!p) return false;
-  return departmentFilter==='all' || personDepartment(p)===departmentFilter;
+  const scope=permPeopleScope(departmentFilter);
+  return scope==='all' || personDepartment(p)===scope;
 }
 function filterSetMatches(set,id){
   return set.size===0 || set.has(Number(id));
@@ -8492,18 +8493,18 @@ function barHtml(a, lane, start, rangeEnd, pxPerDay, over, bookingHits=[]){
   const overlapClass=bookingHits.length?'project-booking-overlap':'';
   const otHours=Math.max(0,Number(a.otHours||0));
   const selectedClass=selectedAssignmentId===a.id?'copy-selected':'';
+  const canEdit=permCanEditAssignment(a);
   const capacityConflict=!!p && !personCapacityCovers(p,a.start,a.end);
   const capacityConflictClass=capacityConflict?'capacity-window-conflict'+(currentView==='project'?' project-capacity-warning':''):'';
-  return `<div class="bar ${legacyRoleClass} ${artistRoleClass} ${overClass} ${overlapClass} ${selectedClass} ${capacityConflictClass} ${currentView==='people'?'project-transfer-ready':''}" data-assignment-id="${a.id}"
+  return `<div class="bar ${legacyRoleClass} ${artistRoleClass} ${overClass} ${overlapClass} ${selectedClass} ${capacityConflictClass} ${canEdit?'':'perm-readonly'} ${currentView==='people'&&canEdit?'project-transfer-ready':''}" data-assignment-id="${a.id}" data-perm-editable="${canEdit?'1':'0'}"
     title="${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} | ${a.start} → ${a.end} | ${fmt(a.fte)} FTE${otHours?` | OT ${fmt(otHours)}h (not counted in working hours)`:''}${capacityConflict?` | ⚠ Outside ${esc(capacityWindowReason(p))}`:''}${bookingHits.length?` | ⚠ Overlaps: ${esc(projectBookingOverlapText(bookingHits))}`:''}"
     style="left:${left}px;top:${5+lane*21}px;width:${width}px">
-    <span class="resize-handle left" data-resize-side="start" aria-label="Resize assignment start"></span>
+    ${canEdit?'<span class="resize-handle left" data-resize-side="start" aria-label="Resize assignment start"></span>':''}
     <span class="bar-main-label"><span class="pv-bar-short">${fmt(a.fte)} FTE</span><span class="pv-bar-full">${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} · ${fmt(a.fte)}${Number(a.fte)===0?' FTE':''}</span></span>
     ${otHours?`<span class="ot-badge" title="OT is not counted in FTE / working hours / capacity">OT ${fmt(otHours)}h</span>`:''}
-    <button class="assignment-edit-btn" type="button"
-      data-edit-assignment="${a.id}"
-      title="Edit assignment">✎</button>
-    <span class="resize-handle right" data-resize-side="end" aria-label="Resize assignment end"></span>
+    ${canEdit?`<button class="assignment-edit-btn" type="button"
+      data-edit-assignment="${a.id}" title="Edit assignment">✎</button>
+      <span class="resize-handle right" data-resize-side="end" aria-label="Resize assignment end"></span>`:''}
   </div>`;
 }
 function freeSegmentsForUnassignedPerson(p,start,rangeEnd){
@@ -8642,7 +8643,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     const ws=addDays(start,i*7);
     return weekHeaderHtml(ws);
   }).join('');
-  const visiblePeople=sortPeopleByDepartmentAndRole(filteredPeople());
+  const visiblePeople=sortPeopleByDepartmentAndRole(filteredPeople().filter(p=>ghRole==='HOD'||permOwnPerson(p.id)));
   const overlapIndex=projectBookingOverlapIndex();
   const visibleHits=a=>(overlapIndex.get(a.id)||[]).filter(h=>overlaps(h.start,h.end,start,rangeEnd));
   const liveByPerson=new Map(),liveById=new Map();
@@ -8786,11 +8787,8 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     groups=projectGroups+unassignedGroup;
   }else{
     // Original simple People View: Layout first, then Animation.
-    const departments=departmentFilter==='Layout'
-      ? ['Layout']
-      : departmentFilter==='Animation'
-        ? ['Animation']
-        : ['Layout','Animation'];
+    const scope=permPeopleScope(departmentFilter,'people');
+    const departments=scope==='Layout'?['Layout']:scope==='Animation'?['Animation']:['Layout','Animation'];
     groups=departments.map(department=>{
       const people=visiblePeople.filter(p=>personDepartment(p)===department);
       const deptClass=department.toLowerCase();
@@ -10676,6 +10674,7 @@ function normalizedWeeksCount(){
   return value;
 }
 function render(){
+  permEnforcePeopleScope();
   tmClearSelection();tmGesture=null;if(hmMoveEnabled)tmMode=false;
   for(const pr of state.projects)ensureMacroPlan(pr);
   $('#scenarioBar').hidden=!scenario;
@@ -10814,6 +10813,7 @@ function render(){
   $('#deptAllBtn').classList.toggle('active',departmentFilter==='all');
   $('#deptAnimationBtn').classList.toggle('active',departmentFilter==='Animation');
   $('#deptLayoutBtn').classList.toggle('active',departmentFilter==='Layout');
+  permSyncPeopleFilters();
   document.querySelectorAll('.assignment-legend').forEach(el=>{
     el.style.display=(currentView==='availability' || currentView==='heatmap' || squadMode)?'none':'inline';
   });
@@ -10840,7 +10840,7 @@ function render(){
     $('#ganttDescription').textContent='Project shows Actual / Plan. EP and department rows show booked artists. Hover a number for names.';
     $('#gantt').innerHTML=renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr);
   }else if(currentView==='people'){
-    $('#viewSubtitle').textContent='People-centric booking view • คนนี้กำลังอยู่ Project ไหน';
+    $('#viewSubtitle').textContent=ghRole==='HOD'?'People-centric booking view • คนนี้กำลังอยู่ Project ไหน':ghRole+' only · Supervisor scope';
     $('#ganttTitle').textContent='People Weekly Gantt';
     $('#ganttDescription').textContent=peopleGroupByProject
       ? 'Group by Project • ↳ = overlapping booking in another project (view only) • FREE = no live booking in range'
@@ -11281,6 +11281,7 @@ function copySelectedAssignment(){
     updateCopyPasteUI('Select a booking first');
     return false;
   }
+  if(!permCanEditAssignment(a))return permDeny('Other department booking is read-only.');
   assignmentClipboard={
     projectId:a.projectId,
     episodeId:a.episodeId,
@@ -11320,6 +11321,7 @@ function pasteCopiedAssignment(){
     updateCopyPasteUI('Select target Artist row');
     return false;
   }
+  if(!permOwnPerson(dest.person.id)||!permOwnPerson(assignmentClipboard.sourcePersonId))return permDeny('Cross-department paste is not permitted.');
   if(!isAssignableProject(dest.project)){
     alert(`Paste ไม่ได้: ${dest.project.name} เป็น ${projectStatusLabel(dest.project)} Project · read-only planning/history`);
     return false;
@@ -11359,7 +11361,7 @@ function pasteCopiedAssignment(){
   };
   state.assignments.push(newAssignment);
   expandAssignmentDepartmentSpan(newAssignment);
-  save();
+  if(!save())return false;
   selectedAssignmentId=newAssignment.id;
   render();
   showOverbookNotification([dest.person.id],'Paste Assignment');
@@ -11372,8 +11374,8 @@ function updateCopyPasteUI(forcedText=null){
   const status=$('#copyPasteStatus');
   const a=selectedAssignment();
   const target=person(Number(selectedTargetPersonId));
-  if(copyBtn) copyBtn.disabled=!a;
-  if(pasteBtn) pasteBtn.disabled=!(assignmentClipboard && target);
+  if(copyBtn) copyBtn.disabled=!permCanEditAssignment(a);
+  if(pasteBtn) pasteBtn.disabled=!(assignmentClipboard&&target&&permOwnPerson(target.id)&&permOwnPerson(assignmentClipboard.sourcePersonId));
   if(status){
     if(forcedText){
       status.textContent=forcedText;
@@ -11931,7 +11933,7 @@ $('#saveEditAssignmentBtn').addEventListener('click',()=>{
   a.fte=fte;
   a.otHours=otHours;
   if(currentView==='project')projectViewExpandBooking(a);
-  save();
+  if(!save())return;
   renderSelects();
   render();
   closeEditAssignment();
@@ -11946,7 +11948,7 @@ $('#deleteEditAssignmentBtn').addEventListener('click',()=>{
   const pr=project(a.projectId);
   if(!confirm(`Delete assignment: ${p?.name||'Artist'} → ${pr?.name||'Project'}?`)) return;
   state.assignments=state.assignments.filter(x=>x.id!==id);
-  save();
+  if(!save())return;
   render();
   closeEditAssignment();
 });
@@ -12158,6 +12160,7 @@ document.addEventListener('keydown',e=>{
 });
 const artistPoolModal=$('#artistPoolModal');
 function openArtistPool(){
+  if(ghRole!=='HOD')return permDeny('Artist roster is HOD-only.');
   renderArtistPool();
   artistPoolModal.classList.add('show');
   setTimeout(()=>$('#personName')?.focus(),0);
@@ -12555,6 +12558,7 @@ $('#assignPopupSubmit').addEventListener('click',()=>{
     $('#assignPopupStatus').textContent=`ช่วงวันต้องอยู่ใน ${ep.name}: ${ep.start} → ${ep.end}`;
     return;
   }
+  if(selectedPeople.some(p=>!permOwnPerson(p.id)))return permDeny('Other department artist is read-only.');
   const capacityBlocked=selectedPeople.filter(p=>!personCapacityCovers(p,start,end));
   if(capacityBlocked.length){
     const details=capacityBlocked.map(p=>`${p.name} (${capacityWindowReason(p)})`).join(', ');
@@ -12575,7 +12579,7 @@ $('#assignPopupSubmit').addEventListener('click',()=>{
       otHours:Math.max(0,Number(assignPickerState.otHours||0))
     });
   }
-  save();
+  if(!save())return;
   const assignedPersonIds=selectedPeople.map(p=>p.id);
   const hasOverbook=showOverbookNotification(assignedPersonIds,'Assign');
   const names=selectedPeople.length<=3
@@ -12654,12 +12658,15 @@ $('#gantt').addEventListener('click',e=>{
   if(currentView==='availability') return;
   const bar=e.target.closest('.bar[data-assignment-id]');
   if(bar && !e.target.closest('.assignment-edit-btn') && !e.target.closest('.resize-handle')){
+    const a=state.assignments.find(x=>x.id===Number(bar.dataset.assignmentId));
+    if(!permCanEditAssignment(a))return permDeny('Other department booking is read-only.');
     selectedAssignmentId=Number(bar.dataset.assignmentId);
     updateCopyPasteUI();
     return;
   }
   const target=e.target.closest('[data-copy-person-id]');
   if(!target) return;
+  if(!permOwnPerson(target.dataset.copyPersonId))return permDeny('Other department artist is read-only.');
   selectedTargetPersonId=Number(target.dataset.copyPersonId);
   selectedTargetProjectId=target.dataset.copyProjectId ? Number(target.dataset.copyProjectId) : null;
   selectedTargetEpisodeId=target.dataset.copyEpisodeId ? Number(target.dataset.copyEpisodeId) : null;
@@ -12829,9 +12836,9 @@ $('#heatmapViewBtn').addEventListener('click',()=>{
   if(currentView==='project'){hmInlineSelection='';hmMoveEnabled=false;hmInlineStatus('');}
   currentView='heatmap';render();
 });
-$('#deptAllBtn').addEventListener('click',()=>{departmentFilter='all';render();});
-$('#deptAnimationBtn').addEventListener('click',()=>{departmentFilter='Animation';render();});
-$('#deptLayoutBtn').addEventListener('click',()=>{departmentFilter='Layout';render();});
+$('#deptAllBtn').addEventListener('click',()=>permSetDepartment('all'));
+$('#deptAnimationBtn').addEventListener('click',()=>permSetDepartment('Animation'));
+$('#deptLayoutBtn').addEventListener('click',()=>permSetDepartment('Layout'));
 $('#zoomRange').addEventListener('input',e=>{
   zoomPercent=Math.max(20,Math.min(200,Number(e.target.value)||100));
   $('#zoomReadout').textContent=dayDetailMode()?`${Math.round(zoomPercent)}% · Day`:`${Math.round(zoomPercent)}%`;
@@ -12913,6 +12920,7 @@ $('#episodeForm').addEventListener('submit',e=>{
 });
 $('#personForm').addEventListener('submit',e=>{
   e.preventDefault();
+  if(ghRole!=='HOD')return permDeny('Artist roster is HOD-only.');
   const role=$('#personRole').value;
   const contractStart=$('#personContractStart').value;
   const contractEnd=$('#personContractEnd').value;
@@ -13318,6 +13326,7 @@ document.addEventListener('click',e=>{
   if(shiftId){
     const a=state.assignments.find(x=>x.id===Number(shiftId));
     if(a){
+      if(!permCanEditAssignment(a))return permDeny('Other department booking is read-only.');
       const delta=Number(e.target.dataset.shift)||0;
       a.start=addDays(a.start,delta);
       a.end=addDays(a.end,delta);
@@ -13327,6 +13336,8 @@ document.addEventListener('click',e=>{
   }
   const id=e.target.dataset.del;
   if(!id)return;
+  const booking=state.assignments.find(a=>a.id===Number(id));
+  if(!permCanEditAssignment(booking))return permDeny('Other department booking is read-only.');
   state.assignments=state.assignments.filter(a=>a.id!==Number(id));render();
 });
 // ---- Legacy handle transfer disabled in v20 ----
@@ -13411,6 +13422,7 @@ function clearProjectDropHighlights(){
   document.querySelectorAll('.project-info.drop-target').forEach(el=>el.classList.remove('drop-target'));
 }
 function movePersonAssignmentsToProject(personId, sourceProjectId, targetProjectId){
+  if(!permOwnPerson(personId)){permDeny('Other department artist is read-only.');return 0;}
   if(!personId || !sourceProjectId || !targetProjectId || sourceProjectId===targetProjectId) return 0;
   let moved=0;
   for(const a of state.assignments){
@@ -14365,6 +14377,7 @@ function startResize(e,handle){
   const bar=handle.closest('.bar[data-assignment-id]');
   const a=state.assignments.find(x=>x.id===Number(bar?.dataset.assignmentId));
   if(!bar || !a) return;
+  if(!permCanEditAssignment(a))return permDeny('Other department booking is read-only.');
   e.preventDefault();
   e.stopPropagation();
   handle.setPointerCapture?.(e.pointerId);
@@ -14418,7 +14431,8 @@ function moveResize(e){
 function endResize(e){
   if(!resizeState || e.pointerId!==resizeState.pointerId) return;
   const a=state.assignments.find(x=>x.id===resizeState.id);
-  if(a && resizeState.previewStart && resizeState.previewEnd){
+  if(a&&!permCanEditAssignment(a))permDeny('Other department booking is read-only.');
+  else if(a && resizeState.previewStart && resizeState.previewEnd){
     a.start=resizeState.previewStart;
     a.end=resizeState.previewEnd;
     if(currentView==='project')projectViewExpandBooking(a);
@@ -14526,6 +14540,7 @@ function startBarDrag(e, bar){
   const id = Number(bar.dataset.assignmentId);
   const a = state.assignments.find(x=>x.id===id);
   if(!a) return;
+  if(!permCanEditAssignment(a))return permDeny('Other department booking is read-only.');
   // Select immediately on pointer-down so drag handling can never swallow selection.
   selectedAssignmentId=id;
   document.querySelectorAll('.bar[data-assignment-id]').forEach(el=>{
@@ -14608,16 +14623,22 @@ function moveBarDrag(e){
 function endBarDrag(e){
   if(!dragState || e.pointerId !== dragState.pointerId) return;
   const a=state.assignments.find(x=>x.id===dragState.id);
-  if(a && currentView==='people' && dragState.transferProjectId){
+  if(a&&!permCanEditAssignment(a))permDeny('Other department booking is read-only.');
+  else if(a && currentView==='people' && dragState.transferProjectId){
     const oldProject=project(a.projectId);
     const newProject=project(dragState.transferProjectId);
     const p=person(a.personId);
     // Keep person / dates / FTE. Change project and move into destination General/first EP.
-    a.projectId=dragState.transferProjectId;
-    const destinationEp=ensureGeneralEpisode(a.projectId);
-    if(destinationEp) a.episodeId=destinationEp.id;
-    const status=$('#transferStatus');
-    if(status) status.textContent=`Moved ${p?.name||'Artist'}: ${oldProject?.name||''} → ${newProject?.name||''}`;
+    const destinationEp=ghRole==='HOD'?ensureGeneralEpisode(dragState.transferProjectId):
+      episodesForProject(dragState.transferProjectId).find(ep=>episodeUsesDepartment(ep,ghRole)&&a.start>=ep.start&&a.end<=ep.end);
+    if(ghRole!=='HOD'&&(!destinationEp||!newProject||a.start<newProject.start||a.end>newProject.end)){
+      permDeny('Destination needs an existing EP covering your department and booking dates. Ask HOD.');
+    }else{
+      a.projectId=dragState.transferProjectId;
+      if(destinationEp) a.episodeId=destinationEp.id;
+      const status=$('#transferStatus');
+      if(status) status.textContent=`Moved ${p?.name||'Artist'}: ${oldProject?.name||''} → ${newProject?.name||''}`;
+    }
   }else if(a && dragState.currentDelta!==0){
     let ns=timelineShiftDate(dragState.originalStart,dragState.currentDelta);
     let ne=timelineShiftDate(dragState.originalEnd,dragState.currentDelta);
@@ -15838,6 +15859,36 @@ function permOwnPerson(id){
  const p=state.people.find(x=>String(x.id)===String(id));
  return !!p&&(p.department||'Animation')===ghRole;
 }
+// People View is an editing workspace, not a cross-department dashboard.
+function permPeopleScope(requested,view=currentView){
+ return view==='people'&&ghRole!=='HOD'?ghRole:requested;
+}
+function permEnforcePeopleScope(){
+ if(currentView!=='people'||ghRole==='HOD')return;
+ departmentFilter=ghRole;
+ artistFilterIds=new Set([...artistFilterIds].filter(permOwnPerson));
+ const a=selectedAssignment();
+ if(a&&!permOwnPerson(a.personId))selectedAssignmentId=null;
+ if(selectedTargetPersonId!==null&&!permOwnPerson(selectedTargetPersonId)){
+   selectedTargetPersonId=null;selectedTargetProjectId=null;selectedTargetEpisodeId=null;
+ }
+ if(assignmentClipboard&&!permOwnPerson(assignmentClipboard.sourcePersonId))assignmentClipboard=null;
+}
+function permSyncPeopleFilters(){
+ for(const [id,dept] of [['deptAllBtn','all'],['deptLayoutBtn','Layout'],['deptAnimationBtn','Animation']]){
+   const el=$('#'+id);if(!el)continue;
+   const locked=currentView==='people'&&ghRole!=='HOD'&&dept!==ghRole;
+   el.disabled=locked;
+   el.title=locked?'Supervisor People View is restricted to '+ghRole:'';
+ }
+}
+function permSetDepartment(dept){
+ if(permPeopleScope(dept)!==dept)return permDeny('People View is limited to '+ghRole+'.');
+ departmentFilter=dept;render();
+}
+function permCanEditAssignment(a){
+ return !!a&&permOwnPerson(a.personId);
+}
 function permCheckLocal(before,after){
  if(ghRole==='HOD'||ghApplyingRemote)return '';
  try{
@@ -15866,7 +15917,7 @@ function permEpisodeOwn(id){
  const other=ghRole==='Layout'?'Animation':'Layout';
  return !!ep&&ep['use'+ghRole]!==false&&ep['use'+other]===false;
 }
-const permMasterSelector='#openProjectSetupBtn,#openArtistPoolBtn,#openLeaveModalBtn,#duplicateEpisodeBtn,#copyEpisodeCrewBtn,#pasteEpisodeCrewBtn,[data-edit-project],[data-delete-project-header],[data-delete-project-row],[data-edit-project-color],[data-edit-episode],[data-delete-episode],[data-delete-artist],[data-leave-bar],[data-delete-leave],[data-project-bar]';
+const permMasterSelector='#openProjectSetupBtn,#openArtistPoolBtn,#openLeaveModalBtn,#duplicateEpisodeBtn,#copyEpisodeCrewBtn,#pasteEpisodeCrewBtn,[data-edit-project],[data-delete-project-header],[data-delete-project-row],[data-edit-project-color],[data-edit-episode],[data-delete-episode],[data-delete-artist],[data-edit-contract-start],[data-edit-contract-end],[data-edit-employment-status],[data-edit-employment-start],[data-edit-last-working-day],[data-archive-project],[data-restore-project],[data-leave-bar],[data-delete-leave],[data-project-bar]';
 const permAssignmentAttrs=['data-assignment-id','data-edit-assignment','data-transfer-assignment','data-del','data-shift-id'];
 const permPersonAttrs=['data-assign-pick-person','data-drag-person','data-copy-person-id','data-sq-person','data-sqp-person'];
 function permReason(target,paint=false){
@@ -15907,6 +15958,8 @@ function ghRoleUI(){
  $('#ghRole').value=ghRole;
  document.body.classList.toggle('collab-supervisor',ghRole!=='HOD');
  if(ghRole!=='HOD'){departmentFilter=ghRole;hmDepartment=ghRole;squadDept=ghRole;}
+ selectedAssignmentId=null;selectedTargetPersonId=null;selectedTargetProjectId=null;selectedTargetEpisodeId=null;assignmentClipboard=null;
+ permSyncPeopleFilters();
 }
 function ghIdle(){return !document.hidden&&!ghPointerHeld&&!scenario&&!hmInlineEdit&&!dragState&&!personDragState&&!epDeptDragState&&!departmentDragState&&!episodeDragState&&!projectDragState&&!hmMoveDrag&&!squadDrag&&!sqpDrag&&!tmGesture&&!document.querySelector('dialog[open]')&&Date.now()-ghLastInteraction>1500&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)&&!document.activeElement?.isContentEditable;}
 function ghVerified(){return !!ghConnection&&typeof ghBase==='string'&&ghSavedText!==null&&!ghHistorical&&!['blocked','needs-load'].includes(ghRemoteStatus);}
@@ -16154,7 +16207,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V178 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V179 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
