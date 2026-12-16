@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v187 – Clean Project Timeline</title>
+<title>Weekly Gantt Manpower Planner v192 – Universal View Density</title>
 
 <style>
 :root{
@@ -5146,92 +5146,92 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 .cx-mode #cxToast #hmActionStatus:not(:empty){display:block;padding:6px 10px;background:#1b2c40;border:1px solid #496989;color:#d8eafa;border-radius:6px;box-shadow:0 3px 10px #0005;font-size:11px}
 /* Two pinned identifiers remain in compact: three detail cells are removed
    from the table formatting context. Calendar cells retain the original IDs. */
-.cx-mode .hm-multiscale tr:not(.hm-section-spacer)>:is(:nth-child(3),:nth-child(4),:nth-child(5)):not([colspan]){display:none!important}
-.cx-mode .hm-multiscale{font-variant-numeric:tabular-nums}
-.cx-mode .hm-multiscale :is(td,th){
+.cx-content-compact .hm-multiscale tr:not(.hm-section-spacer)>:is(:nth-child(3),:nth-child(4),:nth-child(5)):not([colspan]){display:none!important}
+.cx-content-compact .hm-multiscale{font-variant-numeric:tabular-nums}
+.cx-content-compact .hm-multiscale :is(td,th){
   height:calc(21px * var(--hm-z));padding-block:0;line-height:1.1;border-right-color:#303947a8;border-bottom-color:#303947c4;
   font-weight:650
 }
-.cx-mode .hm-multiscale .hm-period-head{height:calc(34px * var(--hm-z));font-weight:750}
-.cx-mode .hm-multiscale .hm-period-head small{margin-top:calc(2px * var(--hm-z));color:#9fb0c6}
-.cx-mode .hm-multiscale .hm-frozen-resource-head tr:first-child th:first-child{text-align:left;padding-left:9px}
-.cx-mode .hm-multiscale .hm-section-spacer td{height:calc(4px * var(--hm-z))}
-.cx-mode .hm-multiscale .hm-resource-row td{height:calc(20px * var(--hm-z))}
-.cx-mode .hm-multiscale .hm-target-button{min-height:calc(17px * var(--hm-z));line-height:1.1}
-.cx-mode .hm-multiscale .hm-project-title-row td{height:calc(23px * var(--hm-z));border-top:1px solid #47556a;font-weight:750}
-.cx-mode .hm-multiscale .hm-project-name{padding-left:calc(7px * var(--hm-z));font-size:max(7px,calc(11px * var(--hm-z)))}
-.cx-mode .hm-multiscale .hm-project-name .hm-project-toggle{max-width:calc(100% - 18px)}
-.cx-mode .hm-multiscale .hm-project-name .hm-macro-edit{font-size:max(8px,calc(12px * var(--hm-z)));padding:0 3px;height:90%;line-height:1}
-.cx-mode .hm-multiscale .hm-project-title-row.tentative .hm-project-name{box-shadow:inset 3px 0 #e6b251;color:#f5cf88}
-.cx-mode .hm-multiscale .hm-project-status{padding:0 2px}
-.cx-mode .hm-multiscale .hm-track-indent{padding-left:calc(21px * var(--hm-z))!important;font-weight:600;color:#cdd6e5}
-.cx-mode .hm-multiscale .hm-project-week-cell:not(.has-value,.hm-cell-selected){color:#76869c;font-weight:500}
-.cx-mode .hm-multiscale .hm-inhouse-row td:not(.hm-inhouse-value,.hm-track-indent){color:#60728b!important}
-.cx-mode .hm-multiscale .hm-project-week-cell:hover{color:#07111f;background-color:#afccfa!important}
-.cx-mode .hm-multiscale .hm-project-week-cell:not(.has-value):hover{color:#10223c!important}
-.cx-mode .hm-multiscale .hm-project-week-cell.has-value{font-weight:800}
-.cx-mode .hm-multiscale .hm-project-track-row:hover .hm-track-indent{background:#26364e!important;color:#e9eff8}
-.cx-mode .cx-split{display:inline-block;border:1px solid transparent;background:none;font:inherit;color:#aabbd2;font-size:max(7px,calc(10px * var(--hm-z)));font-weight:600;line-height:1.25;border-radius:4px;width:100%;padding:1px 0}
-.cx-mode .cx-split.with-os{color:#83e3cd}
-.cx-mode .cx-split[aria-expanded=true],.cx-mode .cx-split:hover{border-color:#546881;background:#253951;color:#e4efff}
-.cx-mode .week-header .corner,.cx-mode .week-header .week-h:not(.day-detail-week){padding-block:5px;line-height:1.15}
-.cx-mode .week-header .week-h:not(.day-detail-week) span{font-size:9px}
-.cx-mode .gantt.project-compact:not(.day-detail) :is(.project-summary-row,.project-info,.project-summary-stack){min-height:44px!important}
-.cx-mode .gantt.project-compact:not(.day-detail) .project-summary-stack{grid-template-rows:minmax(22px,1fr) 22px!important}
-.cx-mode .gantt.project-compact:not(.day-detail) :is(.project-summary-timeline,.project-week-cell:not(.day-capacity-cell)){min-height:22px!important}
-.cx-mode .gantt.project-compact:not(.day-detail) :is(.project-week-cell,.episode-week-cell){padding:1px 2px!important}
-.cx-mode .gantt.project-compact:not(.day-detail) .pv-short-week{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}
-.cx-mode .gantt.project-compact:not(.day-detail) .pv-short-week b{font-size:10.5px;font-weight:700}
-.cx-mode .gantt.project-compact:not(.day-detail) :is(.met .pv-short-week span,.project-week-cell:not(.short,.overcap) .pv-short-week span,.episode-week-cell:not(.short,.overcap) .pv-short-week span){display:none}
-.cx-mode .gantt.project-compact .project-info{padding:3px 7px!important}
-.cx-mode .gantt.project-compact .pv-project-brief{display:inline-flex;float:left;margin:3px 3px 0 1px;gap:4px;font-size:9px;line-height:13px}
-.cx-mode .gantt.project-compact .project-info-details>summary{font-weight:600;font-size:10px;text-align:right;color:#9fb8d4;line-height:14px;margin-top:1px}
-.cx-mode .gantt.project-compact .project-info-details[open]>.project-actions-row{clear:both}
-.cx-mode .gantt.project-compact .episode-info{padding:3px 6px 3px 13px!important}
-.cx-mode .gantt.project-compact .episode-actions{display:flex;align-items:center;gap:3px}
-.cx-mode .gantt.project-compact .episode-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.cx-mode .gantt.project-compact .episode-dept-switches{margin:0;gap:2px!important}
-.cx-mode .gantt.project-compact .episode-dept-toggle{padding:1px 3px!important}
-.cx-mode .gantt.project-compact .project-divider{height:2px!important}
-.cx-mode .gantt.project-compact :is(.project-artist-row,.project-artist-row .timeline){min-height:var(--cx-lane-height,32px)!important}
-.cx-mode .gantt.project-compact .project-artist-row .person-info{padding:4px 5px 4px 22px!important;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.cx-mode .gantt.project-compact .project-artist-row .person-role{margin:0!important}
-.cx-mode .gantt.project-compact .project-artist-row .person-load{margin:0}
-.cx-mode[data-cx-view="people"] .person-row .person-info{padding:4px 8px!important}
-.cx-mode[data-cx-view="people"] .person-row :is(.person-name,.person-role){display:inline-flex;vertical-align:middle;margin:0 4px 0 0}
-.cx-mode[data-cx-view="people"] .person-row .person-load{font-size:9px;margin-top:2px}
-.cx-mode .availability-row,.cx-mode .availability-grid{min-height:36px}
-.cx-mode .availability-row .availability-info{padding:4px 8px}
-.cx-mode .availability-info .person-name{display:inline;font-size:11px}
-.cx-mode .availability-info .person-role{margin:0 0 0 5px;display:inline-flex;gap:4px;font-size:9px}
-.cx-mode .availability-info .availability-next{font-size:9px;font-weight:500;margin:2px 0 0}
-.cx-mode .availability-cell:not(.day-detail-cell){padding:3px}
-.cx-mode .availability-cell .availability-main{font-size:11px}
-.cx-mode .availability-day-grid{min-height:35px}
-.cx-mode .sq-workspace{padding:4px 6px}
-.cx-mode .sq-brand,.cx-mode .sqp-name-only .sq-note:not(.cx-notice){display:none}
-.cx-mode .sq-toolbar{gap:6px;padding:4px 7px;align-items:center}
-.cx-mode .sq-toolbar>label{display:inline-flex;align-items:center;gap:6px;color:#b9c9c8;font-size:10px}
-.cx-mode .sq-toolbar>label :is(select,input){margin:0;width:auto;padding:3px 5px;max-width:200px}
-.cx-mode .sq-toolbar>button[data-sqp-reset]{margin-left:auto}
-.cx-mode .sq-toolbar .btn{font-size:11px;padding:5px 9px}
-.cx-mode .sq-body{grid-template-columns:180px minmax(0,1fr);gap:7px}
-.cx-mode .sqp-name-only .sq-board:not(.single){grid-template-columns:repeat(auto-fit,minmax(min(100%,263px),1fr));gap:7px}
-.cx-mode .sq-bench{padding:7px}
-.cx-mode .sq-project-head{padding:6px 8px;gap:3px}
-.cx-mode .sq-project-head strong{font-size:14px}
-.cx-mode .sq-hc{font-size:10px}
-.cx-mode .sq-hc b{font-size:13px}
-.cx-mode .sq-project-head .sq-sub{font-size:10px}
-.cx-mode .sqp-name-only .sq-band{padding:3px 1px}
-.cx-mode .sqp-name-only .sq-band-label{margin:0;min-height:22px}
-.cx-mode .sqp-name-only .sq-band-label input{height:20px}
-.cx-mode .sqp-name-only .sq-players:not(:has(.sq-empty)){margin:2px 0}
-.cx-mode .sqp-name-only .sq-players:has(>.sq-empty){display:none}
-.cx-mode .sqp-name-only .sq-actions .btn{padding:4px;font-size:10px}
-.cx-mode .sqp-name-only :is([data-sqp-place],[data-sqp-paste]):disabled{display:none}
-.cx-mode .sq-overview-disclosure{margin:4px 0}
-.cx-mode .sq-duplicate-summary{margin:4px 0;padding:4px 7px;font-size:10px}
+.cx-content-compact .hm-multiscale .hm-period-head{height:calc(34px * var(--hm-z));font-weight:750}
+.cx-content-compact .hm-multiscale .hm-period-head small{margin-top:calc(2px * var(--hm-z));color:#9fb0c6}
+.cx-content-compact .hm-multiscale .hm-frozen-resource-head tr:first-child th:first-child{text-align:left;padding-left:9px}
+.cx-content-compact .hm-multiscale .hm-section-spacer td{height:calc(4px * var(--hm-z))}
+.cx-content-compact .hm-multiscale .hm-resource-row td{height:calc(20px * var(--hm-z))}
+.cx-content-compact .hm-multiscale .hm-target-button{min-height:calc(17px * var(--hm-z));line-height:1.1}
+.cx-content-compact .hm-multiscale .hm-project-title-row td{height:calc(23px * var(--hm-z));border-top:1px solid #47556a;font-weight:750}
+.cx-content-compact .hm-multiscale .hm-project-name{padding-left:calc(7px * var(--hm-z));font-size:max(7px,calc(11px * var(--hm-z)))}
+.cx-content-compact .hm-multiscale .hm-project-name .hm-project-toggle{max-width:calc(100% - 18px)}
+.cx-content-compact .hm-multiscale .hm-project-name .hm-macro-edit{font-size:max(8px,calc(12px * var(--hm-z)));padding:0 3px;height:90%;line-height:1}
+.cx-content-compact .hm-multiscale .hm-project-title-row.tentative .hm-project-name{box-shadow:inset 3px 0 #e6b251;color:#f5cf88}
+.cx-content-compact .hm-multiscale .hm-project-status{padding:0 2px}
+.cx-content-compact .hm-multiscale .hm-track-indent{padding-left:calc(21px * var(--hm-z))!important;font-weight:600;color:#cdd6e5}
+.cx-content-compact .hm-multiscale .hm-project-week-cell:not(.has-value,.hm-cell-selected){color:#76869c;font-weight:500}
+.cx-content-compact .hm-multiscale .hm-inhouse-row td:not(.hm-inhouse-value,.hm-track-indent){color:#60728b!important}
+.cx-content-compact .hm-multiscale .hm-project-week-cell:hover{color:#07111f;background-color:#afccfa!important}
+.cx-content-compact .hm-multiscale .hm-project-week-cell:not(.has-value):hover{color:#10223c!important}
+.cx-content-compact .hm-multiscale .hm-project-week-cell.has-value{font-weight:800}
+.cx-content-compact .hm-multiscale .hm-project-track-row:hover .hm-track-indent{background:#26364e!important;color:#e9eff8}
+.cx-content-compact .cx-split{display:inline-block;border:1px solid transparent;background:none;font:inherit;color:#aabbd2;font-size:max(7px,calc(10px * var(--hm-z)));font-weight:600;line-height:1.25;border-radius:4px;width:100%;padding:1px 0}
+.cx-content-compact .cx-split.with-os{color:#83e3cd}
+.cx-content-compact .cx-split[aria-expanded=true],.cx-content-compact .cx-split:hover{border-color:#546881;background:#253951;color:#e4efff}
+.cx-content-compact .week-header .corner,.cx-content-compact .week-header .week-h:not(.day-detail-week){padding-block:5px;line-height:1.15}
+.cx-content-compact .week-header .week-h:not(.day-detail-week) span{font-size:9px}
+.cx-content-compact .gantt.project-compact:not(.day-detail) :is(.project-summary-row,.project-info,.project-summary-stack){min-height:44px!important}
+.cx-content-compact .gantt.project-compact:not(.day-detail) .project-summary-stack{grid-template-rows:minmax(22px,1fr) 22px!important}
+.cx-content-compact .gantt.project-compact:not(.day-detail) :is(.project-summary-timeline,.project-week-cell:not(.day-capacity-cell)){min-height:22px!important}
+.cx-content-compact .gantt.project-compact:not(.day-detail) :is(.project-week-cell,.episode-week-cell){padding:1px 2px!important}
+.cx-content-compact .gantt.project-compact:not(.day-detail) .pv-short-week{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cx-content-compact .gantt.project-compact:not(.day-detail) .pv-short-week b{font-size:10.5px;font-weight:700}
+.cx-content-compact .gantt.project-compact:not(.day-detail) :is(.met .pv-short-week span,.project-week-cell:not(.short,.overcap) .pv-short-week span,.episode-week-cell:not(.short,.overcap) .pv-short-week span){display:none}
+.cx-content-compact .gantt.project-compact .project-info{padding:3px 7px!important}
+.cx-content-compact .gantt.project-compact .pv-project-brief{display:inline-flex;float:left;margin:3px 3px 0 1px;gap:4px;font-size:9px;line-height:13px}
+.cx-content-compact .gantt.project-compact .project-info-details>summary{font-weight:600;font-size:10px;text-align:right;color:#9fb8d4;line-height:14px;margin-top:1px}
+.cx-content-compact .gantt.project-compact .project-info-details[open]>.project-actions-row{clear:both}
+.cx-content-compact .gantt.project-compact .episode-info{padding:3px 6px 3px 13px!important}
+.cx-content-compact .gantt.project-compact .episode-actions{display:flex;align-items:center;gap:3px}
+.cx-content-compact .gantt.project-compact .episode-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cx-content-compact .gantt.project-compact .episode-dept-switches{margin:0;gap:2px!important}
+.cx-content-compact .gantt.project-compact .episode-dept-toggle{padding:1px 3px!important}
+.cx-content-compact .gantt.project-compact .project-divider{height:2px!important}
+.cx-content-compact .gantt.project-compact :is(.project-artist-row,.project-artist-row .timeline){min-height:var(--cx-lane-height,32px)!important}
+.cx-content-compact .gantt.project-compact .project-artist-row .person-info{padding:4px 5px 4px 22px!important;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cx-content-compact .gantt.project-compact .project-artist-row .person-role{margin:0!important}
+.cx-content-compact .gantt.project-compact .project-artist-row .person-load{margin:0}
+.cx-content-compact[data-cx-view="people"] .person-row .person-info{padding:4px 8px!important}
+.cx-content-compact[data-cx-view="people"] .person-row :is(.person-name,.person-role){display:inline-flex;vertical-align:middle;margin:0 4px 0 0}
+.cx-content-compact[data-cx-view="people"] .person-row .person-load{font-size:9px;margin-top:2px}
+.cx-content-compact .availability-row,.cx-content-compact .availability-grid{min-height:36px}
+.cx-content-compact .availability-row .availability-info{padding:4px 8px}
+.cx-content-compact .availability-info .person-name{display:inline;font-size:11px}
+.cx-content-compact .availability-info .person-role{margin:0 0 0 5px;display:inline-flex;gap:4px;font-size:9px}
+.cx-content-compact .availability-info .availability-next{font-size:9px;font-weight:500;margin:2px 0 0}
+.cx-content-compact .availability-cell:not(.day-detail-cell){padding:3px}
+.cx-content-compact .availability-cell .availability-main{font-size:11px}
+.cx-content-compact .availability-day-grid{min-height:35px}
+.cx-content-compact .sq-workspace{padding:4px 6px}
+.cx-content-compact .sq-brand,.cx-content-compact .sqp-name-only .sq-note:not(.cx-notice){display:none}
+.cx-content-compact .sq-toolbar{gap:6px;padding:4px 7px;align-items:center}
+.cx-content-compact .sq-toolbar>label{display:inline-flex;align-items:center;gap:6px;color:#b9c9c8;font-size:10px}
+.cx-content-compact .sq-toolbar>label :is(select,input){margin:0;width:auto;padding:3px 5px;max-width:200px}
+.cx-content-compact .sq-toolbar>button[data-sqp-reset]{margin-left:auto}
+.cx-content-compact .sq-toolbar .btn{font-size:11px;padding:5px 9px}
+.cx-content-compact .sq-body{grid-template-columns:180px minmax(0,1fr);gap:7px}
+.cx-content-compact .sqp-name-only .sq-board:not(.single){grid-template-columns:repeat(auto-fit,minmax(min(100%,263px),1fr));gap:7px}
+.cx-content-compact .sq-bench{padding:7px}
+.cx-content-compact .sq-project-head{padding:6px 8px;gap:3px}
+.cx-content-compact .sq-project-head strong{font-size:14px}
+.cx-content-compact .sq-hc{font-size:10px}
+.cx-content-compact .sq-hc b{font-size:13px}
+.cx-content-compact .sq-project-head .sq-sub{font-size:10px}
+.cx-content-compact .sqp-name-only .sq-band{padding:3px 1px}
+.cx-content-compact .sqp-name-only .sq-band-label{margin:0;min-height:22px}
+.cx-content-compact .sqp-name-only .sq-band-label input{height:20px}
+.cx-content-compact .sqp-name-only .sq-players:not(:has(.sq-empty)){margin:2px 0}
+.cx-content-compact .sqp-name-only .sq-players:has(>.sq-empty){display:none}
+.cx-content-compact .sqp-name-only .sq-actions .btn{padding:4px;font-size:10px}
+.cx-content-compact .sqp-name-only :is([data-sqp-place],[data-sqp-paste]):disabled{display:none}
+.cx-content-compact .sq-overview-disclosure{margin:4px 0}
+.cx-content-compact .sq-duplicate-summary{margin:4px 0;padding:4px 7px;font-size:10px}
 @media(max-width:1140px){
   .cx-mode .cx-mark{display:none}
   .cx-mode .main-head .view-btn{padding:0 8px}
@@ -5251,15 +5251,15 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   .cx-mode .planner-multi-wrap{flex:1 0 130px}
   .cx-mode .planner-multi-options{max-width:calc(100vw - 18px);width:230px}
   .cx-mode .planner-multi-wrap:nth-child(n+3) .planner-multi-options{right:0;left:auto}
-  .cx-mode .sq-body{grid-template-columns:155px minmax(0,1fr)}
+  .cx-content-compact .sq-body{grid-template-columns:155px minmax(0,1fr)}
 }
 @media(max-width:620px){
   .cx-mode .main-head .view-btn{font-size:11px;padding-inline:7px}
   .cx-mode .main-head :is(.btn,#cxToggle,#cxUndo .btn){font-size:10px;padding-inline:5px}
   .cx-mode .cx-trigger:after{margin-left:2px}
   .cx-mode .main-head{column-gap:2px}
-  .cx-mode .sq-body{grid-template-columns:minmax(0,1fr)}
-  .cx-mode .sq-body .sq-bench{position:static;max-height:190px}
+  .cx-content-compact .sq-body{grid-template-columns:minmax(0,1fr)}
+  .cx-content-compact .sq-body .sq-bench{position:static;max-height:190px}
   .cx-mode .planner-multi-wrap{flex:1 0 100%}
   .cx-mode .planner-multi-options{left:0!important;right:auto!important;width:100%}
   .cx-mode .cx-rail :is(.btn,select,input){font-size:11px;padding-inline:5px}
@@ -5270,11 +5270,11 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 .cx-mode #cxSelection:has(button:enabled){border-top:1px solid #30435d}
 .cx-mode #cxMore .hm-zoom-controls :is(#hmZoomOut,#hmZoomIn){display:none}
 .cx-mode #cxMore .hm-zoom-controls #hmZoomRange{width:130px}
-.cx-mode #cxMore #projectDenseBtn{background:#1b2431;border-color:#344051;color:#e7edf6}
+
 .cx-mode #cxMore #hmToProject{display:none}
 .cx-mode #cxMore #cxHeatMore .hm-collapse-controls{gap:5px}
-.cx-mode .sqp-name-only .sq-project-head .sq-status{font-size:9px;letter-spacing:0}
-.cx-mode .sqp-name-only .sq-project-head .sq-actions{gap:4px}
+.cx-content-compact .sqp-name-only .sq-project-head .sq-status{font-size:9px;letter-spacing:0}
+.cx-content-compact .sqp-name-only .sq-project-head .sq-actions{gap:4px}
 .cx-mode .cx-rail #hmMoveScope{max-width:min(46vw,165px)}
 .cx-mode .cx-mark{user-select:none}
 
@@ -5566,14 +5566,42 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #gantt .ep-department-stack{grid-template-rows:minmax(23px,1fr) 22px!important}
 #gantt.project-compact .ep-department-summary-row,#gantt.project-compact .ep-department-info,#gantt.project-compact .ep-department-stack{min-height:40px!important}
 #gantt.project-compact .ep-department-stack{grid-template-rows:minmax(22px,1fr) 18px!important}
-</style></head>
+</style>
+<style>
+/* V191: project-wide bid comparisons, aligned to the same week grid. */
+#gantt .macro-dept-bid-stack{min-width:0;display:grid;grid-template-rows:22px 16px}
+#gantt .macro-bid-grid{display:grid;grid-template-columns:repeat(var(--weeks),var(--weekw));min-height:22px}
+#gantt .macro-bid-week{display:grid;grid-template-columns:1fr;min-width:0;border-right:2px solid var(--week-divider)}
+#gantt .macro-bid-week.bid-daily{grid-template-columns:repeat(5,minmax(0,1fr))}
+#gantt .macro-bid-cell{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;overflow:hidden;color:#b9c9dc;background:#151d27;font-size:10px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:help}
+#gantt .macro-bid-cell b{font-weight:650}
+#gantt .macro-bid-cell.bid-empty{color:#738296}
+#gantt .macro-bid-cell.bid-met{background:#16312f;color:#a2e6d5}
+#gantt .macro-bid-cell.bid-open,#gantt .macro-bid-cell.bid-short{color:#e9c58a;background:#29241f}
+#gantt .macro-bid-cell.bid-over{background:#38242a;color:#ffc6c4;box-shadow:inset 0 0 0 2px #ef4444!important}
+#gantt .macro-bid-mark{font-size:9px;font-weight:900}
+#gantt .bid-daily .macro-bid-cell{font-size:9px}
+#gantt .bid-daily .macro-bid-cell+.macro-bid-cell{border-left:1px solid #394352}
+#gantt .project-bid-over{box-shadow:inset 0 0 0 2px #ef4444!important}
+#gantt .macro-dept-plan-track{height:16px;min-height:16px!important}
+#gantt .macro-dept-plan-bar{top:2px;height:12px;line-height:10px}
+#gantt .macro-dept-plan-label{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+</style><style>
+#viewDensitySwitch{display:inline-flex;align-items:center;flex:none;gap:2px;padding:2px;background:#111823;border:1px solid #36455a;border-radius:6px;order:0}
+#viewDensitySwitch .btn{margin:0;min-height:24px;padding:3px 8px;font-size:11px;line-height:1.2;border:1px solid transparent;border-radius:4px;background:none;color:#a6b6ca;white-space:nowrap}
+#viewDensitySwitch .btn[aria-pressed="true"]{background:#29415e;color:#d3e6ff;border-color:#52749d}
+#viewDensitySwitch .btn:focus-visible{outline:2px solid #8db7ff;outline-offset:1px}
+#cxToggleOS[hidden]{display:none!important}
+.cx-content-compact .week-header .corner,.cx-content-compact .week-header .week-h:not(.day-detail-week){padding-block:5px}
+</style>
+</head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
   <div class="td-top"><div><h1 id="tdPreviewTitle">Team Dashboard</h1><small>Local preview · read-only · confirmed projects and booked artists</small></div><div class="td-top-actions"><button type="button" id="tdRefresh">Refresh</button><button type="button" id="tdClose">Close</button></div></div>
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V187 · GitHub collaboration</h3>
+<h3 id="ghTitle">V192 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5687,6 +5715,10 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
           <button id="peopleViewBtn" class="view-btn" type="button">People</button>
           <button id="availabilityViewBtn" class="view-btn" type="button">Availability</button>
         </div>
+        <div id="viewDensitySwitch" role="group" aria-label="Detail density for current view">
+          <button type="button" class="btn" data-view-density="compact" aria-pressed="true" title="Compact rows for this page">Compact</button>
+          <button type="button" class="btn" data-view-density="full" aria-pressed="false" title="Full rows and details for this page">Full view</button>
+        </div>
         <div id="departmentSwitch" class="department-switch" aria-label="Department filter">
           <span class="note" style="margin:0 2px 0 0">Dept</span>
           <button id="deptAllBtn" class="department-btn active" type="button">All</button>
@@ -5698,13 +5730,13 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V187</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V192</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
         </span>
         <span class="cx-only" id="cxScreen"></span>
-        <button class="btn" type="button" id="cxToggle" title="Toggle compact workspace" aria-pressed="true">Full view</button>
+        <button class="btn" type="button" id="cxToggle" title="Switch between compact and full workspace controls" aria-pressed="true">Show controls</button>
         <button type="button" class="btn cx-only cx-trigger " id="cxMoreBtn" data-cx-panel="cxMore" aria-expanded="false" aria-controls="cxMore">More</button>
       </div>
       <div class="cx-only" id="cxScenario"></div>
@@ -5769,7 +5801,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
             <div id="projectDensityTools" class="project-density-tools" hidden>
               <label for="projectDepth">Show</label>
               <select id="projectDepth" title="Expand hierarchy to this level"><option value="projects">Projects</option><option value="episodes" selected>Episodes</option><option value="departments">Departments</option><option value="artists">Artists</option><option value="custom" disabled>Custom</option></select>
-              <span class="pv-week-legend" title="Project: booked / planned HC. EP and department: booked HC only.">Actual / Plan</span><button class="btn active" id="projectDenseBtn" type="button" aria-pressed="true" title="Switch between compact and full details">Compact</button>
+              <span class="pv-week-legend" title="Project and department plan: Actual / Plan HC. Red frame = total or department / OS split over bid. EP rows: booked HC only.">Actual / Plan</span>
             </div>
             <button id="fitHeightBtn" class="btn active" type="button" title="Automatically fit the chart to the screen" aria-pressed="true">↕ Fit Height</button>
             <div id="scenarioBar" hidden><strong>Scenario · not saved</strong><button type="button" class="btn primary" id="keepScenario">Use plan</button><button type="button" class="btn" id="dropScenario">Discard</button></div>
@@ -5816,7 +5848,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         </div>
         <div id="hmScaleToolbar" class="hm-scale-toolbar cx-rail" hidden>
           <select class="cx-only" id="cxScale" aria-label="Heat Map time scale"><option value="year">Year</option><option value="month">Month</option><option value="week">Weekly</option><option value="day">Daily</option></select>
-          <button class="btn cx-only" type="button" id="cxToggleOS" aria-pressed="false" title="Show or hide In-house and OS for all projects">OS detail</button>
+          <button class="btn" type="button" id="cxToggleOS" aria-pressed="false" title="Show or hide In-house and OS for all projects">OS detail</button>
           <div class="cx-only cx-zoom"><button type="button" data-cx-zoom="-10" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-cx-zoom="0" title="Reset zoom">100%</button><button type="button" data-cx-zoom="10" title="Zoom in" aria-label="Zoom in">+</button></div>
           <div class="hm-scale-buttons" role="group" aria-label="Heat Map scale">
             <button class="btn" type="button" data-hm-scale="year">Year</button>
@@ -6355,9 +6387,31 @@ const cxWrite=(k,v)=>{try{localStorage.setItem(k,String(v));}catch{}};
 let cxOn=cxRead(cxKey,'1')!=='0',cxAllOS=cxRead(cxKey+'.os','0')==='1';
 let cxOSExceptions=new Set(),cxFilters=false,cxTransfer=false,cxReady=false,cxMenu=null,cxStatusTimer;
 const cxLocations=[];
-function cxShowsOS(pr){return !cxOn||cxAllOS!==cxOSExceptions.has(String(pr.id));}
+// Display preference only. Never written into the shared production state.
+const cxDensityKey='wg.v192.density.';
+const cxViewNames=['heatmap','squad','project','people','availability'];
+const cxDensityPrefs=Object.fromEntries(cxViewNames.map(view=>[view,cxRead(cxDensityKey+view,cxOn?'compact':'full')==='full'?'full':'compact']));
+function cxDense(view=currentView){return cxDensityPrefs[view]!=='full';}
+function cxApplyDensity(){
+  const compact=cxDense();
+  document.body.classList.toggle('cx-content-compact',compact);
+  projectCompact=cxDense('project');
+  for(const btn of document.querySelectorAll('[data-view-density]')){
+    const active=btn.dataset.viewDensity===(compact?'compact':'full');
+    btn.setAttribute('aria-pressed',String(active));btn.classList.toggle('active',active);
+  }
+  $('#viewDensitySwitch').setAttribute('aria-label','Detail density for '+currentView+' view');
+}
+function cxSetDensity(mode){
+  if(!['compact','full'].includes(mode)||cxDensityPrefs[currentView]===mode)return;
+  if(!hmInlineClose(true))return;
+  const sc=$('#ganttScroll'),x=sc.scrollLeft,y=sc.scrollTop;
+  cxDensityPrefs[currentView]=mode;cxWrite(cxDensityKey+currentView,mode);
+  render();sc.scrollLeft=x;sc.scrollTop=y;scheduleFitHeight();
+}
+function cxShowsOS(pr){return !cxDense()||cxAllOS!==cxOSExceptions.has(String(pr.id));}
 function cxOSButton(pr,buckets,depts,collapsed){
-  if(!cxOn)return heatmapProjectStatusShort(pr);
+  if(!cxDense())return heatmapProjectStatusShort(pr);
   const shown=!collapsed&&cxShowsOS(pr),hasOS=buckets.some(b=>depts.some(d=>b.rows.get(pr.id)[d+'OSBooked']>0||b.rows.get(pr.id)[d+'OSPlan']>0));
   return '<button type="button" data-cx-split="'+pr.id+'" class="cx-split'+(hasOS?' with-os':'')+'" title="'+(shown?'Hide':'Show')+' In-house / OS'+(hasOS?' · OS in this range':'')+'" aria-label="'+(shown?'Hide':'Show')+' In-house and OS for '+esc(pr.name)+'" aria-expanded="'+shown+'">OS '+(shown?'−':'+')+'</button>';
 }
@@ -6390,8 +6444,8 @@ function cxArrange(){
   document.body.classList.toggle('cx-mode',cxOn);
   const btn=$('#cxToggle');
   btn.setAttribute('aria-pressed',String(cxOn));
-  btn.textContent=cxOn?'Full view':'Compact';
-  btn.title=cxOn?'Show the full workspace and project details':'Make more space for the timeline';
+  btn.textContent=cxOn?'Show controls':'Hide controls';
+  btn.title=cxOn?'Show the full workspace controls without changing view density':'Use compact workspace controls without changing view density';
   if(cxOn){
     for(const [el,slot] of [
       ['#undoBtn','#cxUndo'],['#fullscreenBtn','#cxScreen'],['.sidebar-toolbar','#cxFile'],
@@ -6402,7 +6456,7 @@ function cxArrange(){
       ['.zoom-control','#cxNormalZoom'],['.hm-zoom-controls','#cxHeatZoom'],
       ['#startScenario','#cxPlanMore'],['#hmToProject','#cxHeatMore'],['.hm-collapse-controls','#cxHeatMore'],
       ['.hm-help','#cxHeatMore'],['#hmPeriodLabel','#cxHeatMore'],
-      ['.collapse-toolbar','#cxTree'],['#projectDenseBtn','#cxTree'],
+      ['.collapse-toolbar','#cxTree'],
       ['.copy-paste-toolbar','#cxSelection'],['#epCopyToolbar','#cxSelection'],
       ['#hmActionStatus','#cxToast']
     ])cxPlace(el,slot);
@@ -6454,6 +6508,7 @@ function cxSync(){
   const b=document.body,h=currentView==='heatmap',p=currentView==='project',s=currentView==='squad',people=currentView==='people',live=!h&&!s;
   if(b.dataset.cxView!==currentView){cxCloseMenu();cxTransfer=false;cxFilters=false;$('#hmActionStatus').textContent='';}
   b.dataset.cxView=currentView;
+  $('#cxToggleOS').hidden=!cxDense();$('#cxToggleOS').textContent='OS detail';cxPressed($('#cxToggleOS'),cxAllOS);
   if(!cxOn)return;
   const hide=(id,v)=>$(id).hidden=!!v;
   $('#cxImport').disabled=!!scenario;
@@ -6464,7 +6519,6 @@ function cxSync(){
   hide('#cxDepth',!p);hide('#cxRunning',!live);hide('#cxLegend',!live);hide('#cxSelection',!p&&!people);
   hide('#cxHelp',h);hide('#cxToast',!h);
   $('#cxScale').value=hmScale;
-  $('#cxToggleOS').textContent='OS detail';cxPressed($('#cxToggleOS'),cxAllOS);
   const num=projectFilterIds.size+episodeFilterIds.size+artistFilterIds.size;
   const f=$('#cxFilters');
   f.textContent='Filters'+(num?' · '+num:'')+(showArchivedProjects?' + archive':'');
@@ -6493,6 +6547,7 @@ function cxInit(){
     cxOn=!cxOn;cxWrite(cxKey,cxOn?'1':'0');cxArrange();render();
     sc.scrollLeft=oldX;sc.scrollTop=oldY;scheduleFitHeight();
   });
+  for(const btn of document.querySelectorAll('[data-view-density]'))btn.addEventListener('click',()=>cxSetDensity(btn.dataset.viewDensity));
   $('#cxScale').addEventListener('change',e=>{if(hmInlineClose(true))hmChangeScale(e.target.value);else e.target.value=hmScale;});
   $('#cxToggleOS').addEventListener('click',()=>cxSetOS(!cxAllOS));
   $('#cxFilters').addEventListener('click',()=>{cxFilters=!cxFilters;cxSync();});
@@ -6511,11 +6566,11 @@ function cxInit(){
     cxZoomSync();
   });
   document.addEventListener('click',e=>{
+    const split=e.target.closest('[data-cx-split]');
+    if(split&&cxDense()){cxSplit(split.dataset.cxSplit);return;}
     if(!cxOn)return;
     const m=e.target.closest('[data-cx-panel]');
     if(m){cxMenuClick(m);return;}
-    const split=e.target.closest('[data-cx-split]');
-    if(split){cxSplit(split.dataset.cxSplit);return;}
     if(cxMenu&&(!cxMenu.panel.contains(e.target)||e.target.closest('button,[data-open-overbooked]')))cxCloseMenu();
   });
   document.addEventListener('pointerdown',e=>{if(cxMenu&&!cxMenu.panel.contains(e.target)&&!e.target.closest('[data-cx-panel]'))cxCloseMenu();},true);
@@ -8850,7 +8905,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     const hasHiddenBookings=!hasVisibleAssignments&&(liveByPerson.get(p.id)||[]).length>0;
     const showFree=!hasVisibleAssignments&&!hasHiddenBookings;
     const maxLane=hasVisibleAssignments?Math.max(...pas.map(a=>a.__lane)):0;
-    const baseRowH=cxOn?(hasVisibleAssignments?Math.max(36,14+(maxLane+1)*21):18):hasVisibleAssignments
+    const baseRowH=cxDense()?(hasVisibleAssignments?Math.max(36,14+(maxLane+1)*21):18):hasVisibleAssignments
       ? Math.max(44,6+(maxLane+1)*23+6)
       : 44;
     const visibleLeaves=leavesForPerson(p.id)
@@ -9262,15 +9317,11 @@ function syncProjectDensity(){
   const tools=$('#projectDensityTools');
   tools.hidden=currentView!=='project';
   $('#projectDepth').value=projectDepth;
-  $('#projectDenseBtn').textContent=cxOn?(projectCompact?'Show full rows':'Use compact rows'):(projectCompact?'Compact':'Full detail');
-  document.querySelector('.pv-week-legend').hidden=!projectCompact;
-  $('#projectDenseBtn').classList.toggle('active',projectCompact);
-  $('#projectDenseBtn').setAttribute('aria-pressed',String(projectCompact));
+  document.querySelector('.pv-week-legend').hidden=false;
   $('#gantt').classList.toggle('project-compact',currentView==='project'&&projectCompact);
   document.querySelector('.gantt-card').classList.toggle('project-compact-chrome',currentView==='project'&&projectCompact);
 }
 $('#projectDepth').addEventListener('change',e=>{applyProjectDepth(e.target.value);render();});
-$('#projectDenseBtn').addEventListener('click',()=>{projectCompact=!projectCompact;render();});
 document.addEventListener('toggle',e=>{
   const el=e.target;
   if(!projectCompact||!el.matches?.('.project-info-details')||!el.isConnected)return;
@@ -9302,6 +9353,8 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
       const ws=addDays(start,i*7),we=addDays(ws,6);
       const depts=departmentsToShow(),values=depts.map(d=>planWeek(pr,d,ws));
       const target=values.reduce((a,b)=>a+b.total,0),ids=bookedCrew(ws,addDays(ws,4),depts),actual=ids.size,gap=target-actual;
+      const bidWarnings=depts.map(d=>projectDeptBidData(pr,d,ws,bookedCrew)).filter(x=>x.over);
+      const bidWarningTip=bidWarnings.length?' · Department over bid: '+bidWarnings.map(x=>x.tip).join(' | '):'';
       const marked=values.some(v=>v.manual);
       const label=depts.map((d,i)=>d+' '+values[i].total+' (OS '+values[i].os+')').join(' · ');
       let cls='met',txt='Target met';
@@ -9313,7 +9366,8 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
           const date=addDays(ws,j);
           const ids=bookedCrew(date,date,depts);
           const target=depts.reduce((n,d)=>n+hmWholeHeads(planDay(pr,d,date).total),0);
-          return {date,actual:ids.size,target,ids};
+          const bids=depts.map(d=>projectDeptBidData(pr,d,date,bookedCrew,true)).filter(x=>x.over);
+          return {date,actual:ids.size,target,ids,bids};
 
 
 
@@ -9324,10 +9378,10 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
 
         });
         return `<div class="project-week-cell day-capacity-cell">
-          <div class="capacity-day-grid project">${days.map(d=>`<div class="capacity-day-cell ${dailyGapClass(d.target,d.actual)}" title="${d.date} · Actual Used ${d.actual} / Plan ${d.target} HC · ${esc(crewNames(d.ids))}"><b>${d.actual}/${d.target}</b></div>`).join('')}</div>
+          <div class="capacity-day-grid project">${days.map(d=>`<div class="capacity-day-cell ${dailyGapClass(d.target,d.actual)}${d.bids.length?' project-bid-over':''}" title="${d.date} · Actual Used ${d.actual} / Plan ${d.target} HC · ${esc(crewNames(d.ids)+(d.bids.length?' · Department over bid: '+d.bids.map(x=>x.tip).join(' | '):''))}"><b>${d.actual}/${d.target}</b></div>`).join('')}</div>
         </div>`;
       }
-      return `<div class="project-week-cell ${cls}" data-plan-project="${pr.id}" data-plan-week="${ws}" title="Actual Used ${actual} / Plan ${target} HC · ${esc(crewNames(ids))} · ${label}${marked?' · Project total set in Heat Map; EP breakdown preserved':''}">
+      return `<div class="project-week-cell ${cls}${bidWarnings.length?' project-bid-over':''}" data-plan-project="${pr.id}" data-plan-week="${ws}" title="Actual Used ${actual} / Plan ${target} HC · ${esc(crewNames(ids))} · ${label}${marked?' · Project total set in Heat Map; EP breakdown preserved':''}${esc(bidWarningTip)}">
         <div class="pv-short-week">${target===0&&actual===0?'<span>—</span>':`<b>${actual} / ${target}${marked?'<i class="plan-mark">•</i>':''}</b><span>${txt}</span>`}</div>
         <div class="active-people">${actual} / ${target} HC</div><div class="assigned">${label}</div><div class="gap">${txt}</div>
       </div>`;
@@ -9470,7 +9524,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
               if(!p) return '';
               const pas=laneAssignments(filteredDeptAssignments.filter(a=>a.personId===pid).map(a=>({...a})));
               const maxLane=pas.length?Math.max(...pas.map(a=>a.__lane)):0;
-              const rowH=cxOn&&projectCompact?9+(maxLane+1)*21:Math.max(38,5+(maxLane+1)*21+5);
+              const rowH=projectCompact?9+(maxLane+1)*21:Math.max(38,5+(maxLane+1)*21+5);
               const rowHits=pas.flatMap(a=>overlapIndex.get(a.id)||[]);
               const over=rowHits.length>0;
               const bars=pas.map(a=>barHtml(a,a.__lane,start,rangeEnd,pxPerDay,false,overlapIndex.get(a.id)||[])).join('');
@@ -9635,7 +9689,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
           ? 'Tentative = Scenario demand only · ยังไม่จอง Artist'
           : archived
             ? 'Archived = historical timeline only · excluded from live Capacity'
-            : 'Project: Actual / Plan · EP and department: booked artists'}</div>
+            : 'Project and department plan: Actual / Plan · EP: booked artists'}</div>
         </details>
       </div>
       <div class="project-summary-stack" data-project-drop="${pr.id}">
@@ -9643,12 +9697,12 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
         <div class="project-parent-timeline" style="pointer-events:none">${projectBar}</div>
       </div>
     </div>
-    ${macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay)}
+    ${macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,bookedCrew)}
     ${epChildren}
     <div class="project-divider"></div>`;
   }).join('');
   return `<div class="week-header">
-    <div class="corner">Project · Actual / Plan<br><span style="color:#9dd6ca;font-size:10px">EP &amp; Dept · Booked HC</span></div>
+    <div class="corner">Project · Actual / Plan<br><span style="color:#9dd6ca;font-size:10px">Dept plan · Actual / Plan · EP · Booked HC</span></div>
     ${weekHeaders}
   </div>
   ${projectBlocks||'<div class="empty-cell">ยังไม่มี Project</div>'}`;
@@ -10053,10 +10107,10 @@ try{const savedWeeks=Number(localStorage.getItem(hmRangeKey));if(savedWeeks>=1)s
 const HM_ZOOM_KEY='weeklyGanttManpower_heatmap_zoom_v1';
 let hmZoomPercent=100;
 try{const saved=Number(localStorage.getItem(HM_ZOOM_KEY));if(saved>=40&&saved<=200)hmZoomPercent=saved;}catch(e){}
-function hmBasePeriodWidth(){return hmScale==='week'||hmScale==='year'?(cxOn?40:44):46;}
+function hmBasePeriodWidth(){return hmScale==='week'||hmScale==='year'?(cxDense()?40:44):46;}
 function hmZoomGeometry(pct){
   const z=pct/100;
-  const cols=(cxOn?[148,64,0,0,0]:[165,70,82,82,84]).map(w=>Math.round(w*z));
+  const cols=(cxDense()?[148,64,0,0,0]:[165,70,82,82,84]).map(w=>Math.round(w*z));
   return {z,cols,period:Math.round(hmBasePeriodWidth()*z),fixed:cols.reduce((a,b)=>a+b,0)};
 }
 function hmZoomStyle(){
@@ -10500,7 +10554,25 @@ function squadPlanDatesHtml(pr,dept=squadDept){
   const s=macroDepartmentSchedule(pr,dept),label=dept==='Animation'?'Anim':dept;
   return `<div class="sq-sub sq-plan-dates ${s.start?'':'no-plan'}" data-dept-plan="${dept}" data-plan-start="${s.start}" data-plan-end="${s.end}" title="${esc(macroPlanDateTitle(s))}">${label} plan · ${esc(macroPlanDateText(s))}${s.ranges.length>1?' · '+s.ranges.length+' blocks':''}</div>`;
 }
-function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay){
+// V191: same weekly peak Plan and distinct named Actual as Heat Map, including its OS split.
+function projectDeptBidData(pr,dept,start,crew,daily=false){
+  const end=daily?start:addDays(start,4);
+  const raw=daily?planDay(pr,dept,start):planWeek(pr,dept,start);
+  const ids=crew(start,end,[dept]),osIds=new Set([...ids].filter(id=>isFreelance(person(id))));
+  const r={[dept]:hmWholeHeads(raw.total),[dept+'OSPlan']:hmWholeHeads(raw.os),[dept+'Actual']:ids.size,[dept+'OSBooked']:osIds.size};
+  const total=hmPairData(r,dept),internal=hmPairData(r,dept+'InHouse'),os=hmPairData(r,dept+'OS');
+  const over=total.actual>total.plan||internal.actual>internal.plan||os.actual>os.plan;
+  const label=dept==='Animation'?'Anim':'Layout';
+  const describe=p=>p.actual+'/'+p.plan+(p.actual>p.plan?' (+'+(p.actual-p.plan)+' over bid)':'');
+  const tip=label+' · '+start+(daily?'':' → '+end)+' · Actual / Plan: '+describe(total)+'\nIn-house '+describe(internal)+' · OS '+describe(os)+(ids.size?'\n'+crewNames(ids):'');
+  return {total,internal,os,over,tip};
+}
+function projectDeptBidCell(pr,dept,start,crew,daily){
+  const pair=projectDeptBidData(pr,dept,start,crew,daily),{actual,plan}=pair.total;
+  const status=hmPairStatus(actual,plan),splitOver=pair.over&&status!=='over';
+  return `<div class="macro-bid-cell bid-${status}${pair.over?' bid-over':''}" title="${esc(pair.tip)}" aria-label="${esc(pair.tip)}"><b>${actual||plan?actual+' / '+plan:'–'}</b>${splitOver?'<span class="macro-bid-mark">!</span>':''}</div>`;
+}
+function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew){
   return departmentsToShow().map(dept=>{
     const s=macroDepartmentSchedule(pr,dept),label=dept==='Animation'?'Anim':dept;
     const bars=s.ranges.filter(r=>overlaps(r.start,r.end,start,rangeEnd)).map(r=>{
@@ -10510,7 +10582,12 @@ function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay){
       return `<div class="macro-dept-plan-bar" data-plan-start="${r.start}" data-plan-end="${r.end}" title="${esc(label+' plan · '+macroPlanDateText(r)+' · Edit in Heat Map')}" style="left:${left}px;width:${width}px">${label} plan</div>`;
     }).join('');
     const short=s.start?dateLabel(s.start)+'–'+dateLabel(s.end):'No plan';
-    return `<div class="macro-dept-plan-row ${dept.toLowerCase()} ${s.start?'':'no-plan'}" data-dept-plan="${dept}" data-plan-start="${s.start}" data-plan-end="${s.end}"><div class="macro-dept-plan-label" title="${esc(macroPlanDateTitle(s))}"><b>${label} plan</b><span>${esc(short)}</span></div><div class="timeline macro-dept-plan-track">${bars}</div></div>`;
+    const daily=dayDetailMode();
+    const cells=Array.from({length:weeks},(_,i)=>{
+      const ws=addDays(start,i*7);
+      return `<div class="macro-bid-week${daily?' bid-daily':''}">${Array.from({length:daily?5:1},(_,j)=>projectDeptBidCell(pr,dept,addDays(ws,j),crew,daily)).join('')}</div>`;
+    }).join('');
+    return `<div class="macro-dept-plan-row ${dept.toLowerCase()} ${s.start?'':'no-plan'}" data-dept-plan="${dept}" data-plan-start="${s.start}" data-plan-end="${s.end}"><div class="macro-dept-plan-label" title="${esc(macroPlanDateTitle(s))}"><b>${label} · Actual / Plan</b><span>${esc(short)}</span></div><div class="macro-dept-bid-stack"><div class="macro-bid-grid">${cells}</div><div class="timeline macro-dept-plan-track">${bars}</div></div></div>`;
   }).join('');
 }
 function planBounds(pr){
@@ -10656,7 +10733,7 @@ function hmHeader(b){
  return `<th class="hm-period-head ${hmIsCurrent(b)?'hm-current-week':''} ${h.length?'th-holiday-period':''}"${tip?' title="'+esc(tip)+'"':''}>${drill?`<button type="button" class="hm-target-button hm-drill" data-hm-drill="${drill}" data-hm-date="${b.start}" title="${esc(tip)}">${esc(b.label)}<small>${esc(b.sub)} ↘</small></button>`:`${esc(b.label)}<small>${esc(b.sub)}</small>`}</th>`;
 }
 function renderCapacityHeatMapView(model){
-  const {projects,buckets,timelineDates}=model, cols=(cxOn?2:5)+buckets.length;
+  const {projects,buckets,timelineDates}=model, cols=(cxDense()?2:5)+buckets.length;
   const depts=hmVisibleDepartments(), deptLabel=hmDepartment==='all'?'Layout + Animation':hmDepartment;
   const metadata=()=>'<td class="hm-meta-cell"></td><td class="hm-meta-cell"></td><td class="hm-meta-cell"></td>';
   function resourceToggle(id,label){
@@ -10700,7 +10777,7 @@ function renderCapacityHeatMapView(model){
       return tmBands(pr,track,buckets,lanes)+`<tr class="hm-project-track-row${inhouse?' hm-inhouse-row':''}"><td class="hm-track-indent" title="${inhouse?'Calculated from Total and OS':'Click a cell to edit Plan'}">${hmProjectTrackLabel(track)}</td><td class="hm-meta-cell"></td><td class="hm-meta-cell"></td><td class="hm-meta-cell"></td><td class="hm-meta-cell${inhouse?' hm-inhouse-calc':''}">${inhouse?'Auto':'Plan'}</td>${buckets.map(b=>hmPairCell(pr,b,track,depts)).join('')}</tr>`;
     }).join('');
   }).join('');
-  return `<div class="capacity-heatmap-board hm-scale-${hmScale}"><table class="capacity-heatmap-table hm-multiscale" style="--hm-count:${buckets.length};${hmZoomStyle()}"><colgroup><col class="hm-c1"><col class="hm-c2">${cxOn?'':'<col class="hm-c3"><col class="hm-c4"><col class="hm-c5">'}${buckets.map(()=>'<col class="hm-period-col">').join('')}</colgroup><thead class="hm-frozen-resource-head"><tr><th title="Projects sorted by earliest start date">${cxOn?'Project':'Project / Project Code'}</th><th>${cxOn?'Split':'Status'}</th><th title="Project timeline">Start</th><th>End</th><th>Type</th>${buckets.map(hmHeader).join('')}</tr>${summaryRows}<tr class="hm-section-spacer"><td colspan="${cols}"></td></tr>${rosterRows}<tr class="hm-section-spacer"><td colspan="${cols}"></td></tr></thead><tbody>${projectRows||`<tr><td colspan="${cols}" class="hm-empty">No active / tentative projects</td></tr>`}</tbody></table></div>`;
+  return `<div class="capacity-heatmap-board hm-scale-${hmScale}"><table class="capacity-heatmap-table hm-multiscale" style="--hm-count:${buckets.length};${hmZoomStyle()}"><colgroup><col class="hm-c1"><col class="hm-c2">${cxDense()?'':'<col class="hm-c3"><col class="hm-c4"><col class="hm-c5">'}${buckets.map(()=>'<col class="hm-period-col">').join('')}</colgroup><thead class="hm-frozen-resource-head"><tr><th title="Projects sorted by earliest start date">${cxDense()?'Project':'Project / Project Code'}</th><th>${cxDense()?'Split':'Status'}</th><th title="Project timeline">Start</th><th>End</th><th>Type</th>${buckets.map(hmHeader).join('')}</tr>${summaryRows}<tr class="hm-section-spacer"><td colspan="${cols}"></td></tr>${rosterRows}<tr class="hm-section-spacer"><td colspan="${cols}"></td></tr></thead><tbody>${projectRows||`<tr><td colspan="${cols}" class="hm-empty">No active / tentative projects</td></tr>`}</tbody></table></div>`;
 }
 function heatmapCellFromElement(td){
   const cs=getComputedStyle(td);
@@ -10882,6 +10959,7 @@ function normalizedWeeksCount(){
   return value;
 }
 function render(){
+  cxApplyDensity();
   thaiHolidayButtonSync();
   permEnforcePeopleScope();
   tmClearSelection();tmGesture=null;if(hmMoveEnabled)tmMode=false;
@@ -15413,7 +15491,7 @@ function squadBuildDuplicateIndex(projects,stats){
 }
 function squadDuplicateText(p){const d=squadDuplicateIndex.get(String(p.id));return d?`Duplicate · ${d.count} slots · ${[...d.projects].join(', ')}`:'';}
 function squadCard(p,fte,kind,detail='',entry=null,sourcePr=null){const editable=kind!=='bench',warn=kind==='draft'&&!!squadValidation(entry),duplicate=squadDuplicateText(p);return `<div class="sq-player ${kind} ${warn?'sq-warning':''} ${duplicate?'sq-duplicate':''} ${squadSelected===p.id&&(kind==='bench'?squadSelectedSource===null&&squadSelectedEntry===null:kind==='actual'?squadSelectedSource===sourcePr:squadSelectedEntry===entry?.id)?'selected':''}" draggable="true" data-sq-person="${p.id}" ${entry?`data-sq-entry="${entry.id}"`:''} ${sourcePr!=null?`data-sq-source="${sourcePr}"`:''} style="--sq-role:${squadColors[p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+p.role+' · '+detail+(duplicate?' · '+duplicate:''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}</div><div class="sq-player-meta">${esc(p.role)} · ${squadFmt(fte)} FTE</div><div class="sq-player-detail">${esc(detail)}</div>${duplicate?`<div class="sq-duplicate-label" title="${esc(duplicate)}">DUPLICATE · ${squadDuplicateIndex.get(String(p.id)).count} slots</div>`:''}${editable?`<label class="sq-card-fte">FTE <input draggable="false" type="number" min="0.01" max="1" step="any" value="${squadFmt(fte)}" data-sq-fte-card="1" title="Edit weekly FTE in draft"></label><button type="button" class="sq-remove" data-sq-remove-card="1" title="Remove from this week's draft">×</button>`:''}</div>`;}
-function squadProjectHtml(pr){const s=squadStats(pr),key=squadKey(pr),formation=squadStore().formations[key]||{},eps=squadEpisodes(pr),selected=squadEp(pr);const sum=s.booked+s.planned,hasTarget=s.target>0;const gap=s.target-sum;const roles=squadRoles.filter(r=>r!=='Head of'||s.actual.some(x=>x.p.role===r)||s.draft.some(x=>person(x.personId)?.role===r)||Number(formation[r])>0);return `<article class="sq-project" data-sq-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${squadFmt(sum)}</b> / ${hasTarget?squadFmt(s.target):'—'} FTE</div><div class="sq-progress"><i style="width:${hasTarget&&s.target>0?Math.min(100,sum/s.target*100):0}%;background:${gap<-.001?'#e5a965':'#6dc5a5'}"></i></div><div class="sq-sub">Plan ${hasTarget?squadFmt(s.target):'—'} · retained ${squadFmt(s.booked)} · draft +${squadFmt(s.planned)} · OS plan ${squadFmt(s.os)}${hasTarget?` · ${gap>=0?'Gap':'Over'} ${squadFmt(Math.abs(gap))}`:''}</div><label class="sq-ep">Destination EP <select data-sq-ep="${pr.id}"><option value="">${eps.length?'Auto / choose EP':'Auto-create EP on confirm'}</option>${eps.map(ep=>`<option value="${ep.id}" ${selected?.id===ep.id?'selected':''}>${esc(ep.name)}</option>`).join('')}</select></label><div class="sq-actions"><button class="btn" data-sq-place="${pr.id}" ${!squadSelected?'disabled':''}>+ Place selected</button><button class="btn" data-sq-copy="${pr.id}">${cxOn?"Copy":"Copy formation"}</button><button class="btn" data-sq-paste="${pr.id}" ${!squadFormationClipboard?'disabled':''}>Paste</button></div></header><div class="sq-pitch">${roles.map(role=>{const booked=s.actual.filter(x=>x.p.role===role),draft=s.draft.filter(x=>person(x.personId)?.role===role),filled=new Set([...booked.map(x=>x.p.id),...draft.map(x=>x.personId)]).size,goal=Math.max(0,Number(formation[role]||0)),empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label title="Desired number of people, not FTE">Slots <input type="number" min="0" max="999" step="1" data-sq-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${booked.map(x=>squadCard(x.p,x.fte,'actual',[...x.eps].join(', '),null,pr.id)).join('')}${draft.map(x=>{const p=person(x.personId);return p?squadCard(p,x.fte,'draft',squadValidation(x)||'Draft · '+(episode(x.episodeId)?.name||'Auto EP'),x):'';}).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!filled&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
+function squadProjectHtml(pr){const s=squadStats(pr),key=squadKey(pr),formation=squadStore().formations[key]||{},eps=squadEpisodes(pr),selected=squadEp(pr);const sum=s.booked+s.planned,hasTarget=s.target>0;const gap=s.target-sum;const roles=squadRoles.filter(r=>r!=='Head of'||s.actual.some(x=>x.p.role===r)||s.draft.some(x=>person(x.personId)?.role===r)||Number(formation[r])>0);return `<article class="sq-project" data-sq-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${squadFmt(sum)}</b> / ${hasTarget?squadFmt(s.target):'—'} FTE</div><div class="sq-progress"><i style="width:${hasTarget&&s.target>0?Math.min(100,sum/s.target*100):0}%;background:${gap<-.001?'#e5a965':'#6dc5a5'}"></i></div><div class="sq-sub">Plan ${hasTarget?squadFmt(s.target):'—'} · retained ${squadFmt(s.booked)} · draft +${squadFmt(s.planned)} · OS plan ${squadFmt(s.os)}${hasTarget?` · ${gap>=0?'Gap':'Over'} ${squadFmt(Math.abs(gap))}`:''}</div><label class="sq-ep">Destination EP <select data-sq-ep="${pr.id}"><option value="">${eps.length?'Auto / choose EP':'Auto-create EP on confirm'}</option>${eps.map(ep=>`<option value="${ep.id}" ${selected?.id===ep.id?'selected':''}>${esc(ep.name)}</option>`).join('')}</select></label><div class="sq-actions"><button class="btn" data-sq-place="${pr.id}" ${!squadSelected?'disabled':''}>+ Place selected</button><button class="btn" data-sq-copy="${pr.id}">${cxDense()?"Copy":"Copy formation"}</button><button class="btn" data-sq-paste="${pr.id}" ${!squadFormationClipboard?'disabled':''}>Paste</button></div></header><div class="sq-pitch">${roles.map(role=>{const booked=s.actual.filter(x=>x.p.role===role),draft=s.draft.filter(x=>person(x.personId)?.role===role),filled=new Set([...booked.map(x=>x.p.id),...draft.map(x=>x.personId)]).size,goal=Math.max(0,Number(formation[role]||0)),empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label title="Desired number of people, not FTE">Slots <input type="number" min="0" max="999" step="1" data-sq-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${booked.map(x=>squadCard(x.p,x.fte,'actual',[...x.eps].join(', '),null,pr.id)).join('')}${draft.map(x=>{const p=person(x.personId);return p?squadCard(p,x.fte,'draft',squadValidation(x)||'Draft · '+(episode(x.episodeId)?.name||'Auto EP'),x):'';}).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!filled&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
 let squadFormationClipboard=null;
 let compactSquadOverviewOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.matches?.(".sq-overview-disclosure"))compactSquadOverviewOpen=e.target.open;},true);
@@ -15585,9 +15663,9 @@ function sqpSlotId(plan){let id='slot-'+uid();while(plan.members.some(m=>m.id===
 function sqpMove(prId,pid,source=null,slot=null){const dest=project(Number(prId)),p=person(Number(pid));if(!dest||isArchivedProject(dest)||!p||personDepartment(p)!==squadDept)return;if(source!==null){const src=project(Number(source));if(!src||src.id===dest.id)return;const m=sqpMembers(src).find(x=>x.id===slot&&x.personId===p.id);if(!m)return;const draft=sqpEdit(src);draft.members=draft.members.filter(x=>x.id!==slot);}const d=sqpEdit(dest);d.members.push({id:sqpSlotId(d),personId:p.id});sqpSelected=null;sqpNotice=`${p.name} → ${dest.name} · draft · Confirm Squad to update Project View`;render();}
 function sqpRemove(prId,slot){const pr=project(Number(prId));if(!pr||!sqpMembers(pr).some(m=>m.id===slot))return;const d=sqpEdit(pr);d.members=d.members.filter(m=>m.id!==slot);sqpSelected=null;sqpNotice='Removal staged · Confirm Squad to update Project View.';render();}
 function sqpCard(p,pr,m,idx,actual,kind){const d=idx.get(p.id),conflicts=pr?d?.conflicts.get(pr.id)||[]:[],dup=kind!=='bench'&&conflicts.length>0,selected=sqpSelected?.p===p.id&&sqpSelected?.source===(pr?.id??null)&&sqpSelected?.slot===(m?.id??null);const detail=kind==='bench'?(d?.count?`In ${d.count} squad slot(s)`:'Not in any squad'):(actual?`Booked · ${[...actual.episodes].join(', ')}`:'Roster only · no booking');return `<div class="sq-player ${kind} ${dup?'sq-duplicate':''} ${selected?'selected':''}" draggable="true" data-sqp-person="${p.id}" ${pr?`data-sqp-source="${pr.id}" data-sqp-slot="${esc(m.id)}"`:''} style="--sq-role:${squadColors[p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+p.role+' · '+detail+(pr?' · Date basis: '+sqpArtistRanges(pr,p.id,squadDept).basis:'')+(dup?' · Conflict: '+conflicts.join('; '):''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}</div><div class="sq-player-meta">${esc(p.role)}</div><div class="sq-player-detail">${esc(detail)}</div>${dup?`<div class="sq-duplicate-label">OVERLAP / DUPLICATE</div>`:''}${pr?'<button type="button" class="sq-remove" data-sqp-remove="1" title="Remove from planned roster">×</button>':''}</div>`;}
-function sqpProjectHtml(pr,idx){const plan=sqpPlan(pr),members=sqpMembers(pr),actual=sqpActual(pr),map=new Map(actual.map(x=>[x.personId,x])),unique=new Set(members.map(x=>x.personId)),dirty=Object.hasOwn(sqpStore(),sqpKey(pr)),status=sqpProjectStatus(pr),removed=sqpRemovedBookings(pr,members),missing=actual.filter(x=>!unique.has(x.personId));const roles=squadRoles.filter(r=>r!=='Head of'||members.some(x=>person(x.personId)?.role===r)||Number(plan.goals?.[r])>0);return `<article class="sq-project" data-sqp-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${unique.size}</b> named artists <span class="sq-project-confirm-status ${status.toLowerCase()}">${status==='Confirmed'?'✓ ':''}${status}</span></div><div class="sq-sub">Peak plan ${squadFmt(sqpPeak(pr))} FTE · OS peak ${squadFmt(sqpPeak(pr,true))} FTE · ${actual.length} booked</div>${missing.length?`<div class="sq-sub" style="color:#efbe75">Outside roster: ${missing.length} booked artist(s): ${esc(missing.map(x=>person(x.personId)?.name).join(', '))}</div>`:''}<div class="sq-actions"><button class="btn primary sq-confirm-project" data-sqp-confirm-project="${pr.id}" ${status==='Confirmed'||(!unique.size&&!dirty&&!removed.length)?'disabled':''} title="Confirm this project and department only; existing bookings are preserved">${status==='Confirmed'?'✓ Confirmed':status==='Modified'?'Confirm changes':'Confirm Squad'}${removed.length?' · −'+new Set(removed.map(a=>a.personId)).size:''}</button><button class="btn" data-sqp-place="${pr.id}" ${sqpSelected?'':'disabled'}>+ Place selected</button><button class="btn" data-sqp-copy="${pr.id}">${cxOn?"Copy":"Copy formation"}</button><button class="btn" data-sqp-paste="${pr.id}" ${sqpClipboard?'':'disabled'}>Paste</button><button class="btn" data-sqp-pull="${pr.id}">${cxOn?"Use bookings":"Use actual roster"}</button></div></header><div class="sq-pitch">${roles.map(role=>{const rows=members.filter(m=>person(m.personId)?.role===role),goal=Math.max(0,Number(plan.goals?.[role]||0)),filled=new Set(rows.map(m=>m.personId)).size,empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label>Slots <input type="number" min="0" max="999" step="1" data-sqp-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${rows.map(m=>sqpCard(person(m.personId),pr,m,idx,map.get(m.personId),dirty?'draft':'actual')).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!rows.length&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
+function sqpProjectHtml(pr,idx){const plan=sqpPlan(pr),members=sqpMembers(pr),actual=sqpActual(pr),map=new Map(actual.map(x=>[x.personId,x])),unique=new Set(members.map(x=>x.personId)),dirty=Object.hasOwn(sqpStore(),sqpKey(pr)),status=sqpProjectStatus(pr),removed=sqpRemovedBookings(pr,members),missing=actual.filter(x=>!unique.has(x.personId));const roles=squadRoles.filter(r=>r!=='Head of'||members.some(x=>person(x.personId)?.role===r)||Number(plan.goals?.[r])>0);return `<article class="sq-project" data-sqp-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${unique.size}</b> named artists <span class="sq-project-confirm-status ${status.toLowerCase()}">${status==='Confirmed'?'✓ ':''}${status}</span></div><div class="sq-sub">Peak plan ${squadFmt(sqpPeak(pr))} FTE · OS peak ${squadFmt(sqpPeak(pr,true))} FTE · ${actual.length} booked</div>${missing.length?`<div class="sq-sub" style="color:#efbe75">Outside roster: ${missing.length} booked artist(s): ${esc(missing.map(x=>person(x.personId)?.name).join(', '))}</div>`:''}<div class="sq-actions"><button class="btn primary sq-confirm-project" data-sqp-confirm-project="${pr.id}" ${status==='Confirmed'||(!unique.size&&!dirty&&!removed.length)?'disabled':''} title="Confirm this project and department only; existing bookings are preserved">${status==='Confirmed'?'✓ Confirmed':status==='Modified'?'Confirm changes':'Confirm Squad'}${removed.length?' · −'+new Set(removed.map(a=>a.personId)).size:''}</button><button class="btn" data-sqp-place="${pr.id}" ${sqpSelected?'':'disabled'}>+ Place selected</button><button class="btn" data-sqp-copy="${pr.id}">${cxDense()?"Copy":"Copy formation"}</button><button class="btn" data-sqp-paste="${pr.id}" ${sqpClipboard?'':'disabled'}>Paste</button><button class="btn" data-sqp-pull="${pr.id}">${cxDense()?"Use bookings":"Use actual roster"}</button></div></header><div class="sq-pitch">${roles.map(role=>{const rows=members.filter(m=>person(m.personId)?.role===role),goal=Math.max(0,Number(plan.goals?.[role]||0)),filled=new Set(rows.map(m=>m.personId)).size,empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label>Slots <input type="number" min="0" max="999" step="1" data-sqp-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${rows.map(m=>sqpCard(person(m.personId),pr,m,idx,map.get(m.personId),dirty?'draft':'actual')).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!rows.length&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
 function sqpSummary(){const ps=squadProjects(),idx=sqpIndex(ps);return [['Projects',ps.length,'whole project · '+squadDept],['Named artists',idx.size,'unique across squads'],['Roster conflicts',[...idx.values()].filter(x=>x.conflicts.size>0).length,'overlapping artist work dates or duplicate slots'],['Draft projects',sqpDirty().length,'review roster or allocation'],['Unassigned pool',squadPeople().filter(p=>!idx.has(p.id)).length,'no squad membership']];}
-function renderSqp(){const ps=squadProjects();if(squadFocus!=='all'&&!ps.some(p=>String(p.id)===squadFocus))squadFocus='all';const idx=sqpIndex(ps),duplicates=[...idx.values()].filter(x=>x.conflicts.size>0).length,dirty=sqpDirty(),bench=squadPeople().filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));return `<div class="sq-workspace sqp-name-only"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>PROJECT FORMATION · NO WEEK REQUIRED</span></div><button class="btn" data-sqp-scope="weekly">${cxOn?"Weekly bookings":"Weekly bookings (optional)"}</button><label>Department <select id="sqpDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqpFocus"><option value="all">All squads</option>${ps.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><button class="btn" data-sqp-reset ${dirty.length?'':'disabled'}>Clear draft</button>${squadFocus==='all'?`<button class="btn primary" data-sqp-confirm-board ${sqpBulkCandidates().length?'':'disabled'} title="Confirm every pending squad in the selected department; confirmed squads are not changed">Confirm All Squads (${sqpBulkCandidates().length})</button>`:''}</div><div class="sq-note ${sqpNotice?'cx-notice':''}">${esc(sqpNotice||(cxOn?'':'Arrange artists · Confirm Squad on each project to publish.'))}<span>Whole project</span></div><div class="sq-duplicate-summary" ${duplicates?'':'hidden'}>⚠ ${duplicates} artist(s) with roster conflicts · red frames only on overlapping artist work dates or duplicate slots in the same project. Hover for dates and source (booking / department plan).</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${ps.map(p=>{const m=sqpMembers(p);return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sqp-focus="${p.id}"><b>${esc(p.name)}</b><span>${new Set(m.map(x=>x.personId)).size} named · peak ${squadFmt(sqpPeak(p))} FTE</span><small>${squadRoles.map(r=>{const n=new Set(m.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sqp-bench="1"><h3>Artist pool <span>${bench.length}</span></h3><label>Search <input id="sqpQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqpRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>sqpCard(p,null,null,idx,null,'bench')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${ps.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(p=>sqpProjectHtml(p,idx)).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
+function renderSqp(){const ps=squadProjects();if(squadFocus!=='all'&&!ps.some(p=>String(p.id)===squadFocus))squadFocus='all';const idx=sqpIndex(ps),duplicates=[...idx.values()].filter(x=>x.conflicts.size>0).length,dirty=sqpDirty(),bench=squadPeople().filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));return `<div class="sq-workspace sqp-name-only"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>PROJECT FORMATION · NO WEEK REQUIRED</span></div><button class="btn" data-sqp-scope="weekly">${cxDense()?"Weekly bookings":"Weekly bookings (optional)"}</button><label>Department <select id="sqpDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqpFocus"><option value="all">All squads</option>${ps.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><button class="btn" data-sqp-reset ${dirty.length?'':'disabled'}>Clear draft</button>${squadFocus==='all'?`<button class="btn primary" data-sqp-confirm-board ${sqpBulkCandidates().length?'':'disabled'} title="Confirm every pending squad in the selected department; confirmed squads are not changed">Confirm All Squads (${sqpBulkCandidates().length})</button>`:''}</div><div class="sq-note ${sqpNotice?'cx-notice':''}">${esc(sqpNotice||(cxDense()?'':'Arrange artists · Confirm Squad on each project to publish.'))}<span>Whole project</span></div><div class="sq-duplicate-summary" ${duplicates?'':'hidden'}>⚠ ${duplicates} artist(s) with roster conflicts · red frames only on overlapping artist work dates or duplicate slots in the same project. Hover for dates and source (booking / department plan).</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${ps.map(p=>{const m=sqpMembers(p);return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sqp-focus="${p.id}"><b>${esc(p.name)}</b><span>${new Set(m.map(x=>x.personId)).size} named · peak ${squadFmt(sqpPeak(p))} FTE</span><small>${squadRoles.map(r=>{const n=new Set(m.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sqp-bench="1"><h3>Artist pool <span>${bench.length}</span></h3><label>Search <input id="sqpQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqpRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>sqpCard(p,null,null,idx,null,'bench')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${ps.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(p=>sqpProjectHtml(p,idx)).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
 // v130: reviewable project roster → dated allocation. No mutation during preview.
 let sqpSyncPreview=null;
 function sqpSyncProjects(){const dirty=sqpDirty();return dirty.length?dirty:squadProjects().filter(p=>sqpApproved(p)&&(squadFocus==='all'||String(p.id)===squadFocus));}
@@ -16491,7 +16569,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V187 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V192 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
