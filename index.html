@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v181 – Department Plan Link</title>
+<title>Weekly Gantt Manpower Planner v183 – Project Squad Confirmation</title>
 
 <style>
 :root{
@@ -5486,7 +5486,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #permNotice[hidden]{display:none!important}
 </style>
 <style>
-/* V181: all timeline grid columns and overlays share one explicit pixel geometry.
+/* V182: all timeline grid columns and overlays share one explicit pixel geometry.
    The heatmap and squad retain their own independent layout. */
 #gantt.timeline-live{width:max(100%,calc(var(--leftw) + var(--timelinew)));min-width:calc(var(--leftw) + var(--timelinew))}
 #gantt.timeline-live .week-header{grid-template-columns:var(--leftw) repeat(var(--weeks),var(--weekw))}
@@ -5527,6 +5527,31 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #gantt .macro-dept-plan-row.no-plan .macro-dept-plan-label span{color:#788597}
 .sq-plan-dates{color:#a9d9e3!important;white-space:normal}
 .sq-plan-dates.no-plan{color:#8d9f9c!important}
+</style>
+<style>
+/* V183: compact confirmation status; never override overlap frame. */
+.sqp-name-only .sq-player .sq-person-confirm {
+ flex:0 0 15px;width:15px;height:15px;padding:0;line-height:13px;font-size:12px;font-weight:800;
+ color:#a8b7b3;background:transparent;border:1px solid #719087;border-radius:50%;cursor:pointer;
+ display:inline-grid;place-content:center;
+}
+.sqp-name-only .sq-player .sq-person-confirm.is-confirmed {
+ color:#d2ffe6;background:#27684b;border-color:#70d6a1;
+}
+.sqp-name-only .sq-player .sq-person-confirm:hover,
+.sqp-name-only .sq-player .sq-person-confirm:focus-visible {outline:2px solid #b5e8cb;outline-offset:1px}
+.sq-confirm-count{white-space:nowrap;color:#c5d1cb;font-size:10px}
+.sq-confirm-count.all-confirmed{color:#9ce6bb}
+.sq-confirm-all.btn{color:#a7e8c5}
+/* V182: public-holiday hints are visual only. Never overlay numbers or bookings. */
+#thaiHolidayBtn[aria-pressed="true"]{color:#ffd391;border-color:#80613b;background:#30271e}
+#gantt .week-h.th-holiday-period,#gantt .hm-period-head.th-holiday-period{box-shadow:inset 0 2px 0 #dfaa57!important}
+#gantt .hm-period-head.th-holiday-period.hm-current-week{box-shadow:inset 0 2px #dfaa57,inset 2px 0 #f85149,inset -2px 0 #f85149!important}
+#gantt .hm-period-head.th-holiday-period:after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;background:#f0ba6e;border-radius:50%;pointer-events:none}
+#gantt .th-holiday-tick{position:absolute;bottom:1px;height:3px;background:#f0ba6e;border-radius:1px;pointer-events:none;opacity:.95}
+#gantt .day-head.th-holiday-day{background:#382d21;color:#ffd18a;box-shadow:inset 0 2px 0 #e9b461}
+#gantt .day-head.th-holiday-day em{color:#ffd18a}
+#gantt .sq-holiday-hint{color:#f0bf79!important;font-weight:650}
 </style></head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
@@ -5534,7 +5559,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V181 · GitHub collaboration</h3>
+<h3 id="ghTitle">V183 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5658,7 +5683,8 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <button type="button" class="btn cx-only cx-trigger " data-cx-panel="cxFile" aria-expanded="false" aria-controls="cxFile">File</button><button type="button" class="btn cx-only cx-trigger primary" id="cxNewBtn" data-cx-panel="cxNew" aria-expanded="false" aria-controls="cxNew">+ New</button>
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V181</span>
+        <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V183</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -7052,19 +7078,67 @@ function dateLabel(s){return parse(s).toLocaleDateString('en-GB',{day:'2-digit',
 function dayDetailMode(){ return zoomPercent>=140; }
 function dayShort(s){ return parse(s).toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}); }
 function dayNumber(s){ return parse(s).toLocaleDateString('en-GB',{day:'numeric',timeZone:'UTC'}); }
+// Static reference snapshot, compiled 2026-12-16 from SET / SEC calendars.
+ // https://www.set.or.th/en/about/event-calendar/holiday?year=2026
+ // https://www.set.or.th/en/about/event-calendar/holiday?year=2027
+ // https://www.sec.or.th/TH/Pages/AboutUs/Holiday.aspx
+ // Not a confirmed Igloo calendar. No effect on working-day calculations.
+const TH_HOLIDAY_REFERENCE=Object.freeze({
+ '2026-01-01':'New Year’s Day', '2026-01-02':'Special holiday',
+ '2026-03-03':'Makha Bucha', '2026-04-06':'Chakri Day',
+ '2026-04-13':'Songkran', '2026-04-14':'Songkran', '2026-04-15':'Songkran',
+ '2026-05-01':'Labour Day', '2026-05-04':'Coronation Day',
+ '2026-06-01':'Visakha Bucha (observed)', '2026-06-03':'Queen Suthida’s birthday',
+ '2026-07-28':'King’s birthday', '2026-07-29':'Asarnha Bucha',
+ '2026-08-12':'Mother’s Day', '2026-10-13':'King Bhumibol memorial',
+ '2026-10-16':'Bangkok / SET special holiday (reference)',
+ '2026-10-23':'Chulalongkorn Day', '2026-12-07':'National Day / Father’s Day (observed)',
+ '2026-12-10':'Constitution Day', '2026-12-16':'Financial-sector special holiday (reference)',
+ '2026-12-31':'New Year’s Eve',
+ '2027-01-01':'New Year’s Day', '2027-02-22':'Makha Bucha (observed)',
+ '2027-04-06':'Chakri Day', '2027-04-13':'Songkran', '2027-04-14':'Songkran', '2027-04-15':'Songkran',
+ '2027-05-03':'Labour Day (observed)', '2027-05-04':'Coronation Day',
+ '2027-05-20':'Visakha Bucha', '2027-06-03':'Queen Suthida’s birthday',
+ '2027-07-19':'Asarnha Bucha (observed)', '2027-07-28':'King’s birthday',
+ '2027-08-12':'Mother’s Day', '2027-10-13':'King Bhumibol memorial',
+ '2027-10-25':'Chulalongkorn Day (observed)', '2027-12-06':'National Day / Father’s Day (observed)',
+ '2027-12-10':'Constitution Day', '2027-12-31':'New Year’s Eve'
+});
+const TH_HOLIDAY_PREF='wg.th.holiday.reference.visible.v182';
+let thaiHolidaysVisible=cxRead(TH_HOLIDAY_PREF,'1')!=='0';
+function thaiHolidayDates(start,end){
+ if(!thaiHolidaysVisible)return [];
+ return Object.entries(TH_HOLIDAY_REFERENCE).filter(([d])=>d>=start&&d<=end).map(([date,name])=>({date,name}));
+}
+function thaiHolidayTitle(days){
+ return days.length?'Thai holiday reference (not confirmed company leave) · '+days.map(x=>x.date+' '+x.name).join(' · '):'';
+}
+function thaiHolidayHeaderAttrs(days){
+ return days.length?' title="'+esc(thaiHolidayTitle(days))+'"':'';
+}
+function thaiHolidayButtonSync(){
+ const btn=$('#thaiHolidayBtn');if(!btn)return;
+ btn.setAttribute('aria-pressed',String(thaiHolidaysVisible));
+ btn.title=(thaiHolidaysVisible?'Hide':'Show')+' Thai holidays · SET/SEC 2026–2027 reference only · no HC or Capacity change · no data for later years';
+}
+function thaiHolidayWeeklySquadHtml(start,end){
+ const h=thaiHolidayDates(start,end);
+ return h.length?`<span class="sq-holiday-hint" title="${esc(thaiHolidayTitle(h))}"> · ${h.length} TH holiday${h.length===1?'':'s'}</span>`:'';
+}
 function weekHeaderHtml(ws){
-  const we=addDays(ws,6);
+  const we=addDays(ws,6),holidays=thaiHolidayDates(ws,addDays(ws,4));
   if(!dayDetailMode()){
-    return `<div class="week-h"><b>Mon ${dateLabel(ws)}</b><span>${dateLabel(ws)}–${dateLabel(we)}</span></div>`;
+    const ticks=holidays.map(h=>`<i class="th-holiday-tick" aria-hidden="true" style="left:${daysBetween(ws,h.date)/7*100}%;width:calc(100% / 7 - 1px)"></i>`).join('');
+    return `<div class="week-h ${holidays.length?'th-holiday-period':''}"${thaiHolidayHeaderAttrs(holidays)}><b>Mon ${dateLabel(ws)}</b><span>${dateLabel(ws)}–${dateLabel(we)}</span>${ticks}</div>`;
   }
   const days=Array.from({length:5},(_,j)=>{
-    const d=addDays(ws,j);
-    return `<div class="day-head">
+    const d=addDays(ws,j),h=thaiHolidayDates(d,d);
+    return `<div class="day-head ${h.length?'th-holiday-day':''}"${thaiHolidayHeaderAttrs(h)}>
       <strong>${dayShort(d)}</strong>
       <em>${dayNumber(d)}</em>
     </div>`;
   }).join('');
-  return `<div class="week-h day-detail-week">
+  return `<div class="week-h day-detail-week ${holidays.length?'th-holiday-period':''}"${thaiHolidayHeaderAttrs(holidays)}>
     <b>Week of ${dateLabel(ws)}</b>
     <div class="day-head-grid">${days}</div>
   </div>`;
@@ -10400,7 +10474,7 @@ function shiftPlanCells(pr,dept,delta){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
   for(const kind of ['target','os'])p[kind]=Object.fromEntries(Object.entries(p[kind]).map(([d,v])=>[addDays(d,delta),v]));
 }
-// V181: one derived source of department dates, for both plan bars and Squad.
+// V182: one derived source of department dates, for both plan bars and Squad.
  // Keep genuine gaps, treating Friday-to-Monday as consecutive working days.
 function macroDepartmentSchedule(pr,dept,track='any'){
   ensureMacroPlan(pr);
@@ -10578,7 +10652,11 @@ function hmNum(v){return String(Math.round((Number(v)||0)*100)/100);}
 function hmHeadcount(v){const n=Number(v);return Number.isFinite(n)?String(Math.sign(n)*Math.round(Math.abs(n))):'0';}
 function hmIsCurrent(b){return today()>=b.start&&today()<=b.end;}
 function hmDrill(b){return b.kind==='month'?'month':b.kind==='week'?'day':'';}
-function hmHeader(b){const drill=hmDrill(b);return `<th class="hm-period-head ${hmIsCurrent(b)?'hm-current-week':''}">${drill?`<button type="button" class="hm-target-button hm-drill" data-hm-drill="${drill}" data-hm-date="${b.start}" title="Open ${drill} detail">${esc(b.label)}<small>${esc(b.sub)} ↘</small></button>`:`${esc(b.label)}<small>${esc(b.sub)}</small>`}</th>`;}
+function hmHeader(b){
+ const drill=hmDrill(b),h=thaiHolidayDates(b.start,b.end);
+ const tip=(drill?'Open '+drill+' detail':'')+(h.length?(drill?' · ':'')+thaiHolidayTitle(h):'');
+ return `<th class="hm-period-head ${hmIsCurrent(b)?'hm-current-week':''} ${h.length?'th-holiday-period':''}"${tip?' title="'+esc(tip)+'"':''}>${drill?`<button type="button" class="hm-target-button hm-drill" data-hm-drill="${drill}" data-hm-date="${b.start}" title="${esc(tip)}">${esc(b.label)}<small>${esc(b.sub)} ↘</small></button>`:`${esc(b.label)}<small>${esc(b.sub)}</small>`}</th>`;
+}
 function renderCapacityHeatMapView(model){
   const {projects,buckets,timelineDates}=model, cols=(cxOn?2:5)+buckets.length;
   const depts=hmVisibleDepartments(), deptLabel=hmDepartment==='all'?'Layout + Animation':hmDepartment;
@@ -10806,6 +10884,7 @@ function normalizedWeeksCount(){
   return value;
 }
 function render(){
+  thaiHolidayButtonSync();
   permEnforcePeopleScope();
   tmClearSelection();tmGesture=null;if(hmMoveEnabled)tmMode=false;
   for(const pr of state.projects)ensureMacroPlan(pr);
@@ -12974,6 +13053,12 @@ $('#deptLayoutBtn').addEventListener('click',()=>permSetDepartment('Layout'));
 $('#zoomRange').addEventListener('input',e=>{
   zoomPercent=Math.max(20,Math.min(200,Number(e.target.value)||100));
   $('#zoomReadout').textContent=dayDetailMode()?`${Math.round(zoomPercent)}% · Day`:`${Math.round(zoomPercent)}%`;
+  render();
+});
+$('#thaiHolidayBtn').addEventListener('click',()=>{
+  if(!hmInlineClose(true))return;
+  thaiHolidaysVisible=!thaiHolidaysVisible;
+  cxWrite(TH_HOLIDAY_PREF,thaiHolidaysVisible?'1':'0');
   render();
 });
 $('#zoom100Btn').addEventListener('click',()=>applyZoom(100));
@@ -15334,7 +15419,7 @@ function squadProjectHtml(pr){const s=squadStats(pr),key=squadKey(pr),formation=
 let squadFormationClipboard=null;
 let compactSquadOverviewOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.matches?.(".sq-overview-disclosure"))compactSquadOverviewOpen=e.target.open;},true);
-function renderWeeklySquad(){const projects=squadProjects();if(squadFocus!=='all'&&!projects.some(p=>String(p.id)===squadFocus))squadFocus='all';const people=squadPeople(),bench=people.filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));const drafts=squadEntries(),changes=drafts.length+squadRemovals().length,stats=projects.map(squadStats);squadDuplicateIndex=squadBuildDuplicateIndex(projects,stats);return `<div class="sq-workspace"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>WEEKLY FORMATION · DRAFT</span></div><label>Week <input type="date" id="sqWeek" value="${squadWeek}"></label><button class="btn" data-sq-nav="-7">‹</button><button class="btn" data-sq-nav="7">›</button><button class="btn" data-sq-nav="today">Today</button><label>Department <select id="sqDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqFocus"><option value="all">All squads</option>${projects.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>New booking <select id="sqFte"><option value="1" ${squadFte===1?'selected':''}>1.0 FTE</option><option value="0.5" ${squadFte===.5?'selected':''}>0.5 FTE</option></select></label><button class="btn" data-sq-reset ${changes?'':'disabled'}>Clear week draft</button><button class="btn primary" data-sq-confirm ${changes?'':'disabled'}>Review & confirm (${changes})</button></div><div class="sq-note">${esc(squadNotice||'Drag / select to place · drop on bench to remove · edit FTE · confirm to publish.')} <span>${squadWeek} → ${squadEnd()}</span></div><div class="sq-duplicate-summary" ${squadDuplicateIndex.size?'':'hidden'}>⚠ ${squadDuplicateIndex.size} duplicate artist${squadDuplicateIndex.size===1?'':'s'} this week · red frames identify repeated names, even when combined FTE is ≤ 1.</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${projects.map((p,i)=>{const s=stats[i];return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sq-focus="${p.id}"><b>${esc(p.name)}</b><span>${squadFmt(s.booked+s.planned)} / ${squadFmt(s.target)} FTE</span><small>${squadRoles.map(r=>{const n=new Set([...s.actual.filter(x=>x.p.role===r).map(x=>x.p.id),...s.draft.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)]).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No live projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sq-bench-drop="1"><h3>Artist pool / bench <span>${bench.length}</span></h3><label>Search <input id="sqQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>squadCard(p,squadFree(p),'bench',squadFree(p)>0?'Free this week':'Booked / unavailable · can still plan')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${projects.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(squadProjectHtml).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
+function renderWeeklySquad(){const projects=squadProjects();if(squadFocus!=='all'&&!projects.some(p=>String(p.id)===squadFocus))squadFocus='all';const people=squadPeople(),bench=people.filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));const drafts=squadEntries(),changes=drafts.length+squadRemovals().length,stats=projects.map(squadStats);squadDuplicateIndex=squadBuildDuplicateIndex(projects,stats);return `<div class="sq-workspace"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>WEEKLY FORMATION · DRAFT</span></div><label>Week <input type="date" id="sqWeek" value="${squadWeek}"></label><button class="btn" data-sq-nav="-7">‹</button><button class="btn" data-sq-nav="7">›</button><button class="btn" data-sq-nav="today">Today</button><label>Department <select id="sqDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqFocus"><option value="all">All squads</option>${projects.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>New booking <select id="sqFte"><option value="1" ${squadFte===1?'selected':''}>1.0 FTE</option><option value="0.5" ${squadFte===.5?'selected':''}>0.5 FTE</option></select></label><button class="btn" data-sq-reset ${changes?'':'disabled'}>Clear week draft</button><button class="btn primary" data-sq-confirm ${changes?'':'disabled'}>Review & confirm (${changes})</button></div><div class="sq-note">${esc(squadNotice||'Drag / select to place · drop on bench to remove · edit FTE · confirm to publish.')} <span>${squadWeek} → ${squadEnd()}${thaiHolidayWeeklySquadHtml(squadWeek,squadEnd())}</span></div><div class="sq-duplicate-summary" ${squadDuplicateIndex.size?'':'hidden'}>⚠ ${squadDuplicateIndex.size} duplicate artist${squadDuplicateIndex.size===1?'':'s'} this week · red frames identify repeated names, even when combined FTE is ≤ 1.</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${projects.map((p,i)=>{const s=stats[i];return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sq-focus="${p.id}"><b>${esc(p.name)}</b><span>${squadFmt(s.booked+s.planned)} / ${squadFmt(s.target)} FTE</span><small>${squadRoles.map(r=>{const n=new Set([...s.actual.filter(x=>x.p.role===r).map(x=>x.p.id),...s.draft.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)]).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No live projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sq-bench-drop="1"><h3>Artist pool / bench <span>${bench.length}</span></h3><label>Search <input id="sqQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>squadCard(p,squadFree(p),'bench',squadFree(p)>0?'Free this week':'Booked / unavailable · can still plan')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${projects.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(squadProjectHtml).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
 function squadConfirm(){const entries=squadEntries(),removals=squadRemovals();if(!entries.length&&!removals.length)return;
  const blockers=[],warnings=[],sourceIds=new Set();
  for(const r of removals){const p=person(r.personId),pr=project(r.projectId);if(!p||!pr||isArchivedProject(pr))blockers.push('Source artist / project missing or archived');const now=squadSourceBookings(r.projectId,r.personId);if(now.length!==r.sources.length||r.sources.some(x=>!now.some(a=>a.id===x.id&&squadBookingFingerprint(a)===x.fingerprint)))blockers.push((p?.name||'Artist')+': source booking changed after draft; clear draft and retry');for(const x of r.sources)sourceIds.add(x.id);}
@@ -15369,6 +15454,30 @@ function sqpBase(pr,dept=squadDept){const r=sqpApproved(pr,dept);return r?{membe
 function sqpPlan(pr){return sqpStore()[sqpKey(pr)]||sqpBase(pr);}
 function sqpEdit(pr){const k=sqpKey(pr),s=sqpStore();if(!s[k])s[k]=sqpBase(pr);return s[k];}
 function sqpMembers(pr){return sqpPlan(pr).members.filter(m=>{const p=person(m.personId);return p&&personDepartment(p)===squadDept;});}
+// V183: project/department/person confirmation metadata, independent of roster and bookings.
+function sqpIsConfirmed(pr,pid,dept=squadDept){return pr?.squadConfirmations?.[dept]?.[String(pid)]===true;}
+function sqpConfirmedCount(pr,members=sqpMembers(pr)){return [...new Set(members.map(m=>m.personId))].filter(id=>sqpIsConfirmed(pr,id)).length;}
+function sqpSetConfirmation(pr,pid,value,dept=squadDept){
+ if(!pr||isArchivedProject(pr)||(ghRole!=='HOD'&&ghRole!==dept)||personDepartment(person(pid))!==dept||!permOwnPerson(pid))return false;
+ if(value){
+  pr.squadConfirmations??={};pr.squadConfirmations[dept]??={};
+  pr.squadConfirmations[dept][String(pid)]=true;
+ }else if(pr.squadConfirmations?.[dept])delete pr.squadConfirmations[dept][String(pid)];
+ return true;
+}
+function sqpToggleConfirmation(prId,pid){
+ const pr=project(Number(prId));pid=Number(pid);
+ if(!pr||!sqpMembers(pr).some(m=>m.personId===pid))return;
+ if(sqpSetConfirmation(pr,pid,!sqpIsConfirmed(pr,pid)))render();
+}
+function sqpConfirmProjectArtists(prId){
+ const pr=project(Number(prId));if(!pr)return;
+ const ids=[...new Set(sqpMembers(pr).map(m=>m.personId))];
+ if(!ids.length)return;
+ const value=!ids.every(id=>sqpIsConfirmed(pr,id));
+ for(const id of ids)sqpSetConfirmation(pr,id,value);
+ render();
+}
 function sqpDirty(){return squadProjects().filter(p=>Object.hasOwn(sqpStore(),sqpKey(p)));}
 // v129: compare actual artist work dates, not whole project envelopes.
 function sqpDates(pr,dept=squadDept){const s=macroDepartmentSchedule(pr,dept);return {start:s.start,end:s.end};}
@@ -15415,8 +15524,8 @@ function sqpPeak(pr,os=false){return planPeak(pr,squadDept,os);}
 function sqpSlotId(plan){let id='slot-'+uid();while(plan.members.some(m=>m.id===id))id+='x';return id;}
 function sqpMove(prId,pid,source=null,slot=null){const dest=project(Number(prId)),p=person(Number(pid));if(!dest||isArchivedProject(dest)||!p||personDepartment(p)!==squadDept)return;if(source!==null){const src=project(Number(source));if(!src||src.id===dest.id)return;const m=sqpMembers(src).find(x=>x.id===slot&&x.personId===p.id);if(!m)return;const draft=sqpEdit(src);draft.members=draft.members.filter(x=>x.id!==slot);}const d=sqpEdit(dest);d.members.push({id:sqpSlotId(d),personId:p.id});sqpSelected=null;sqpNotice=`${p.name} → ${dest.name} · draft · Review & sync to update Project View`;render();}
 function sqpRemove(prId,slot){const pr=project(Number(prId));if(!pr||!sqpMembers(pr).some(m=>m.id===slot))return;const d=sqpEdit(pr);d.members=d.members.filter(m=>m.id!==slot);sqpSelected=null;sqpNotice='Removal staged · Review & sync to delete bookings in Project View.';render();}
-function sqpCard(p,pr,m,idx,actual,kind){const d=idx.get(p.id),conflicts=pr?d?.conflicts.get(pr.id)||[]:[],dup=kind!=='bench'&&conflicts.length>0,selected=sqpSelected?.p===p.id&&sqpSelected?.source===(pr?.id??null)&&sqpSelected?.slot===(m?.id??null);const detail=kind==='bench'?(d?.count?`In ${d.count} squad slot(s)`:'Not in any squad'):(actual?`Booked · ${[...actual.episodes].join(', ')}`:'Roster only · no booking');return `<div class="sq-player ${kind} ${dup?'sq-duplicate':''} ${selected?'selected':''}" draggable="true" data-sqp-person="${p.id}" ${pr?`data-sqp-source="${pr.id}" data-sqp-slot="${esc(m.id)}"`:''} style="--sq-role:${squadColors[p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+p.role+' · '+detail+(pr?' · Date basis: '+sqpArtistRanges(pr,p.id,squadDept).basis:'')+(dup?' · Conflict: '+conflicts.join('; '):''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}</div><div class="sq-player-meta">${esc(p.role)}</div><div class="sq-player-detail">${esc(detail)}</div>${dup?`<div class="sq-duplicate-label">OVERLAP / DUPLICATE</div>`:''}${pr?'<button type="button" class="sq-remove" data-sqp-remove="1" title="Remove from planned roster">×</button>':''}</div>`;}
-function sqpProjectHtml(pr,idx){const plan=sqpPlan(pr),members=sqpMembers(pr),actual=sqpActual(pr),map=new Map(actual.map(x=>[x.personId,x])),unique=new Set(members.map(x=>x.personId)),dirty=Object.hasOwn(sqpStore(),sqpKey(pr)),approved=sqpApproved(pr),missing=actual.filter(x=>!unique.has(x.personId));const roles=squadRoles.filter(r=>r!=='Head of'||members.some(x=>person(x.personId)?.role===r)||Number(plan.goals?.[r])>0);return `<article class="sq-project" data-sqp-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))} · ${dirty?'DRAFT':approved?'CONFIRMED ROSTER':'FROM BOOKINGS'}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${unique.size}</b> named artists · ${members.length} slots</div><div class="sq-sub">Peak plan ${squadFmt(sqpPeak(pr))} FTE · OS peak ${squadFmt(sqpPeak(pr,true))} FTE · ${actual.length} booked</div>${missing.length?`<div class="sq-sub" style="color:#efbe75">Booking review: ${missing.length} booked artist(s) outside roster: ${esc(missing.map(x=>person(x.personId)?.name).join(', '))}</div>`:''}<div class="sq-actions"><button class="btn" data-sqp-place="${pr.id}" ${sqpSelected?'':'disabled'}>+ Place selected</button><button class="btn" data-sqp-copy="${pr.id}">${cxOn?"Copy":"Copy formation"}</button><button class="btn" data-sqp-paste="${pr.id}" ${sqpClipboard?'':'disabled'}>Paste</button><button class="btn" data-sqp-pull="${pr.id}">${cxOn?"Use bookings":"Use actual roster"}</button></div></header><div class="sq-pitch">${roles.map(role=>{const rows=members.filter(m=>person(m.personId)?.role===role),goal=Math.max(0,Number(plan.goals?.[role]||0)),filled=new Set(rows.map(m=>m.personId)).size,empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label>Slots <input type="number" min="0" max="999" step="1" data-sqp-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${rows.map(m=>sqpCard(person(m.personId),pr,m,idx,map.get(m.personId),dirty?'draft':'actual')).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!rows.length&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
+function sqpCard(p,pr,m,idx,actual,kind){const d=idx.get(p.id),conflicts=pr?d?.conflicts.get(pr.id)||[]:[],dup=kind!=='bench'&&conflicts.length>0,selected=sqpSelected?.p===p.id&&sqpSelected?.source===(pr?.id??null)&&sqpSelected?.slot===(m?.id??null);const confirmed=!!pr&&sqpIsConfirmed(pr,p.id);const detail=kind==='bench'?(d?.count?`In ${d.count} squad slot(s)`:'Not in any squad'):(actual?`Booked · ${[...actual.episodes].join(', ')}`:'Roster only · no booking');return `<div class="sq-player ${kind} ${dup?'sq-duplicate':''} ${selected?'selected':''}" draggable="true" data-sqp-person="${p.id}" ${pr?`data-sqp-source="${pr.id}" data-sqp-slot="${esc(m.id)}"`:''} style="--sq-role:${squadColors[p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+p.role+' · '+detail+(pr?' · '+(confirmed?'Confirmed':'Pending')+' · Date basis: '+sqpArtistRanges(pr,p.id,squadDept).basis:'')+(dup?' · Conflict: '+conflicts.join('; '):''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div>${pr?`<button type="button" draggable="false" class="sq-person-confirm ${confirmed?'is-confirmed':''}" data-sqp-person-confirm="1" aria-pressed="${confirmed}" aria-label="${esc((confirmed?'Mark pending: ':'Confirm: ')+p.name+' / '+pr.name)}" title="${confirmed?'Confirmed · click to mark Pending':'Pending · click to Confirm'}">${confirmed?'✓':'○'}</button>`:''}<div class="sq-player-name">${esc(p.name)}</div><div class="sq-player-meta">${esc(p.role)}</div><div class="sq-player-detail">${esc(detail)}</div>${dup?`<div class="sq-duplicate-label">OVERLAP / DUPLICATE</div>`:''}${pr?'<button type="button" class="sq-remove" data-sqp-remove="1" title="Remove from planned roster">×</button>':''}</div>`;}
+function sqpProjectHtml(pr,idx){const plan=sqpPlan(pr),members=sqpMembers(pr),actual=sqpActual(pr),map=new Map(actual.map(x=>[x.personId,x])),unique=new Set(members.map(x=>x.personId)),dirty=Object.hasOwn(sqpStore(),sqpKey(pr)),approved=sqpApproved(pr),confirmedCount=sqpConfirmedCount(pr,members),missing=actual.filter(x=>!unique.has(x.personId));const roles=squadRoles.filter(r=>r!=='Head of'||members.some(x=>person(x.personId)?.role===r)||Number(plan.goals?.[r])>0);return `<article class="sq-project" data-sqp-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))} · ${dirty?'DRAFT':approved?'CONFIRMED ROSTER':'FROM BOOKINGS'}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${unique.size}</b> named artists · <span class="sq-confirm-count ${unique.size&&confirmedCount===unique.size?'all-confirmed':''}" title="Artist confirmations for this project and department only">${confirmedCount}/${unique.size} confirmed</span></div><div class="sq-sub">Peak plan ${squadFmt(sqpPeak(pr))} FTE · OS peak ${squadFmt(sqpPeak(pr,true))} FTE · ${actual.length} booked</div>${missing.length?`<div class="sq-sub" style="color:#efbe75">Booking review: ${missing.length} booked artist(s) outside roster: ${esc(missing.map(x=>person(x.personId)?.name).join(', '))}</div>`:''}<div class="sq-actions">${unique.size?`<button class="btn sq-confirm-all" data-sqp-confirm-all="${pr.id}" title="Change artist confirmation only; bookings and plan stay unchanged">${confirmedCount===unique.size?'Reset confirmations':'Confirm all'}</button>`:''}<button class="btn" data-sqp-place="${pr.id}" ${sqpSelected?'':'disabled'}>+ Place selected</button><button class="btn" data-sqp-copy="${pr.id}">${cxOn?"Copy":"Copy formation"}</button><button class="btn" data-sqp-paste="${pr.id}" ${sqpClipboard?'':'disabled'}>Paste</button><button class="btn" data-sqp-pull="${pr.id}">${cxOn?"Use bookings":"Use actual roster"}</button></div></header><div class="sq-pitch">${roles.map(role=>{const rows=members.filter(m=>person(m.personId)?.role===role),goal=Math.max(0,Number(plan.goals?.[role]||0)),filled=new Set(rows.map(m=>m.personId)).size,empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label>Slots <input type="number" min="0" max="999" step="1" data-sqp-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${rows.map(m=>sqpCard(person(m.personId),pr,m,idx,map.get(m.personId),dirty?'draft':'actual')).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!rows.length&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
 function sqpSummary(){const ps=squadProjects(),idx=sqpIndex(ps);return [['Projects',ps.length,'whole project · '+squadDept],['Named artists',idx.size,'unique across squads'],['Roster conflicts',[...idx.values()].filter(x=>x.conflicts.size>0).length,'overlapping artist work dates or duplicate slots'],['Draft projects',sqpDirty().length,'review roster or allocation'],['Unassigned pool',squadPeople().filter(p=>!idx.has(p.id)).length,'no squad membership']];}
 function renderSqp(){const ps=squadProjects();if(squadFocus!=='all'&&!ps.some(p=>String(p.id)===squadFocus))squadFocus='all';const idx=sqpIndex(ps),duplicates=[...idx.values()].filter(x=>x.conflicts.size>0).length,dirty=sqpDirty(),bench=squadPeople().filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));return `<div class="sq-workspace sqp-name-only"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>PROJECT FORMATION · NO WEEK REQUIRED</span></div><button class="btn" data-sqp-scope="weekly">${cxOn?"Weekly bookings":"Weekly bookings (optional)"}</button><label>Department <select id="sqpDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqpFocus"><option value="all">All squads</option>${ps.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><button class="btn" data-sqp-reset ${dirty.length?'':'disabled'}>Clear draft</button><button class="btn primary" data-sqp-confirm ${sqpSyncProjects().length?'':'disabled'}>Review &amp; sync (${sqpSyncProjects().length})</button></div><div class="sq-note ${sqpNotice?'cx-notice':''}">${esc(sqpNotice||(cxOn?'':'Drag / select to place · drop on bench to remove · review & confirm to publish.'))}<span>Whole project</span></div><div class="sq-duplicate-summary" ${duplicates?'':'hidden'}>⚠ ${duplicates} artist(s) with roster conflicts · red frames only on overlapping artist work dates or duplicate slots in the same project. Hover for dates and source (booking / department plan).</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${ps.map(p=>{const m=sqpMembers(p);return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sqp-focus="${p.id}"><b>${esc(p.name)}</b><span>${new Set(m.map(x=>x.personId)).size} named · peak ${squadFmt(sqpPeak(p))} FTE</span><small>${squadRoles.map(r=>{const n=new Set(m.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sqp-bench="1"><h3>Artist pool <span>${bench.length}</span></h3><label>Search <input id="sqpQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqpRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>sqpCard(p,null,null,idx,null,'bench')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${ps.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(p=>sqpProjectHtml(p,idx)).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
 // v130: reviewable project roster → dated allocation. No mutation during preview.
@@ -15455,7 +15564,10 @@ function sqpSyncBuild(projects,cutoff,fte,removeExcluded=true,deleteOT=false){
  for(const [pid,adds] of addedByPerson){const days=new Set();for(const a of adds)for(let d=a.start;d<=a.end;d=addDays(d,1))if(isWorkingDay(d))days.add(d);let peak=0,count=0;const existing=state.assignments.filter(a=>a.personId===pid&&assignmentCountsForCapacity(a));for(const d of days){const sum=existing.reduce((n,a)=>{const r=removalMap.get(a.id);return n+(a.start<=d&&a.end>=d&&!(r&&r.start<=d&&r.end>=d)?Number(a.fte||0):0);},0)+adds.reduce((n,a)=>n+(a.start<=d&&a.end>=d?a.fte:0),0);if(sum>1.00001){count++;peak=Math.max(peak,sum);}}if(count)out.warnings.push(`${person(pid)?.name}: ${count} overlapping workday(s), peak ${squadFmt(peak)} FTE. Confirm only if intended.`);}
  return out;
 }
-function sqpSyncPublish(plan){for(const item of plan.projects){const p=project(item.id);p.squadRoster??={};p.squadRoster[plan.dept]={members:item.members.map(m=>({...m})),goals:{...item.goals}};delete sqpStore()[sqpKey(p,plan.dept)];}}
+function sqpSyncPublish(plan){for(const item of plan.projects){const p=project(item.id);p.squadRoster??={};p.squadRoster[plan.dept]={members:item.members.map(m=>({...m})),goals:{...item.goals}};
+ const flags=p.squadConfirmations?.[plan.dept],ids=new Set(item.members.map(m=>String(m.personId)));
+ if(flags)for(const id of Object.keys(flags))if(!ids.has(id)&&(ghRole==='HOD'||permOwnPerson(id)))delete flags[id];
+ delete sqpStore()[sqpKey(p,plan.dept)];}}
 function sqpSyncApply(plan,allocation){
  if(allocation){const remove=new Map(plan.remove.map(r=>[r.id,r])),kept=[];for(const a of state.assignments){const r=remove.get(a.id);if(!r){kept.push(a);continue;}const ot=Math.max(0,Number(a.otHours||0));let retainedOT=0;
   if(a.start<r.start){const end=addDays(r.start,-1);retainedOT=ot*workingDaysInclusive(a.start,end)/Math.max(1,workingDaysInclusive(a.start,a.end));kept.push({...a,end,otHours:retainedOT});}
@@ -15487,7 +15599,7 @@ $('#sqpSyncApply').onclick=()=>{
 function sqpProjectInfo(pr){const groups=['Layout','Animation'].filter(d=>sqpApproved(pr,d));if(!groups.length)return '';return `<div class="project-meta" style="color:#a4e5c6" title="Confirmed project roster; bookings synced in selected scope">${groups.map(d=>{const r=sqpApproved(pr,d),ids=[...new Set(r.members.map(m=>m.personId))].filter(id=>person(id)&&personDepartment(person(id))===d);return `<div>${d==='Animation'?'Anim':'Layout'} squad · ${ids.length} named <span title="${esc(ids.map(id=>person(id).name).join(', '))}">ⓘ</span></div>`;}).join('')}</div>`;}
 function renderSquad(){return squadScope==='weekly'?renderWeeklySquad().replace('<div class="sq-toolbar">','<div class="sq-toolbar"><button class="btn primary" data-sqp-scope="project">← Whole project roster</button>'):renderSqp();}
 function squadSummary(){return squadScope==='weekly'?weeklySquadSummary():sqpSummary();}
-$('#gantt').addEventListener('click',e=>{if(currentView!=='squad'||e.target.closest('input,select,label'))return;const t=e.target.closest('button,[data-sqp-person]');if(!t)return;const d=t.dataset;if(d.sqpScope){squadScope=d.sqpScope;sqpSelected=null;squadSelected=null;render();return;}if(squadScope!=='project')return;if(d.sqpRemove!==undefined){const c=t.closest('[data-sqp-person]');sqpRemove(c.dataset.sqpSource,c.dataset.sqpSlot);}else if(d.sqpFocus!==undefined){squadFocus=squadFocus===String(d.sqpFocus)?'all':String(d.sqpFocus);render();}else if(d.sqpPlace!==undefined&&sqpSelected){sqpMove(d.sqpPlace,sqpSelected.p,sqpSelected.source,sqpSelected.slot);}else if(d.sqpConfirm!==undefined)sqpConfirm();else if(d.sqpReset!==undefined){if(confirm('Discard project roster drafts in '+squadDept+'?')){for(const p of sqpDirty())delete sqpStore()[sqpKey(p)];sqpSelected=null;sqpNotice='Draft cleared.';render();}}else if(d.sqpCopy!==undefined){sqpClipboard={...sqpPlan(project(Number(d.sqpCopy))).goals};sqpNotice='Copied role slots only.';render();}else if(d.sqpPaste!==undefined&&sqpClipboard){sqpEdit(project(Number(d.sqpPaste))).goals={...sqpClipboard};render();}else if(d.sqpPull!==undefined){const p=project(Number(d.sqpPull));if(confirm('Replace this draft roster with all actual booked artists? Bookings will not change.')){const r=sqpEdit(p);r.members=sqpActual(p).map(x=>({id:`live-${x.personId}`,personId:x.personId}));render();}}else if(d.sqpPerson!==undefined){const next={p:Number(d.sqpPerson),source:d.sqpSource===undefined?null:Number(d.sqpSource),slot:d.sqpSlot??null};sqpSelected=JSON.stringify(next)===JSON.stringify(sqpSelected)?null:next;render();}});
+$('#gantt').addEventListener('click',e=>{if(currentView!=='squad'||e.target.closest('input,select,label'))return;const t=e.target.closest('button,[data-sqp-person]');if(!t)return;const d=t.dataset;if(d.sqpScope){squadScope=d.sqpScope;sqpSelected=null;squadSelected=null;render();return;}if(squadScope!=='project')return;if(d.sqpPersonConfirm!==undefined){const c=t.closest('[data-sqp-person]');if(c)sqpToggleConfirmation(c.dataset.sqpSource,c.dataset.sqpPerson);}else if(d.sqpConfirmAll!==undefined){sqpConfirmProjectArtists(d.sqpConfirmAll);}else if(d.sqpRemove!==undefined){const c=t.closest('[data-sqp-person]');sqpRemove(c.dataset.sqpSource,c.dataset.sqpSlot);}else if(d.sqpFocus!==undefined){squadFocus=squadFocus===String(d.sqpFocus)?'all':String(d.sqpFocus);render();}else if(d.sqpPlace!==undefined&&sqpSelected){sqpMove(d.sqpPlace,sqpSelected.p,sqpSelected.source,sqpSelected.slot);}else if(d.sqpConfirm!==undefined)sqpConfirm();else if(d.sqpReset!==undefined){if(confirm('Discard project roster drafts in '+squadDept+'?')){for(const p of sqpDirty())delete sqpStore()[sqpKey(p)];sqpSelected=null;sqpNotice='Draft cleared.';render();}}else if(d.sqpCopy!==undefined){sqpClipboard={...sqpPlan(project(Number(d.sqpCopy))).goals};sqpNotice='Copied role slots only.';render();}else if(d.sqpPaste!==undefined&&sqpClipboard){sqpEdit(project(Number(d.sqpPaste))).goals={...sqpClipboard};render();}else if(d.sqpPull!==undefined){const p=project(Number(d.sqpPull));if(confirm('Replace this draft roster with all actual booked artists? Bookings will not change.')){const r=sqpEdit(p);r.members=sqpActual(p).map(x=>({id:`live-${x.personId}`,personId:x.personId}));render();}}else if(d.sqpPerson!==undefined){const next={p:Number(d.sqpPerson),source:d.sqpSource===undefined?null:Number(d.sqpSource),slot:d.sqpSlot??null};sqpSelected=JSON.stringify(next)===JSON.stringify(sqpSelected)?null:next;render();}});
 $('#gantt').addEventListener('change',e=>{if(currentView!=='squad'||squadScope!=='project')return;const t=e.target;if(t.id==='sqpDept'){squadDept=t.value;sqpSelected=null;squadFocus='all';}else if(t.id==='sqpFocus')squadFocus=t.value;else if(t.id==='sqpRole')squadRole=t.value;else if(t.id==='sqpQuery')squadQuery=t.value;else if(t.dataset.sqpGoal){const [id,role]=t.dataset.sqpGoal.split('|');sqpEdit(project(Number(id))).goals[role]=Math.max(0,Math.min(999,Math.floor(Number(t.value)||0)));}else return;render();});
 $('#gantt').addEventListener('dragstart',e=>{if(currentView!=='squad'||squadScope!=='project')return;const c=e.target.closest('[data-sqp-person]');if(!c||e.target.closest('button,input'))return;sqpDrag={p:Number(c.dataset.sqpPerson),source:c.dataset.sqpSource===undefined?null:Number(c.dataset.sqpSource),slot:c.dataset.sqpSlot??null};e.dataTransfer.setData('text/plain',String(sqpDrag.p));e.dataTransfer.effectAllowed='move';});
 $('#gantt').addEventListener('dragover',e=>{const t=e.target.closest('[data-sqp-drop],[data-sqp-bench]');if(currentView==='squad'&&squadScope==='project'&&sqpDrag&&t){e.preventDefault();e.dataTransfer.dropEffect='move';t.classList.add('sq-drop-active');}});
@@ -15912,6 +16024,7 @@ function merge_(base,draft,latest,role){
       if(l){const pr=projects.get(String(l.projectId));if(!pr||pr.status==='archived'||!validRange_(l)||Number(l.fte)<0||!Number.isFinite(Number(l.fte)))deny(p);}
       return;
     }
+    if(root==='projects'&&field==='squadConfirmations'&&sub===dept&&p.length===5&&projects.has(id)&&owner(p[4])&&[b,l,r].every(v=>v===undefined||v===true))return;
     if(root==='projects'&&field==='squadRoster'&&sub===dept&&p.length===4&&projects.has(id)&&ownRoster(r)&&ownRoster(l))return;
     if(root==='episodes'&&p.length===2&&b===undefined&&r===undefined&&l&&projects.has(String(l.projectId))&&l['use'+dept]===true&&l['use'+(dept==='Layout'?'Animation':'Layout')]===false&&Number(l.layoutTarget||0)===0&&Number(l.animationTarget||0)===0&&Object.keys(l.layoutStaffing||{}).length===0&&Object.keys(l.animationStaffing||{}).length===0&&Object.values(l.osPlan||{}).every(x=>Object.keys(x||{}).length===0)&&validRange_(l))return;
     if(root==='episodes'&&episodes.has(id)){
@@ -16327,7 +16440,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V181 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V183 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
