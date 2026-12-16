@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v176 – GitHub Collaboration</title>
+<title>Weekly Gantt Manpower Planner v177 – Live GitHub Collaboration</title>
 
 <style>
 :root{
@@ -5484,7 +5484,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V176 · GitHub collaboration</h3>
+<h3 id="ghTitle">V177 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. Working scope is a local guard, not GitHub permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5497,13 +5497,15 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <label>Your authorized GitHub token<input type="password" id="ghToken" name="password" autocomplete="current-password" spellcheck="false" placeholder="Contents: read and write"></label>
 <div class="gh-actions"><button class="btn primary" id="ghConnect" type="submit">Connect</button><button class="btn" id="ghDisconnect" type="button">Disconnect</button></div>
 </form>
-<label class="gh-auto"><input type="checkbox" id="ghAuto" checked> Refresh every 60 seconds when idle and clean (never overwrite drafts)</label>
+<label class="gh-auto"><input type="checkbox" id="ghAuto" checked> Live Sync · check Cloud every 15 seconds when idle</label>
+<label class="gh-auto"><input type="checkbox" id="ghAutoSave"> Auto Save · upload after 5 seconds of inactivity (opt-in per session)</label>
+<p>Live Sync merges compatible Cloud updates into unsaved drafts. Conflicts pause automatic transfers until you resolve them.</p>
 <p id="ghStatus" role="status" aria-live="polite">Local mode · not connected.</p>
-<div class="gh-actions"><button class="btn" id="ghCheck" type="button">Check</button><button class="btn" id="ghLoad" type="button">Load latest</button><button class="btn primary" id="ghSave" type="button">Save to cloud</button></div>
+<div class="gh-actions"><button class="btn" id="ghCheck" type="button">Sync now</button><button class="btn" id="ghResume" type="button" hidden>Resume live</button><button class="btn" id="ghLoad" type="button">Load latest</button><button class="btn primary" id="ghSave" type="button">Save to cloud</button></div>
 <div class="gh-actions"><button class="btn" id="ghVersions" type="button">Version history</button><button class="btn" id="ghDownloadLatest" type="button">Download latest Cloud JSON</button><button class="btn" id="ghRecovery" type="button">Download local recovery</button><button class="btn" id="ghExportCurrent" type="button">Export current local JSON</button></div>
 <label style="margin-top:8px">Previous cloud revision<select id="ghHistory"><option value="">Choose a revision</option></select></label>
 <div class="gh-actions"><button class="btn" id="ghRestore" type="button">Load selected revision</button><button class="btn" id="ghClose" type="button">Work locally / Close</button></div>
-<p>Cloud writes are manual. Historical or unverified drafts remain locked. If Cloud changes while you work, Save merges compatible edits. Conflicts keep your local draft.</p>
+<p>Auto Save is optional. Historical or unverified drafts remain locked. If Cloud changes while you work, Live Sync merges compatible edits. Conflicts keep your local draft.</p>
 </dialog>
 <div id="tmMenu" hidden role="menu"><button id="tmMenuAdd" type="button" class="btn" role="menuitem">+ Add Marker</button></div>
 <dialog id="tmDialog" aria-labelledby="tmDialogTitle">
@@ -5606,7 +5608,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <button type="button" class="btn cx-only cx-trigger " data-cx-panel="cxFile" aria-expanded="false" aria-controls="cxFile">File</button><button type="button" class="btn cx-only cx-trigger primary" id="cxNewBtn" data-cx-panel="cxNew" aria-expanded="false" aria-controls="cxNew">+ New</button>
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V176</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V177</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6645,7 +6647,7 @@ function save(){
     lastSavedSnapshot=snapshot;
   }
   if(!scenario)localStorage.setItem(KEY,snapshot);
-  updateUndoUI();ghToolbarSync();
+  updateUndoUI();ghObserve();ghToolbarSync();
 }
 function undoLastChange(){
   if(typeof hmInlineEdit!=='undefined'&&hmInlineEdit)hmInlineClose(false);
@@ -15794,6 +15796,7 @@ function merge_(base,draft,latest,role){
 }
 
 let ghConnection=null,ghToken='',ghBusy=false,ghBase=undefined,ghSavedText=null,ghTimer=null,ghHistorical=false;
+let ghAction='',ghPaused='',ghPendingCommit=null,ghNextPoll=0,ghObservedText=null,ghLastDraftAt=0;
 const ghRoleKey='wg.v176.editor.mode';
 let ghRole=cxRead(ghRoleKey,'HOD');if(!['HOD','Layout','Animation'].includes(ghRole))ghRole='HOD';
 let ghLastInteraction=0,ghPointerHeld=false;
@@ -15805,7 +15808,12 @@ function ghRoleUI(){
  document.body.classList.toggle('collab-supervisor',ghRole!=='HOD');
  if(ghRole!=='HOD'){departmentFilter=ghRole;hmDepartment=ghRole;squadDept=ghRole;}
 }
-function ghIdle(){return !document.hidden&&!ghPointerHeld&&!scenario&&!hmInlineEdit&&!dragState&&!tmGesture&&!document.querySelector('dialog[open]')&&Date.now()-ghLastInteraction>2000&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);}
+function ghIdle(){return !document.hidden&&!ghPointerHeld&&!scenario&&!hmInlineEdit&&!dragState&&!personDragState&&!epDeptDragState&&!departmentDragState&&!episodeDragState&&!projectDragState&&!hmMoveDrag&&!squadDrag&&!sqpDrag&&!tmGesture&&!document.querySelector('dialog[open]')&&Date.now()-ghLastInteraction>1500&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)&&!document.activeElement?.isContentEditable;}
+function ghVerified(){return !!ghConnection&&typeof ghBase==='string'&&ghSavedText!==null&&!ghHistorical&&!['blocked','needs-load'].includes(ghRemoteStatus);}
+function ghObserve(){const now=ghText();if(now!==ghObservedText){ghObservedText=now;ghLastDraftAt=Date.now();}return now;}
+function ghResetPause(){ghPaused='';ghLastError='';ghNextPoll=Date.now()+15000;ghObserve();}
+function ghSetBaseline(sha,text){ghBase=sha;ghSavedText=text;ghRemoteStatus='ready';ghRememberBaseline();ghObserve();}
+
 
 function ghCanSave(){return !!ghConnection&&ghBase!==undefined&&!ghHistorical&&['ready','stale','conflict'].includes(ghRemoteStatus)&&!ghBusy&&!scenario;}
 function ghConfig(){
@@ -15822,23 +15830,25 @@ function ghSay(msg){$('#ghStatus').textContent=msg;ghToolbarSync();}
 function ghToolbarSync(){
   const badge=$('#ghBadge');if(!badge)return;
   let label='Local',status='offline';
-  if(ghBusy){label='Working…';status='busy';}
+  if(ghBusy){label=ghAction==='saving'?'Saving…':'Syncing…';status='busy';}
+  else if(ghPendingCommit&&!ghPaused){label='Saved · merge pending';status='unsaved';}
+  else if(ghPaused){label=ghRemoteStatus==='conflict'?'Conflict · paused':'Paused';status=ghRemoteStatus==='conflict'?'conflict':'error';}
   else if(ghLastError){label=ghLastError==='network'?'Offline':'Check';status='error';}
   else if(ghConnection){
     if(ghRemoteStatus==='conflict'){label='Conflict';status='conflict';}
     else if(ghHistorical){label='Historical · Load latest';status='conflict';}
     else if(ghRemoteStatus==='needs-load'||ghBase===undefined){label='Load first';status='conflict';}
-    else if(ghBase===null||ghDirty()){label=ghRemoteStatus==='stale'?'Unsaved / newer Cloud':'Unsaved';status='unsaved';}
+    else if(ghBase===null||ghDirty()){label=ghRemoteStatus==='stale'?'Draft · newer Cloud':$('#ghAutoSave').checked?'Draft · Auto Save':'Unsaved';status='unsaved';}
     else if(ghRemoteStatus==='stale'){label='Newer Cloud';status='unsaved';}
     else if(ghRemoteStatus==='blocked'){label='Load first';status='conflict';}
-    else{label='Saved';status='saved';}
+    else{label=$('#ghAuto').checked?'Live · Synced':'Synced';status='saved';}
   }
   badge.textContent=ghRole+' · '+label;badge.dataset.status=status;
   badge.title=$('#ghStatus').textContent||'Cloud settings';
   $('#ghQuickLoad').disabled=ghBusy||!!scenario;
   $('#ghQuickSave').disabled=!ghCanSave();
   $('#ghQuickSave').title=ghCanSave()?'Merge changes into latest private GitHub revision':'Connect and verify / load latest Cloud before saving';
-  $('#ghSave').disabled=!ghCanSave();
+  $('#ghSave').disabled=!ghCanSave();$('#ghResume').hidden=!ghPaused;$('#ghResume').disabled=ghBusy||!ghConnection;
 }
 function ghControls(){
   const active=!!ghConnection;
@@ -15848,12 +15858,12 @@ function ghControls(){
   $('#ghCloudBtn').textContent=active?'Cloud Sync •':'Cloud Sync';
   $('#ghCloudBtn').title=active?'GitHub connected · open to check or save':'Local mode · configure GitHub';ghToolbarSync();
 }
-async function ghTask(fn){
+async function ghTask(fn,action='syncing'){
   if(ghBusy)return;
-  ghBusy=true;ghLastError='';ghControls();
+  ghBusy=true;ghAction=action;ghLastError='';ghControls();
   try{await fn();}
-  catch(e){const m=e?.message||'Cloud request failed. Local data is unchanged.';ghLastError=/Network unavailable|timeout/.test(m)?'network':/cancelled/i.test(m)?'': 'error';if(/^Conflict:|possibly a conflict/.test(m)){ghRemoteStatus='conflict';ghLastError='';}else if(/Save blocked/.test(m)){ghRemoteStatus='blocked';ghLastError='';}ghSay(m);}
-  finally{ghBusy=false;ghControls();}
+  catch(e){const m=e?.message||'Cloud request failed. Local data is unchanged.';ghLastError=/Network unavailable|timeout/.test(m)?'network':/cancelled/i.test(m)?'': 'error';if(/^Conflict:|possibly a conflict/.test(m)){ghRemoteStatus='conflict';ghLastError='';}else if(/Save blocked/.test(m)){ghRemoteStatus='blocked';ghLastError='';}if(!/cancelled/i.test(m)&&ghConnection)ghPaused=m;ghSay(m+(ghPaused?' · Automatic sync paused.':' '));}
+  finally{ghBusy=false;ghAction='';ghControls();}
 }
 async function ghAPI(path,{method='GET',body,missing=false,token=ghToken}={}){
   if(!token)throw Error('Connect GitHub first.');
@@ -15940,24 +15950,59 @@ async function ghConnect(){
       }
     }
   }catch(e){ghDisconnect();throw e;}
-  $('#ghSettings').open=false;ghRoleUI();if(ghRole!=='HOD'&&ghBase!==undefined&&ghBase!==null){currentView='squad';render();}ghStartCheck();
+  $('#ghSettings').open=false;ghPendingCommit=null;ghResetPause();ghRoleUI();if(ghRole!=='HOD'&&ghBase!==undefined&&ghBase!==null){currentView='squad';render();}ghStartCheck();
 }
 function ghDisconnect(){
-  ghToken='';ghConnection=null;ghBase=undefined;ghSavedText=null;ghRemoteStatus='unknown';ghLastError='';ghHistorical=false;clearInterval(ghTimer);ghTimer=null;
+  ghToken='';ghConnection=null;ghBase=undefined;ghSavedText=null;ghRemoteStatus='unknown';ghLastError='';ghHistorical=false;ghPendingCommit=null;ghPaused='';ghObservedText=null;$('#ghAutoSave').checked=false;clearInterval(ghTimer);ghTimer=null;
   $('#ghToken').value='';$('#ghHistory').replaceChildren();ghSay('Disconnected · Local data stays on this device.');ghControls();
 }
 function ghStartCheck(){
-  clearInterval(ghTimer);ghTimer=null;
-  if(ghConnection&&$('#ghAuto').checked)ghTimer=setInterval(()=>{if(!ghBusy&&ghConnection&&!scenario)ghTask(()=>ghCheck(true));},60000);
+ clearInterval(ghTimer);ghTimer=null;ghNextPoll=Date.now()+15000;ghObserve();
+ if(ghConnection)ghTimer=setInterval(ghTick,1000);
+}
+function ghTick(){
+ if(!ghConnection||ghBusy||ghPaused||!ghIdle())return;
+ ghObserve();
+ if(ghPendingCommit){ghTask(()=>ghResolvePending(true));return;}
+ if(!ghVerified()||ghRemoteStatus==='conflict')return;
+ const now=Date.now();
+ if($('#ghAutoSave').checked&&ghDirty()&&now-ghLastDraftAt>=5000&&now-ghLastInteraction>=5000){ghTask(()=>ghSave(true),'saving');return;}
+ if($('#ghAuto').checked&&now>=ghNextPoll){ghNextPoll=now+15000;ghTask(()=>ghCheck(true));}
+}
+function ghRebase(baseText,draftText,remote,sha,before,label){
+ const local=JSON.parse(draftText),base=JSON.parse(baseText);
+ const dirty=!equal_(base,local);
+ const merged=dirty?merge_(base,local,remote,ghRole).data:remote;
+ // Keep the exact remote snapshot as the new comparison base; never mark
+ // a merged unsaved draft as already published.
+ const remoteText=JSON.stringify(remote);
+ if(!equal_(local,merged))ghApply(normalizeState(clone_(merged)),before,true);
+ ghSetBaseline(sha,dirty?remoteText:ghText());
+ ghSay(label+(ghDirty()?' · local draft preserved':' · Synced'));
 }
 async function ghCheck(auto=false){
  const c=ghConnection;if(!c)return;
- const before=ghText(),clean=!ghDirty()&&ghSavedText!==null,canRefresh=auto&&ghIdle()&&!ghHistorical&&ghBase!==undefined&&ghBase!==null;
- await ghPrivate(c);const r=await ghRemote(c);
- if(r&&r.sha!==ghBase&&clean&&canRefresh&&ghText()===before&&ghIdle()){
-   ghApply(ghDecode(r),before,true);ghBase=r.sha;ghSavedText=ghText();ghRemoteStatus='ready';ghRememberBaseline();ghSay('Refreshed from Cloud · no local changes overwritten.');return;
+ if(auto&&(!ghVerified()||!ghIdle()||ghPaused||ghPendingCommit))return;
+ const before=ghText(),canRefresh=ghVerified()&&!ghPendingCommit&&!ghPaused&&(!auto||ghIdle());
+ // Preserve the existing private-repository guard on every read and write.
+ await ghPrivate(c);
+ const r=await ghRemote(c);
+ if(r&&r.sha!==ghBase&&canRefresh&&ghText()===before&&(!auto||ghIdle())){
+   ghRebase(ghSavedText,before,ghDecode(r),r.sha,before,'Live update');
+   return;
  }
+ if(ghPaused){ghSay('Automatic sync paused · '+ghPaused+' · Save or Load latest to resolve.');return;}
  ghSay(ghStateStatus(r));
+}
+function ghResolvePending(auto=false){
+ const p=ghPendingCommit;if(!p)return true;
+ if(auto&&!ghIdle())return false;
+ if(scenario||hmInlineEdit)throw Error('Finish the edit before applying the saved Cloud revision.');
+ const before=ghText();
+ // Changes made AFTER the upload started are rebased from the submitted
+ // draft, not from an older cloud baseline. On conflict keep both drafts.
+ ghRebase(p.submitted,before,JSON.parse(p.saved),p.sha,before,'Auto Save completed');
+ ghPendingCommit=null;ghResetPause();ghToolbarSync();return true;
 }
 function ghApply(x,before,confirmed=false){
   if(ghText()!==before||scenario||hmInlineEdit)throw Error('Local data changed during the request. Nothing loaded. Retry.');
@@ -15978,17 +16023,19 @@ async function ghLoad(ref=null){
   else if(ghText()!==before||scenario||hmInlineEdit)throw Error('Local data changed during request. Retry.');
   ghHistorical=!!ref;ghBase=latest.sha;ghSavedText=JSON.stringify(ghDecode(latest));
   if(!ref)ghSavedText=ghText();
-  ghRemoteStatus='ready';ghRememberBaseline();
+  ghRemoteStatus='ready';ghRememberBaseline();ghPendingCommit=null;ghResetPause();
   ghSay(ref?'Historical version loaded locally for review. Cloud Save is locked; export if needed, then Load latest.':'Cloud loaded · Local recovery available.');
 }
-async function ghSave(){
+async function ghSave(auto=false){
+ if(auto&&(!$('#ghAutoSave').checked||ghPaused||!ghVerified()||!ghIdle()||!ghDirty()||Date.now()-ghLastInteraction<5000))return;
  ghEnsureLocal();
+ if(ghPendingCommit&&!ghResolvePending(auto))return;
  if(!ghConnection||ghBase===undefined||ghHistorical||!['ready','stale','conflict'].includes(ghRemoteStatus))throw Error('Save blocked: load latest Cloud in this session first.');
  const c=ghConnection,before=ghText(),baseSHA=ghBase,baseText=ghSavedText;
- const openedHere=!$('#ghDialog').open;if(openedHere)$('#ghDialog').showModal();
+ const openedHere=!auto&&!$('#ghDialog').open;if(openedHere)$('#ghDialog').showModal();
  await ghPrivate(c);
  const r=await ghRemote(c);
- if(ghText()!==before||scenario||hmInlineEdit)throw Error('Local plan changed during request. Retry save.');
+ if(ghText()!==before||scenario||hmInlineEdit||(auto&&(!$('#ghAutoSave').checked||!ghIdle()||Date.now()-ghLastInteraction<5000))){if(auto){ghObserve();ghSay('Auto Save waiting for editing to finish.');return;}throw Error('Local plan changed during request. Retry save.');}
  if(baseSHA===null){
    if(r)throw Error('Save blocked: another editor created the file. Load latest first.');
    if(ghRole!=='HOD')throw Error('Only HOD mode creates the first cloud backup.');
@@ -16005,18 +16052,24 @@ async function ghSave(){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V176 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V177 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
  }
- // If a background edit did occur, don't overwrite it or allow a false baseline.
- if(ghText()!==before||scenario||hmInlineEdit){ghBase=undefined;ghSavedText=null;throw Error('Cloud write completed; local draft changed during Save. Export it before loading latest.');}
+ // Do not replace the visible working state while an edit/drag is active.
+ // The submitted snapshot was committed. Rebase any newer draft after idle.
+ if(ghText()!==before||scenario||hmInlineEdit||(auto&&!ghIdle())){
+   ghPendingCommit={submitted:before,saved:next,sha};
+   ghSay('Cloud saved · waiting to merge newer local edits.');
+   await tdAfterCloudSave(next,c,sha,'Cloud saved · local merge pending');
+   return;
+ }
  try{
    if(!equal_(local,merged.data))ghApply(normalizeState(merged.data),before,true);
-   ghBase=sha;ghSavedText=ghText();ghRemoteStatus='ready';ghRememberBaseline();undoStack=[];updateUndoUI();
- }catch(e){ghBase=undefined;ghSavedText=null;throw Error('Cloud write completed, but merged screen could not load. Export local recovery and load latest.');}
- await tdAfterCloudSave(next,c,sha,rebased?'Saved · merged with newer Cloud · '+merged.changed+' edit(s)':'Saved to GitHub · '+merged.changed+' edit(s)');
+   ghSetBaseline(sha,ghText());ghPendingCommit=null;ghResetPause();undoStack=[];updateUndoUI();
+ }catch(e){ghPendingCommit={submitted:before,saved:next,sha};throw Error('Cloud write completed, but merged screen could not load. Draft kept; load latest or retry Save.');}
+ await tdAfterCloudSave(next,c,sha,(auto?'Auto saved':'Saved')+(rebased?' · merged with newer Cloud':' to GitHub')+' · '+merged.changed+' edit(s)');
  if(openedHere&&$('#ghDialog').open)$('#ghDialog').close();
 }
 async function ghVersions(){
@@ -16039,17 +16092,20 @@ $('#ghAuthForm').addEventListener('submit',e=>{e.preventDefault();ghTask(ghConne
 $('#ghRemember').addEventListener('click',()=>{try{ghRememberConfig(ghConfig());$('#ghSettings').open=false;ghSay('Repository remembered. Enter your token to connect.');}catch(e){ghSay(e.message);}});
 $('#ghBadge').addEventListener('click',ghOpen);
 $('#ghQuickLoad').addEventListener('click',()=>{if(!ghConnection){ghOpen();return;}ghTask(()=>ghLoad());});
-$('#ghQuickSave').addEventListener('click',()=>{if(!ghConnection){ghOpen();return;}ghTask(ghSave);});
+$('#ghQuickSave').addEventListener('click',()=>{if(!ghConnection){ghOpen();return;}ghTask(()=>ghSave(false),'saving');});
 $('#ghRole').addEventListener('change',()=>{if(ghConnection){$('#ghRole').value=ghRole;return;}ghRole=$('#ghRole').value;cxWrite(ghRoleKey,ghRole);ghRoleUI();render();});
 $('#ghDownloadLatest').addEventListener('click',()=>ghTask(async()=>{const c=ghConnection;await ghPrivate(c);const r=await ghRemote(c);if(!r)throw Error('No Cloud file.');downloadTextFile('manpower_latest_cloud_'+today()+'.json',JSON.stringify(ghDecode(r)),'application/json');ghSay('Latest JSON exported; local draft unchanged.');}));
 $('#ghDisconnect').addEventListener('click',ghDisconnect);
-$('#ghCheck').addEventListener('click',()=>ghTask(ghCheck));
+$('#ghCheck').addEventListener('click',()=>ghTask(()=>ghCheck(false)));
 $('#ghLoad').addEventListener('click',()=>ghTask(()=>ghLoad()));
-$('#ghSave').addEventListener('click',()=>ghTask(ghSave));
+$('#ghSave').addEventListener('click',()=>ghTask(()=>ghSave(false),'saving'));
 $('#ghVersions').addEventListener('click',()=>ghTask(ghVersions));
 $('#ghHistory').addEventListener('change',ghControls);
 $('#ghRestore').addEventListener('click',()=>ghTask(()=>ghLoad($('#ghHistory').value)));
-$('#ghAuto').addEventListener('change',ghStartCheck);
+$('#ghAuto').addEventListener('change',()=>{ghStartCheck();ghToolbarSync();});
+$('#ghAutoSave').addEventListener('change',()=>{ghObservedText=ghText();ghLastDraftAt=Date.now();ghStartCheck();ghSay($('#ghAutoSave').checked?'Auto Save armed · after 5 seconds idle, once Cloud verified.':'Auto Save off · manual Save still available.');});
+$('#ghResume').addEventListener('click',()=>{if(['conflict','blocked','needs-load'].includes(ghRemoteStatus)||ghPendingCommit){ghSay('Resolve conflict/pending merge with Save or Load latest; export draft first if needed.');return;}ghResetPause();ghSay('Live Sync resumed.');ghStartCheck();});
+
 $('#ghExportCurrent').addEventListener('click',()=>downloadTextFile('manpower_local_draft_'+today()+'.json',ghText(),'application/json'));
 $('#ghRecovery').addEventListener('click',()=>{const s=cxRead(ghBackupKey,'');if(!s){ghSay('No local recovery copy yet.');return;}downloadTextFile('manpower_before_cloud_load.json',s,'application/json');});
 
