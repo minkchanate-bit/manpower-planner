@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v186 – Confirm All Squads</title>
+<title>Weekly Gantt Manpower Planner v187 – Clean Project Timeline</title>
 
 <style>
 :root{
@@ -5558,6 +5558,14 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #gantt .day-head.th-holiday-day{background:#382d21;color:#ffd18a;box-shadow:inset 0 2px 0 #e9b461}
 #gantt .day-head.th-holiday-day em{color:#ffd18a}
 #gantt .sq-holiday-hint{color:#f0bf79!important;font-weight:650}
+</style>
+<style>
+/* V187: remove the redundant EP department strip for both Layout and Animation.
+   Two remaining rows are actual booked HC and the existing milestone lane. */
+#gantt .ep-department-summary-row,#gantt .ep-department-info,#gantt .ep-department-stack{min-height:45px!important}
+#gantt .ep-department-stack{grid-template-rows:minmax(23px,1fr) 22px!important}
+#gantt.project-compact .ep-department-summary-row,#gantt.project-compact .ep-department-info,#gantt.project-compact .ep-department-stack{min-height:40px!important}
+#gantt.project-compact .ep-department-stack{grid-template-rows:minmax(22px,1fr) 18px!important}
 </style></head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
@@ -5565,7 +5573,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V186 · GitHub collaboration</h3>
+<h3 id="ghTitle">V187 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5690,7 +5698,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V186</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V187</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -9391,7 +9399,6 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
         let deptChildren='';
         if(!collapsedEpisodes.has(ep.id)){
           deptChildren=departmentsToShow().filter(department=>episodeUsesDepartment(ep,department)).map(department=>{
-            const deptClass=department.toLowerCase();
             const assignments=epDepartmentAssignments(ep.id,department,start,rangeEnd);
             const filteredDeptAssignments=assignments.filter(assignmentMatchesPlannerFilter);
             const personIds=sortPeopleByDepartmentAndRole(
@@ -9454,22 +9461,8 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
 
 
 
-            let deptBar='';
-            if(span && overlaps(span.start,span.end,start,rangeEnd)){
-              const clipStart=span.start<start?start:span.start;
-              const clipEnd=span.end>rangeEnd?rangeEnd:span.end;
-              const left=timelineLeftPx(start,clipStart,pxPerDay)+2;
-              const width=Math.max(12,timelineWidthPx(clipStart,clipEnd,pxPerDay)-4);
-              deptBar=`<div class="ep-department-bar ${deptClass}"
-                data-ep-department-bar="${ep.id}"
-                data-department="${department}"
-                style="left:${left}px;width:${width}px"
-                title="${esc(ep.name)} · ${department} · ${span.start} → ${span.end}">
-                <span class="ep-department-resize-handle left" data-ep-department-resize="start"></span>
-                <span class="ep-department-bar-label"><span class="pv-bar-short">${department==='Animation'?'Anim':department}</span><span class="pv-bar-full">${department} · ${span.start} → ${span.end}</span></span>
-                <span class="ep-department-resize-handle right" data-ep-department-resize="end"></span>
-              </div>`;
-            }
+            // V187: the legacy EP department span is retained in data only.
+            // Heat Map plan bars and named booking bars are the visible sources of schedule.
             const deptCollapsed=isEpDepartmentCollapsed(ep.id,department);
             const milestoneMarkers=milestoneMarkersHtml(ep,department,start,rangeEnd,pxPerDay);
             const artistRows=deptCollapsed ? '' : personIds.map(pid=>{
@@ -9532,7 +9525,6 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
               <div class="ep-department-stack">
                 ${milestoneMarkers}
                 <div class="ep-department-grid">${cells}</div>
-                <div class="ep-department-track">${deptBar}</div>
                 <div class="ep-milestone-click-lane"
                   data-milestone-lane-episode="${ep.id}"
                   data-department="${department}"
@@ -16499,7 +16491,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V186 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V187 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
