@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v197 – Booking HC and Capacity Warnings</title>
+<title>Weekly Gantt Manpower Planner v199 – Simple Team Dashboard</title>
 
 <style>
 :root{
@@ -261,7 +261,7 @@ th{background:#151922;color:#b7c0cc}
   background:#141922
 }
 .artist-pool-row:last-child{border-bottom:0}
-.artist-pool-row .artist-name{font-weight:900}
+.artist-pool-row .artist-name{font-weight:900;width:100%;min-width:0;margin-bottom:4px}
 .artist-pool-row .artist-role{font-size:11px;color:var(--muted)}
 .artist-pool-empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
 .sidebar-manage-btn{width:100%}
@@ -5453,17 +5453,6 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 .td-booking-only{border-style:dashed;background:transparent}
 @media(max-width:600px){.td-rangebar{gap:8px;padding:9px}.td-rangesummary{margin-left:0;text-align:left}.td-rangedates input{min-width:100px}}
 
-.td-roadlegend{display:flex;align-items:center;gap:5px;font-size:10px;color:#b7c5d7;flex-wrap:wrap}
-.td-roadlegend i{width:8px;height:8px;border-radius:2px;background:var(--td-color);display:inline-block}
-.td-epgroup{border-left:1px solid #39485c;margin:2px 0 7px;padding-left:0}
-.td-shell .td-eptoggle{font-size:10px;background:transparent;border:0;padding:3px 5px;color:#b5c7df}
-.td-eprow,.td-deptrow{min-height:21px}
-.td-epname,.td-deptname{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:10px}
-.td-epname{font-weight:700;color:#d6c9fb}.td-deptname{padding-left:20px;color:var(--td-color)}
-.td-eprow .td-track,.td-depttrack{height:19px}
-.td-epbar,.td-deptbar{font-size:9px;inset-block:1px}
-.td-no-span{font-size:9px;color:#8797ac;padding-left:6px}
-.td-milestone{font-size:12px;position:absolute;top:0;transform:translateX(-50%);z-index:3;color:var(--td-color);text-shadow:0 0 3px black;cursor:help}
 </style>
 <style>
 /* v169: Keep scrolling timeline layers behind the opaque, sticky People label.
@@ -5624,7 +5613,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V197 · GitHub collaboration</h3>
+<h3 id="ghTitle">V199 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5753,7 +5742,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V197</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V199</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -7874,7 +7863,7 @@ function renderArtistPool(){
     const capacityConflicts=assignmentCapacityConflicts(p);
     return `<div class="artist-pool-row ${freelance?'freelance-row':'inhouse-row'}">
       <div>
-        <div class="artist-name">${esc(p.name)}</div>
+        <input class="artist-name" data-edit-artist-name="${p.id}" value="${esc(p.name)}" maxlength="250" aria-label="Artist name" title="Edit artist name">
         <div class="artist-role">${artistRoleBadge(p)} ${departmentBadge(personDepartment(p))} <span>${activeAssignments} assignment${activeAssignments===1?'':'s'}</span></div>
         ${freelance
           ? `<div class="artist-contract-summary ${contract?.valid?'':'missing'}">Contract · ${esc(contractLabel(p))}</div>`
@@ -13464,6 +13453,13 @@ document.addEventListener('change',e=>{
     }
     return;
   }
+  const editNameId=e.target.dataset.editArtistName;
+  if(editNameId){
+    if(ghRole!=='HOD')return permDeny('Artist roster is HOD-only.');
+    const p=state.people.find(x=>x.id===Number(editNameId));
+    if(p){const name=e.target.value.trim();if(!name){e.target.value=p.name;return;}if(name!==p.name){p.name=name;save();renderSelects();renderArtistPool();render();}}
+    return;
+  }
   const editTypeId=e.target.dataset.editArtistType,editRoleId=e.target.dataset.editRole;
   if(editTypeId||editRoleId){
     if(ghRole!=='HOD')return permDeny('Artist roster is HOD-only.');
@@ -16412,7 +16408,7 @@ function permEpisodeOwn(id){
  const other=ghRole==='Layout'?'Animation':'Layout';
  return !!ep&&ep['use'+ghRole]!==false&&ep['use'+other]===false;
 }
-const permMasterSelector='#openProjectSetupBtn,#openArtistPoolBtn,#openLeaveModalBtn,#duplicateEpisodeBtn,#copyEpisodeCrewBtn,#pasteEpisodeCrewBtn,[data-edit-project],[data-delete-project-header],[data-delete-project-row],[data-edit-project-color],[data-edit-episode],[data-delete-episode],[data-delete-artist],[data-edit-role],[data-edit-artist-type],[data-edit-department],[data-edit-contract-start],[data-edit-contract-end],[data-edit-employment-status],[data-edit-employment-start],[data-edit-last-working-day],[data-archive-project],[data-restore-project],[data-leave-bar],[data-delete-leave],[data-project-bar]';
+const permMasterSelector='#openProjectSetupBtn,#openArtistPoolBtn,#openLeaveModalBtn,#duplicateEpisodeBtn,#copyEpisodeCrewBtn,#pasteEpisodeCrewBtn,[data-edit-project],[data-delete-project-header],[data-delete-project-row],[data-edit-project-color],[data-edit-episode],[data-delete-episode],[data-delete-artist],[data-edit-role],[data-edit-artist-name],[data-edit-artist-type],[data-edit-department],[data-edit-contract-start],[data-edit-contract-end],[data-edit-employment-status],[data-edit-employment-start],[data-edit-last-working-day],[data-archive-project],[data-restore-project],[data-leave-bar],[data-delete-leave],[data-project-bar]';
 const permAssignmentAttrs=['data-assignment-id','data-edit-assignment','data-transfer-assignment','data-del','data-shift-id'];
 const permPersonAttrs=['data-assign-pick-person','data-drag-person','data-copy-person-id','data-sq-person','data-sqp-person'];
 function permReason(target,paint=false){
@@ -16702,7 +16698,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V197 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V199 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -16777,7 +16773,8 @@ const tdDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFin
 const tdOverlap=(a,b,c,d)=>a<=d&&b>=c;
 const tdFmt=d=>tdDate(d)?tdDay(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit',timeZone:'UTC'}):'—';
 const tdColor=x=>/^#[0-9a-f]{6}$/i.test(x||'')?x:'#6c9be8';
-const tdRoleRank=x=>['Head of','Supervisor','Lead','Senior','Mid','Junior','Outsource'].indexOf(x);
+const tdIsOS=p=>/^(?:OS(?:\s*·|\s*$)|Outsource(?:\s*·|\s*$)|Freelance(?:\s*·|\s*$))/i.test(p?.role||'');
+const tdRoleRank=x=>{const roles=['Head of','Supervisor','Lead','Senior','Mid','Junior'];if(tdIsOS({role:x})){const rank=roles.indexOf(x.split('·').pop().trim());return 10+(rank<0?roles.length:rank);}return roles.indexOf(x);};
 const tdSortPeople=(a,b)=>(tdRoleRank(a.role)<0?99:tdRoleRank(a.role))-(tdRoleRank(b.role)<0?99:tdRoleRank(b.role))||a.name.localeCompare(b.name);
 function tdValid(x){
   if(!x||x.kind!==TD_KIND||!Array.isArray(x.projects)||!Array.isArray(x.people)||!Array.isArray(x.bookings))throw Error('Not a Team Dashboard snapshot.');
@@ -16838,21 +16835,15 @@ function tdTicks(r){
 }
 function tdRender(snapshot,root,opts={}){
   tdValid(snapshot);
-  const day=tdToday(),dept=opts.dept||'all',selected=opts.person||'',proj=opts.project||'all';
+  const day=tdToday(),dept=opts.dept||'all',type=opts.type||'all',selected=opts.person||'',proj=opts.project||'all';
   const range=tdRange(opts,day),{mode,from,to}=range,span=tdDiff(from,to)+1;
   const pmap=new Map(snapshot.projects.map(p=>[p.id,p])),amap=new Map(snapshot.people.map(p=>[p.id,p]));
-  const persons=snapshot.people.filter(p=>dept==='all'||p.department===dept).sort(tdSortPeople),ids=new Set(persons.map(p=>p.id));
+  const persons=snapshot.people.filter(p=>(dept==='all'||p.department===dept)&&(type==='all'||(type==='os'?tdIsOS(p):!tdIsOS(p)))).sort(tdSortPeople),ids=new Set(persons.map(p=>p.id));
   const eligible=snapshot.bookings.filter(a=>ids.has(a.personId)&&pmap.has(a.projectId)&&tdOverlap(a.start,a.end,from,to));
   const allProjects=snapshot.projects.slice().sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
   const bookedIds=new Set(eligible.map(a=>a.projectId));
-  const episodeData=Array.isArray(snapshot.episodes);
-  const allEpisodes=snapshot.episodes||[],epMap=new Map(allEpisodes.map(e=>[e.id,e]));
-  const visibleEpisodes=allEpisodes.filter(e=>{
-    const ds=e.departments.filter(d=>dept==='all'||d.dept===dept);
-    return (dept==='all'||ds.length>0)&&(tdOverlap(e.start,e.end,from,to)||ds.some(d=>(d.start&&tdOverlap(d.start,d.end,from,to))||d.milestones.some(m=>m.date>=from&&m.date<=to)));
-  });
-  const episodeProjects=new Set(visibleEpisodes.map(e=>e.projectId));
-  const projects=allProjects.filter(p=>(proj==='all'||p.id===proj)&&(tdOverlap(p.start,p.end,from,to)||bookedIds.has(p.id)||episodeProjects.has(p.id)||p.markers.some(m=>tdOverlap(m.start,m.end,from,to)))&&(dept==='all'||bookedIds.has(p.id)||episodeProjects.has(p.id)||p.markers.some(m=>m.dept===dept&&tdOverlap(m.start,m.end,from,to))));
+  const markerVisible=m=>tdOverlap(m.start,m.end,from,to)&&(dept==='all'||m.dept===dept);
+  const projects=allProjects.filter(p=>(proj==='all'||p.id===proj)&&(tdOverlap(p.start,p.end,from,to)||bookedIds.has(p.id)||p.markers.some(markerVisible))&&(dept==='all'||bookedIds.has(p.id)||p.markers.some(markerVisible)));
   const pids=new Set(projects.map(p=>p.id)),bookings=eligible.filter(a=>pids.has(a.projectId));
   const bookedPeople=new Set(bookings.map(a=>a.personId));
   const fmtRegion=(s,e)=>tdFmt(s)+' – '+tdFmt(e);
@@ -16867,39 +16858,30 @@ function tdRender(snapshot,root,opts={}){
     const start=Math.max(0,tdDiff(from,a)),end=Math.min(span-1,tdDiff(from,b)),left=start/span*100,width=(end-start+1)/span*100;
     return '<div class="td-roadbar '+extra+'" style="left:'+left+'%;width:'+width+'%;--td-color:'+tdColor(color)+'" title="'+tdEsc(label+' · '+fmtRegion(a,b))+'">'+tdEsc(label)+'</div>';
   }
-  const episodeOpen=opts.episodeOpen||(opts.episodeOpen=new Map());
-  const deptColors={Layout:'#38c5b1',Animation:'#75a8ff'};
-  const episodeRows=(p)=>{
-    const eps=visibleEpisodes.filter(e=>e.projectId===p.id).sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
-    if(!eps.length)return '';
-    const opened=episodeOpen.get(p.id)!==false;
-    const toggle='<button type="button" class="td-eptoggle" data-td-episodes="'+tdEsc(p.id)+'" aria-expanded="'+opened+'">'+(opened?'▾':'▸')+' '+eps.length+' EP</button>';
-    if(!opened)return '<div class="td-epgroup">'+toggle+'</div>';
-    const rows=eps.map(e=>{
-      const ds=e.departments.filter(d=>dept==='all'||d.dept===dept);
-      const epRow='<div class="td-roadrow td-eprow"><span class="td-epname" title="'+tdEsc(e.name+' · '+fmtRegion(e.start,e.end))+'">'+tdEsc(e.name)+'</span><div class="td-track">'+gridLines+bar(e.start,e.end,'#a58ce4',e.name,'td-epbar')+todayLine+'</div></div>';
-      const deptRows=ds.map(d=>{
-        const names=[...new Set(bookings.filter(a=>a.episodeId===e.id&&a.projectId===p.id&&amap.get(a.personId)?.department===d.dept).map(a=>a.personId))].map(id=>amap.get(id).name).sort();
-        const label=d.dept+(names.length?' · '+names.length:'');
-        const detail=d.dept+' · '+(d.start?fmtRegion(d.start,d.end):'No department timeline')+(names.length?' · Booked in range: '+names.join(', '):' · No booking in range');
-        const marks=d.milestones.filter(m=>m.date>=from&&m.date<=to).map(m=>'<span tabindex="0" class="td-milestone" style="left:'+((tdDiff(from,m.date)+.5)/span*100)+'%;--td-color:'+deptColors[d.dept]+'" title="'+tdEsc(m.name+' · '+tdFmt(m.date))+'" aria-label="'+tdEsc(m.name+' · '+tdFmt(m.date))+'">◆</span>').join('');
-        return '<div class="td-roadrow td-deptrow"><span class="td-deptname" style="--td-color:'+deptColors[d.dept]+'" title="'+tdEsc(detail)+'">'+tdEsc(label)+'</span><div class="td-track td-depttrack">'+gridLines+(d.start?bar(d.start,d.end,deptColors[d.dept],d.dept,'td-deptbar'):'<span class="td-no-span">No department timeline</span>')+marks+todayLine+'</div></div>';
-      }).join('');
-      return epRow+deptRows;
-    }).join('');
-    return '<div class="td-epgroup">'+toggle+rows+'</div>';
-  };
-  const roadmap=projects.map(p=>{
-    const rows=bookings.filter(a=>a.projectId===p.id);
+  const roadmap=projects.filter(p=>tdOverlap(p.start,p.end,from,to)||p.markers.some(markerVisible)).map(p=>{
     const projectBar=bar(p.start,p.end,p.color,p.name);
-    const bookingOnly=!projectBar&&rows.length?bar(rows.reduce((s,a)=>a.start<s?a.start:s,rows[0].start),rows.reduce((s,a)=>a.end>s?a.end:s,rows[0].end),p.color,'Booking outside project dates','td-booking-only'):'';
-    const markers=p.markers.filter(m=>tdOverlap(m.start,m.end,from,to)&&(dept==='all'||m.dept===dept)).sort((a,b)=>a.start.localeCompare(b.start));
+    const markers=p.markers.filter(markerVisible).sort((a,b)=>a.start.localeCompare(b.start));
     const markerRows=markers.map(m=>'<div class="td-roadrow td-markerrow"><span class="td-markername" title="'+tdEsc(m.dept+' · '+m.name)+'">'+tdEsc(m.name)+'</span><div class="td-track td-markertrack">'+gridLines+bar(m.start,m.end,m.color,m.name,'td-markerbar')+todayLine+'</div></div>').join('');
-    return '<div class="td-roadgroup"><div class="td-roadrow"><button type="button" class="td-projectlink" data-td-project="'+tdEsc(p.id)+'">'+tdEsc(p.name)+'</button><div class="td-track">'+gridLines+projectBar+bookingOnly+todayLine+'</div></div>'+episodeRows(p)+markerRows+'</div>';
+    return '<div class="td-roadgroup"><div class="td-roadrow"><button type="button" class="td-projectlink" data-td-project="'+tdEsc(p.id)+'">'+tdEsc(p.name)+'</button><div class="td-track">'+gridLines+projectBar+todayLine+'</div></div>'+markerRows+'</div>';
   }).join('');
-  const me=amap.get(selected);
-  const my=me?bookings.filter(a=>a.personId===me.id).sort((a,b)=>a.start.localeCompare(b.start)):[];
-  const myRows=my.map(a=>'<div class="td-schedule"><span class="td-dot" style="background:'+tdColor(pmap.get(a.projectId).color)+'"></span><div><strong>'+tdEsc(pmap.get(a.projectId).name+(epMap.has(a.episodeId)?' · '+epMap.get(a.episodeId).name:''))+'</strong><small>'+tdEsc(fmtRegion(a.start,a.end))+'</small></div><span class="td-tag '+(status(a)==='Now'?'td-now':'')+'">'+status(a)+'</span></div>').join('');
+  const me=ids.has(selected)?amap.get(selected):null;
+  // Show project-level booking periods, never EP names. Only join truly adjacent
+  // or overlapping periods for the same project; gaps remain visible.
+  const byProject=new Map();
+  if(me)for(const a of bookings)if(a.personId===me.id){
+    if(!byProject.has(a.projectId))byProject.set(a.projectId,[]);
+    byProject.get(a.projectId).push(a);
+  }
+  const my=[];
+  for(const [projectId,rows] of byProject){
+    let period=null;
+    for(const a of rows.slice().sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end))){
+      if(period&&a.start<=tdAdd(period.end,1)){if(a.end>period.end)period.end=a.end;}
+      else{period={projectId,start:a.start,end:a.end};my.push(period);}
+    }
+  }
+  my.sort((a,b)=>a.start.localeCompare(b.start)||a.projectId.localeCompare(b.projectId));
+  const myRows=my.map(a=>'<div class="td-schedule"><span class="td-dot" style="background:'+tdColor(pmap.get(a.projectId).color)+'"></span><div><strong>'+tdEsc(pmap.get(a.projectId).name)+'</strong><small>'+tdEsc(fmtRegion(a.start,a.end))+'</small></div><span class="td-tag '+(status(a)==='Now'?'td-now':'')+'">'+status(a)+'</span></div>').join('');
   const roster=projects.map(p=>{
     const rows=bookings.filter(a=>a.projectId===p.id),peopleById=new Map();
     for(const a of rows){const curr=peopleById.get(a.personId)||false;peopleById.set(a.personId,curr||(a.start<=day&&a.end>=day));}
@@ -16908,26 +16890,23 @@ function tdRender(snapshot,root,opts={}){
       const list=[...peopleById.keys()].map(i=>amap.get(i)).filter(v=>v?.department===d).sort(tdSortPeople);
       return '<div class="td-roster-group"><div class="td-roster-heading">'+d+' <span>'+list.length+'</span></div><div class="td-chips">'+(list.map(v=>'<span class="td-person '+(peopleById.get(v.id)?'td-active-person':'')+'" title="'+tdEsc(v.role+(peopleById.get(v.id)?' · Booked now':' · Booked in selected range'))+'">'+tdEsc(v.name)+' <small>'+tdEsc(v.role)+'</small></span>').join('')||'<span class="td-muted">No booking in this range</span>')+'</div></div>';
     }).join('');
-    const marks=p.markers.filter(m=>tdOverlap(m.start,m.end,from,to)&&(dept==='all'||m.dept===dept)).sort((a,b)=>a.start.localeCompare(b.start));
-    return '<article class="td-card td-projectcard" style="--td-color:'+tdColor(p.color)+'"><div class="td-projecthead"><div><h3>'+tdEsc(p.name)+'</h3><small>'+tdEsc(fmtRegion(p.start,p.end))+'</small></div><span class="td-tag">'+(p.start>day?'Upcoming':p.end<day?'Past':'Active')+'</span></div>'+groups+(marks.length?'<div class="td-markers"><div class="td-roster-heading">Timeline markers</div>'+marks.map(m=>'<span class="td-marker" style="--td-color:'+tdColor(m.color)+'" title="'+tdEsc(m.dept)+'"><b>'+tdEsc(m.name)+'</b> '+tdEsc(fmtRegion(m.start,m.end))+'</span>').join('')+'</div>':'')+'</article>';
+    return '<article class="td-card td-projectcard" style="--td-color:'+tdColor(p.color)+'"><div class="td-projecthead"><div><h3>'+tdEsc(p.name)+'</h3><small>'+tdEsc(fmtRegion(p.start,p.end))+'</small></div><span class="td-tag">'+(p.start>day?'Upcoming':p.end<day?'Past':'Active')+'</span></div>'+groups+'</article>';
   }).join('');
   const controls=Object.keys(tdModes).filter(k=>k!=='custom').map(k=>'<button type="button" data-td-scale="'+k+'" aria-pressed="'+(mode===k)+'" title="'+({day:'28 days',week:'12 weeks',month:'12 months',year:'3 calendar years'}[k])+'">'+tdModes[k]+'</button>').join('');
   const historyNote=from<day?'<span class="td-muted">Past bookings may not be included in the published Team snapshot.</span>':'';
-  root.innerHTML='<div class="td-filterbar"><label>Department<select data-td-filter="dept"><option value="all">All departments</option><option value="Layout"'+(dept==='Layout'?' selected':'')+'>Layout</option><option value="Animation"'+(dept==='Animation'?' selected':'')+'>Animation</option></select></label><label>Project<select data-td-filter="project"><option value="all">All projects</option>'+allProjects.map(p=>opt(p,proj)).join('')+'</select></label><label>My schedule<select data-td-filter="person"><option value="">Choose artist</option>'+persons.map(p=>opt(p,selected)).join('')+'</select></label><span class="td-muted td-updated">Updated '+tdEsc(snapshot.updatedAt?new Date(snapshot.updatedAt).toLocaleString():'—')+'</span></div>'+
+  root.innerHTML='<div class="td-filterbar"><label>Department<select data-td-filter="dept"><option value="all">All departments</option><option value="Layout"'+(dept==='Layout'?' selected':'')+'>Layout</option><option value="Animation"'+(dept==='Animation'?' selected':'')+'>Animation</option></select></label><label>Artist type<select data-td-filter="type"><option value="all"'+(type==='all'?' selected':'')+'>All artists</option><option value="inhouse"'+(type==='inhouse'?' selected':'')+'>In-house</option><option value="os"'+(type==='os'?' selected':'')+'>OS / Freelance</option></select></label><label>Project<select data-td-filter="project"><option value="all">All projects</option>'+allProjects.map(p=>opt(p,proj)).join('')+'</select></label><label>My schedule<select data-td-filter="person"><option value="">Choose artist</option>'+persons.map(p=>opt(p,selected)).join('')+'</select></label><span class="td-muted td-updated">Updated '+tdEsc(snapshot.updatedAt?new Date(snapshot.updatedAt).toLocaleString():'—')+'</span></div>'+
     '<div class="td-rangebar td-card"><div class="td-rangegroup" role="group" aria-label="Timeline scale">'+controls+'</div><div class="td-rangegroup td-rangedates"><label>Start<input type="date" data-td-date="from" min="1900-01-01" max="2200-12-31" value="'+tdEsc(opts.draftFrom??from)+'"></label><label>End<input type="date" data-td-date="to" min="1900-01-01" max="2200-12-31" value="'+tdEsc(opts.draftTo??to)+'"></label><button type="button" data-td-apply>Apply</button></div><div class="td-rangegroup td-nav"><button type="button" data-td-nav="-1" aria-label="Previous range">‹</button><button type="button" data-td-nav="0">Today</button><button type="button" data-td-nav="1" aria-label="Next range">›</button></div><div class="td-rangesummary"><strong>'+tdEsc(fmtRegion(from,to))+'</strong><span class="td-muted">'+tdModes[mode]+' view</span></div><span class="td-rangeerror" role="status" data-td-rangeerror></span></div>'+
     '<div class="td-kpis"><div class="td-card"><small>Team members</small><strong>'+persons.length+'</strong></div><div class="td-card"><small>Projects in range</small><strong>'+projects.length+'</strong></div><div class="td-card"><small>Artists booked in range</small><strong>'+bookedPeople.size+'</strong></div></div>'+
-    '<section class="td-card td-roadmap"><div class="td-sectionhead"><h2>Project &amp; Episode roadmap</h2><span class="td-roadlegend"><i style="--td-color:#a58ce4"></i>EP <i style="--td-color:#38c5b1"></i>Layout <i style="--td-color:#75a8ff"></i>Animation · ◆ Milestone</span>'+historyNote+'</div><div class="td-roadscroll"><div class="td-roadinner" style="min-width:'+Math.max(540,112+ticks.length*(tdTickScale(range)==='day'?32:52))+'px"><div class="td-roadrow td-roadhead"><b>Project</b><div class="td-weeks">'+tickHeader+'</div></div>'+(episodeData?'':'<p class="td-muted">Episode schedule not published yet. Ask your manager to Cloud Save from V168.</p>')+(roadmap||'<p class="td-muted">No projects in this range.</p>')+'</div></div></section>'+
+    '<section class="td-card td-roadmap"><div class="td-sectionhead"><h2>Project timeline</h2>'+historyNote+'</div><div class="td-roadscroll"><div class="td-roadinner" style="min-width:'+Math.max(540,112+ticks.length*(tdTickScale(range)==='day'?32:52))+'px"><div class="td-roadrow td-roadhead"><b>Project</b><div class="td-weeks">'+tickHeader+'</div></div>'+(roadmap||'<p class="td-muted">No projects in this range.</p>')+'</div></div></section>'+
     (me?'<section class="td-card"><h2>'+tdEsc(me.name)+' · My schedule</h2>'+(myRows||'<p class="td-muted">No booking in this range for these filters.</p>')+'</section>':'')+'<div class="td-sectionhead"><h2>Project teams</h2><span class="td-muted">Bookings in selected range</span></div><div class="td-projectgrid">'+(roster||'<p class="td-muted">No matching projects.</p>')+'</div>';
 }
 function tdBind(root,getSnapshot,opts){
   const refresh=()=>{const x=getSnapshot();if(x)tdRender(x,root,opts);};
   root.addEventListener('input',e=>{const k=e.target?.dataset?.tdDate;if(k==='from'||k==='to')opts[k==='from'?'draftFrom':'draftTo']=e.target.value;});
-  root.addEventListener('change',e=>{const k=e.target?.dataset?.tdFilter;if(!['dept','project','person'].includes(k))return;opts[k]=e.target.value;if(k==='dept')opts.person='';refresh();});
+  root.addEventListener('change',e=>{const k=e.target?.dataset?.tdFilter;if(!['dept','type','project','person'].includes(k))return;opts[k]=e.target.value;if(k==='dept'||k==='type')opts.person='';refresh();});
   root.addEventListener('click',e=>{
     const nav=e.target.closest?.('[data-td-nav]'),project=e.target.closest?.('[data-td-project]'),scale=e.target.closest?.('[data-td-scale]'),apply=e.target.closest?.('[data-td-apply]');
-    const epToggle=e.target.closest?.('[data-td-episodes]');
-    if(epToggle){const id=epToggle.dataset.tdEpisodes;opts.episodeOpen=opts.episodeOpen||new Map();opts.episodeOpen.set(id,opts.episodeOpen.get(id)===false);refresh();}
-    else if(scale){const m=scale.dataset.tdScale;if(!tdModes[m]||m==='custom')return;const r=tdRange(opts),today=tdToday();opts.mode=m;opts.anchor=r.from<=today&&today<=r.to?today:r.from;delete opts.draftFrom;delete opts.draftTo;refresh();}
+    if(scale){const m=scale.dataset.tdScale;if(!tdModes[m]||m==='custom')return;const r=tdRange(opts),today=tdToday();opts.mode=m;opts.anchor=r.from<=today&&today<=r.to?today:r.from;delete opts.draftFrom;delete opts.draftTo;refresh();}
     else if(nav){tdNavRange(opts,Number(nav.dataset.tdNav));refresh();}
     else if(apply){
       const a=root.querySelector('[data-td-date="from"]').value,b=root.querySelector('[data-td-date="to"]').value;
@@ -16943,7 +16922,7 @@ function tdBind(root,getSnapshot,opts){
 // capacity, leave, employment dates, private notes, tentative or archived shows.
 const tdTeamConfigKey='wg.v165.team.config';
 let tdPreviewData=null,tdLastSyncMessage="";
-const tdOpts={department:'all',dept:'all',project:'all',person:'',mode:'week'};
+const tdOpts={department:'all',dept:'all',project:'all',person:'',mode:'month'};
 
 function tdBuildEpisodes(source,projectIds){
   const peopleById=new Map((source.people||[]).map(p=>[String(p.id),p]));
@@ -16971,17 +16950,19 @@ function tdBuildEpisodes(source,projectIds){
 }
 
 function tdBuild(source,day=tdToday()){
-  const activePeople=(source.people||[]).filter(p=>['Layout','Animation'].includes(p.department)&&p.role!=='Outsource'&&!['inactive','resigned','terminated','archived'].includes(String(p.employmentStatus||'').toLowerCase())&&(!tdDate(p.lastWorkingDay)||p.lastWorkingDay>=day)&&(!tdDate(p.contractEnd)||p.contractEnd>=day));
-  const people=activePeople.map(p=>({id:String(p.id),name:String(p.name||''),department:p.department,role:String(p.role||'')}));
+  const activePeople=(source.people||[]).filter(p=>['Layout','Animation'].includes(p.department)&&(isFreelance(p)||(!['inactive','resigned','terminated','archived'].includes(String(p.employmentStatus||'').toLowerCase())&&(!tdDate(p.lastWorkingDay)||p.lastWorkingDay>=day)&&(!tdDate(p.contractEnd)||p.contractEnd>=day))));
+  const people=activePeople.map(p=>({id:String(p.id),name:String(p.name||''),department:p.department,role:isFreelance(p)?artistRoleLabel(p):String(p.role||'')}));
+  const osIds=new Set(activePeople.filter(isFreelance).map(p=>String(p.id)));
   const ids=new Set(people.map(p=>p.id));
-  const rawBookings=(source.assignments||[]).filter(a=>ids.has(String(a.personId))&&tdDate(a.start)&&tdDate(a.end)&&a.start<=a.end&&a.end>=day&&(Number(a.fte)>0||Number(a.otHours)>0));
+  const rawBookings=(source.assignments||[]).filter(a=>ids.has(String(a.personId))&&tdDate(a.start)&&tdDate(a.end)&&a.start<=a.end&&a.end>=day&&(Number(a.fte)>0||(!osIds.has(String(a.personId))&&Number(a.otHours)>0)));
   const bookedProjects=new Set(rawBookings.map(a=>String(a.projectId)));
   const projects=(source.projects||[]).filter(p=>projectStatus(p)==='confirmed'&&tdDate(p.start)&&tdDate(p.end)&&p.start<=p.end&&(p.end>=day||bookedProjects.has(String(p.id)))).map(p=>({id:String(p.id),name:String(p.name||''),start:p.start,end:p.end,color:tdColor(p.color),markers:tmList(p).filter(m=>m.end>=day).map(m=>({name:m.name,dept:m.dept,start:m.start,end:m.end,color:tdColor(m.color)}))}));
   const projectIds=new Set(projects.map(p=>p.id));
   const episodes=tdBuildEpisodes(source,projectIds),epMap=new Map(episodes.map(e=>[e.id,e]));
   const seen=new Set(),bookings=[];
   for(const a of rawBookings){const x={personId:String(a.personId),projectId:String(a.projectId),start:a.start,end:a.end};const ep=epMap.get(String(a.episodeId));if(ep&&ep.projectId===x.projectId)x.episodeId=ep.id;if(!projectIds.has(x.projectId))continue;const key=JSON.stringify(x);if(!seen.has(key)){seen.add(key);bookings.push(x);}}
-  return {kind:TD_KIND,updatedAt:new Date().toISOString(),projects,people,bookings,episodes};
+  const bookedPeople=new Set(bookings.map(a=>a.personId));
+  return {kind:TD_KIND,updatedAt:new Date().toISOString(),projects,people:people.filter(p=>!osIds.has(p.id)||bookedPeople.has(p.id)),bookings,episodes};
 }
 function tdConfigRead(){
   try{const x=JSON.parse(cxRead(tdTeamConfigKey,'{}'));return {repo:x.repo||'minkchanate-bit/manpower-team',branch:x.branch||'main',path:'team_dashboard.json',enabled:x.enabled===true};}catch{return {repo:'minkchanate-bit/manpower-team',branch:'main',path:'team_dashboard.json',enabled:false};}
