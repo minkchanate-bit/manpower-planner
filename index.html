@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v212 – People Overlap Frames</title>
+<title>Weekly Gantt Manpower Planner v215 – Next Project Suggestions</title>
 
 <style>
 :root{
@@ -5366,6 +5366,33 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #tmMenu button{width:100%;text-align:left}
 #tmDialog{width:min(390px,92vw);padding:18px;background:#1a222e;color:#e7edf6;border:1px solid #4c5a70;border-radius:10px}
 #tmDialog::backdrop{background:#0009}
+#fcDialog{width:min(510px,94vw);max-height:90vh;overflow:auto;background:#1a222e;color:#e7edf6;border:1px solid #4c5a70;border-radius:10px;padding:18px}
+#fcDialog::backdrop{background:#0009}
+#fcDialog h3{margin:0 0 6px}
+#fcDialog .fc-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#fcDialog label{display:flex;flex-direction:column;gap:4px;font-size:12px}
+#fcDialog input,#fcDialog select{width:100%;min-width:0;margin:0;box-sizing:border-box}
+#fcDialog .fc-full{grid-column:1/-1}
+#fcDialog .tm-actions{display:flex;justify-content:flex-end;gap:6px}
+#fcError{color:#ffaaa5}
+#fcRecommendations{display:grid;gap:5px;margin:10px 0}
+#fcRecommendations:empty{display:none}
+.fc-rec-label{font-size:11px;color:#a9bad0;font-weight:700}
+.fc-rec{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;width:100%;background:#192530;color:#dce8f5;border:1px solid #405264;border-radius:6px;padding:8px;cursor:pointer}
+.fc-rec:hover,.fc-rec[aria-pressed="true"]{border-color:#7faeeb;background:#243b51}
+.fc-rec.fc-best{border-color:#55b58c}
+.fc-rec-top{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.fc-rec small{font-size:11px;color:#bacbde}
+.fc-rec-status{font-size:10px;color:#a4c4e0}
+.fc-rec-status.fc-tentative{color:#f0cf83}
+.fc-rec-status.fc-match{color:#8cdbb3}
+#fcMatch{font-size:11px;color:#b6d9c7;margin:5px 0}
+#gantt .people-booking-row .contract-bar.fc-suggested{background:transparent;border:1px dashed #bda0e6;color:#d6b5ef;pointer-events:auto}
+#gantt .people-booking-row .contract-bar.fc-actual{pointer-events:auto}
+#gantt .people-booking-row .fc-gap{position:absolute;z-index:10;height:14px;border:1px dashed #e9b06c;border-radius:3px;background:#49331b;color:#ffdcaf;font-size:7px;line-height:11px;font-weight:800;text-align:center;overflow:hidden;white-space:nowrap;pointer-events:auto;box-sizing:border-box}
+#gantt .people-booking-row .fc-gap-forecast{background:#3c3326;border-color:#e4c586}
+.fc-util{font-size:9px;color:#a5d7bc;white-space:nowrap}.fc-util.has-gap{color:#edc374}
+
 #tmDialog h3{margin:0 0 4px}
 #tmDialog label{display:flex;flex-direction:column;gap:5px;font-size:12px}
 #tmDialog input{margin:0;width:100%;min-width:0}
@@ -5596,7 +5623,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .bar.tentative-booking{outline:1px dashed #f1cf83;outline-offset:-1px;opacity:.72}
 .bar.tentative-booking:hover,.bar.tentative-booking.copy-selected{opacity:1}
-/* V212 — People View only: red dashed warnings in both grouping modes.
+/* V215 — People View only: red dashed warnings in both grouping modes.
    Tentative conflicts are visual only. Keep role colors and bar hit targets. */
 #gantt .people-booking-row .bar.project-booking-overlap{
   outline:2px dashed rgba(255,101,112,.90)!important;
@@ -5646,7 +5673,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V212 · GitHub collaboration</h3>
+<h3 id="ghTitle">V215 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5668,6 +5695,24 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <label style="margin-top:8px">Previous cloud revision<select id="ghHistory"><option value="">Choose a revision</option></select></label>
 <div class="gh-actions"><button class="btn" id="ghRestore" type="button">Load selected revision</button><button class="btn" id="ghClose" type="button">Work locally / Close</button></div>
 <p>Auto Save is optional. Historical or unverified drafts remain locked. If Cloud changes while you work, Live Sync merges compatible edits. Conflicts keep your local draft.</p>
+</dialog>
+<dialog id="fcDialog" aria-labelledby="fcTitle">
+  <form id="fcForm">
+    <h3 id="fcTitle">Book Next Project</h3>
+    <p id="fcPerson" class="note"></p>
+    <div id="fcRecommendations" aria-label="Recommended projects"></div>
+    <div class="fc-fields">
+      <label class="fc-full">Project<select id="fcProject" required></select></label>
+      <label class="fc-full">Episode<select id="fcEpisode" required></select></label>
+      <label>Start<input type="date" id="fcStart" required></label>
+      <label>End<input type="date" id="fcEnd" required></label>
+      <label>FTE<input type="number" id="fcFte" min="0.01" max="1" step="any" required></label>
+    </div>
+    <p id="fcMatch" class="note"></p>
+    <p id="fcSuggestion" class="note"></p>
+    <p id="fcError" role="status" class="note"></p>
+    <div class="tm-actions"><button type="button" class="btn" id="fcClose">Cancel</button><button type="submit" class="btn primary" id="fcSave">Book Next Project</button></div>
+  </form>
 </dialog>
 <div id="tmMenu" hidden role="menu"><button id="tmMenuAdd" type="button" class="btn" role="menuitem">+ Add Marker</button><button id="tmMenuVendor" type="button" class="btn" role="menuitem">Book Vendor</button></div>
 <dialog id="tmDialog" aria-labelledby="tmDialogTitle">
@@ -5780,7 +5825,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V212</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V215</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -8815,7 +8860,7 @@ function barHtml(a, lane, start, rangeEnd, pxPerDay, over, bookingHits=[]){
   const capacityConflict=!!p && !personCapacityCovers(p,a.start,a.end);
   const capacityConflictClass=capacityConflict?'capacity-window-conflict'+(currentView==='project'?' project-capacity-warning':''):'';
   return `<div class="bar ${tentativeBooking?'tentative-booking':''} ${legacyRoleClass} ${artistRoleClass} ${overClass} ${overlapClass} ${selectedClass} ${capacityConflictClass} ${canEdit?'':'perm-readonly'} ${currentView==='people'&&canEdit?'project-transfer-ready':''}" data-assignment-id="${a.id}" data-perm-editable="${canEdit?'1':'0'}"
-    title="${tentativeBooking?'Tentative booking · Not counted in live capacity | ':''}${isOSPlaceholder(p)?'Contract dates pending | ':''}${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} | ${a.start} → ${a.end} | ${fmt(a.fte)} FTE${otHours?` | OT ${fmt(otHours)}h (not counted in working hours)`:''}${capacityConflict?` | ⚠ Outside ${esc(capacityWindowReason(p))}`:''}${bookingHits.length?` | ⚠ Overlaps: ${esc(projectBookingOverlapText(bookingHits))}`:''}"
+    title="${tentativeBooking?'Tentative booking · Not counted in live capacity | ':''}${isOSPlaceholder(p)?'Contract dates pending | ':''}${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} | ${a.start} → ${a.end} | ${fmt(a.fte)} FTE${otHours?` | OT ${fmt(otHours)}h (not counted in working hours)`:''}${capacityConflict?` | ⚠ Outside ${esc(capacityWindowReason(p))}`:''}${bookingHits.length?` | ⚠ Overlaps: ${esc(projectBookingOverlapText(bookingHits))}`:''}${currentView==='people'&&p&&canEdit&&Number(a.fte)>0?' | Right-click: Book Next Project':''}"
     style="left:${left}px;top:${5+lane*21}px;width:${width}px">
     ${canEdit?'<span class="resize-handle left" data-resize-side="start" aria-label="Resize assignment start"></span>':''}
     <span class="bar-main-label"><span class="pv-bar-short">${tentativeBooking?'~ ':''}${fmt(a.fte)} FTE</span><span class="pv-bar-full">${tentativeBooking?'~ ':''}${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} · ${fmt(a.fte)}${Number(a.fte)===0?' FTE':''}</span></span>
@@ -8883,18 +8928,51 @@ function employmentBarHtml(p,start,rangeEnd,pxPerDay,topPx){
     <span>EMPLOYMENT · ${employmentStatusLabel(p)}</span>
   </div>`;
 }
-function contractBarHtml(p,start,rangeEnd,pxPerDay,topPx){
-  const c=personContract(p);
-  if(!c?.valid || !overlaps(c.start,c.end,start,rangeEnd)) return '';
-  const clippedStart=c.start<start?start:c.start;
-  const clippedEnd=c.end>rangeEnd?rangeEnd:c.end;
-  const left=timelineLeftPx(start,clippedStart,pxPerDay)+2;
-  const width=Math.max(18,timelineWidthPx(clippedStart,clippedEnd,pxPerDay)-4);
-  return `<div class="contract-bar"
-    title="CONTRACT · ${c.start} → ${c.end}"
-    style="left:${left}px;top:${topPx}px;width:${width}px">
-    <span>CONTRACT · ${c.start} → ${c.end}</span>
-  </div>`;
+// Artist continuity uses ALL non-archived bookings across projects, not the visible group/filter.
+function fcBookings(p){
+  return state.assignments.filter(a=>a.personId===p.id&&Number(a.fte)>0&&tmDate(a.start)&&tmDate(a.end)&&a.start<=a.end&&project(a.projectId)&&!isArchivedProject(project(a.projectId)));
+}
+function fcContinuity(p,extra=null){
+  const bookings=fcBookings(p),all=extra?[...bookings,extra]:bookings;
+  const suggested=all.length?{start:all.map(a=>a.start).sort()[0],end:all.map(a=>a.end).sort().at(-1)}:null;
+  const c=personContract(p),valid=!!c?.valid&&tmDate(c.start)&&tmDate(c.end);
+  if(!valid)return {suggested,contract:null,gaps:[],days:0,booked:0,pct:null,gapDays:0};
+  return {suggested,contract:c,...fcUsage(bookings,c.start,c.end)};
+}
+function fcInhouseContinuity(p,start,end){
+  const range=employmentBoundedRange(p,start,end);
+  return range.valid?fcUsage(fcBookings(p),range.start,range.end):{gaps:[],days:0,booked:0,pct:null,gapDays:0};
+}
+function fcUsage(bookings,start,end){
+  const gaps=[];let days=0,booked=0,gapDays=0;
+  const confirmed=bookings.filter(assignmentCountsForCapacity),tentative=bookings.filter(a=>isTentativeProject(project(a.projectId)));
+  for(let d=start;d<=end;d=addDays(d,1)){
+    if(!isWorkingDay(d))continue;days++;
+    const used=Math.min(1,confirmed.reduce((n,a)=>n+(a.start<=d&&d<=a.end?Math.max(0,Number(a.fte)):0),0));booked+=used;
+    if(used>0)continue;
+    gapDays++;const forecast=tentative.some(a=>a.start<=d&&d<=a.end),last=gaps.at(-1);
+    if(last&&last.forecast===forecast&&addWorkingDays(last.end,1)===d){last.end=d;last.days++;}
+    else gaps.push({start:d,end:d,days:1,forecast});
+  }
+  return {gaps,days,booked,pct:days?Math.round(100*booked/days):null,gapDays};
+}
+function fcSuggestedText(info){return info.suggested?info.suggested.start+' → '+info.suggested.end:'No booking yet';}
+function contractBarHtml(p,start,rangeEnd,pxPerDay,topPx,info=fcContinuity(p)){
+  const c=info.contract||info.suggested,suggested=!info.contract;
+  if(!c||!overlaps(c.start,c.end,start,rangeEnd))return '';
+  const clippedStart=c.start<start?start:c.start,clippedEnd=c.end>rangeEnd?rangeEnd:c.end;
+  const left=timelineLeftPx(start,clippedStart,pxPerDay)+2,width=Math.max(1,timelineWidthPx(clippedStart,clippedEnd,pxPerDay)-4);
+  const title=suggested?'Suggested contract only (not saved): '+fcSuggestedText(info):'Contract '+c.start+' → '+c.end+' · Confirmed booked FTE-days '+fmt(info.booked)+' / '+info.days+' · '+info.gapDays+' unbooked working days · Suggested from all bookings: '+fcSuggestedText(info);
+  const label=suggested?'SUGGESTED · '+c.start+' → '+c.end:'CONTRACT'+(info.pct!==null?' · '+info.pct+'% booked':'');
+  return `<div class="contract-bar ${suggested?'fc-suggested':'fc-actual'}" title="${esc(title)}" style="left:${left}px;top:${topPx}px;width:${width}px"><span>${esc(label)}</span></div>`+fcGapHtml(info.gaps,start,rangeEnd,pxPerDay,topPx);
+}
+function fcGapHtml(gaps,start,rangeEnd,pxPerDay,topPx){
+  return gaps.filter(g=>overlaps(g.start,g.end,start,rangeEnd)).map(g=>{
+    const a=g.start<start?start:g.start,b=g.end>rangeEnd?rangeEnd:g.end;
+    const x=timelineLeftPx(start,a,pxPerDay)+2,w=Math.max(1,timelineWidthPx(a,b,pxPerDay)-4);
+    return `<div class="fc-gap${g.forecast?' fc-gap-forecast':''}" title="${esc(g.forecast?'Tentative only · no confirmed booking':'No confirmed booking')} · ${g.start} → ${g.end} · ${g.days} working day(s)" style="left:${x}px;top:${topPx}px;width:${w}px">${g.forecast?'TENTATIVE':'GAP'}</div>`;
+  }).join('');
+
 }
 function leaveBarHtml(l,start,rangeEnd,pxPerDay,topPx){
   const clippedStart=l.start<start?start:l.start;
@@ -8975,6 +9053,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     if(live){if(!liveByPerson.has(a.personId))liveByPerson.set(a.personId,[]);liveByPerson.get(a.personId).push(a);}
     liveById.set(a.id,a);
   }
+  const fcInfoByPerson=new Map();
   function renderPersonRow(p, scopedAssignments=null){
     const sourceAssignments=(scopedAssignments || state.assignments)
       .filter(a=>
@@ -9005,14 +9084,17 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
       : 44;
     const visibleLeaves=leavesForPerson(p.id)
       .filter(l=>overlaps(l.start,l.end,start,rangeEnd));
-    const visibleContract=isFreelance(p) && personContract(p)?.valid &&
-      personContractOverlaps(p,start,rangeEnd);
+    const freelance=isFreelance(p);
+    if(!fcInfoByPerson.has(p.id))fcInfoByPerson.set(p.id,freelance?fcContinuity(p):fcInhouseContinuity(p,start,rangeEnd));
+    const fc=fcInfoByPerson.get(p.id),contractSpan=fc?.contract||fc?.suggested;
+    const visibleContract=!!contractSpan&&overlaps(contractSpan.start,contractSpan.end,start,rangeEnd);
     const employment=personEmployment(p);
     const visibleEmployment=!isFreelance(p) &&
       employment?.valid &&
       (employment.start || employment.status!=='active') &&
       personEmploymentOverlaps(p,start,rangeEnd);
-    const freeLineExtra=showFree?18:0;
+    const inhouseGap=!freelance&&fc.gaps.length>0&&(!showFree||fc.gaps.some(g=>g.forecast)||fc.booked>0);
+    const freeLineExtra=(showFree||inhouseGap)?18:0;
     const capacityBarExtra=(visibleContract || visibleEmployment)?18:0;
     const leaveExtra=visibleLeaves.length?21:0;
     const rowH=baseRowH+freeLineExtra+capacityBarExtra+leaveExtra;
@@ -9020,11 +9102,11 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     const over=maxLoad>1 && counted(p);
     const capacityConflictCount=assignmentCapacityConflicts(p).length;
     const bars=pas.map(a=>a.__context?peopleContextBookingHtml(a,a.__lane,start,rangeEnd,pxPerDay,visibleHits(a)):barHtml(a,a.__lane,start,rangeEnd,pxPerDay,over,visibleHits(a))).join('');
-    const freeLine=showFree
+    const freeLine=inhouseGap?fcGapHtml(fc.gaps,start,rangeEnd,pxPerDay,baseRowH):showFree
       ? freeLineHtml(p,start,rangeEnd,pxPerDay,baseRowH)
       : '';
     const capacityBar=visibleContract
-      ? contractBarHtml(p,start,rangeEnd,pxPerDay,baseRowH+freeLineExtra)
+      ? contractBarHtml(p,start,rangeEnd,pxPerDay,baseRowH+freeLineExtra,fc)
       : (visibleEmployment
         ? employmentBarHtml(p,start,rangeEnd,pxPerDay,baseRowH+freeLineExtra)
         : '');
@@ -9047,8 +9129,8 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
           ${over?'⚠ Max '+fmt(maxLoad)+' FTE':'Max '+fmt(maxLoad)+' FTE'}
           ${showFree?'<span class="person-free-inline"> · FREE</span>':hasHiddenBookings?'<span class="people-hidden-booking" title="Booking exists outside the current filters"> · Booked (filtered)</span>':''}
           ${isFreelance(p)
-            ? `<span class="person-contract-inline"> · Contract ${esc(contractLabel(p))}</span>`
-            : `<span class="person-employment-inline status-${employment?.status||'active'}"> · ${esc(employmentStatusLabel(p))}${employment?.status!=='active'?` · Last ${esc(employment?.lastWorkingDay||'required')}`:''}</span>`}
+            ? `<span class="person-contract-inline" title="Suggested: ${esc(fcSuggestedText(fc))}"> · Contract ${esc(contractLabel(p))}</span>${fc?.pct!==null&&fc?.pct!==undefined?`<span class="fc-util${fc.gapDays?' has-gap':''}" title="All projects · Confirmed booked FTE-days / contract working days"> · ${fc.pct}% booked · ${fc.gapDays}d gap</span>`:fc?.suggested?`<span class="fc-util" title="${esc(fcSuggestedText(fc))}"> · Suggested</span>`:''}`
+            : `<span class="person-employment-inline status-${employment?.status||'active'}"> · ${esc(employmentStatusLabel(p))}${employment?.status!=='active'?` · Last ${esc(employment?.lastWorkingDay||'required')}`:''}</span>${fc.pct!==null?`<span class="fc-util${fc.gapDays?' has-gap':''}" title="All projects · Confirmed booked FTE-days / active working days in current timeline"> · Range ${fc.pct}% booked · ${fc.gapDays}d gap</span>`:''}`}
           ${capacityConflictCount?`<span class="person-capacity-conflict"> · ⚠ ${capacityConflictCount} beyond window</span>`:''}
         </div>
       </div>
@@ -10659,7 +10741,7 @@ function ensureMacroPlan(pr){
   }
   pr.macroPlan160=result;
 }
-// V212: vendor allocation is a reversible overlay, never a macro-plan write.
+// V215: vendor allocation is a reversible overlay, never a macro-plan write.
 function basePlanDay(pr,dept,date){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
   return {total:Number(p.target[date])||0,os:Number(p.os[date])||0,names:[]};
@@ -12807,6 +12889,142 @@ $('#gantt').addEventListener('dblclick',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && leaveModal.classList.contains('show')) closeLeaveModal();
 });
+// V215: add a next booking to the same artist, never move the original.
+let fcSourceId=null,fcOptions=[];
+// Read-only suggestions. Use unique booked heads and the effective department
+// plan (including vendor relief), not EP plan totals or visible filters.
+function fcNextSources(a,p){
+  const after=addWorkingDays(a.end,1),dept=personDepartment(p),fte=Math.min(1,Math.max(.01,Number(a.fte)||1));
+  const own=fcBookings(p),leaves=leavesForPerson(p.id);
+  const free=d=>!leaves.some(l=>l.start<=d&&d<=l.end)&&own.filter(x=>x.start<=d&&d<=x.end).reduce((n,x)=>n+Number(x.fte),0)+fte<=1.000001;
+  function rank(x){return x.recommended?0:x.available?1:2;}
+  const cmp=(x,y)=>rank(x)-rank(y)||x.gapDays-y.gapDays||y.hcGap-x.hcGap||x.suggestStart.localeCompare(y.suggestStart);
+  return projectsChronological().filter(pr=>!isArchivedProject(pr)&&pr.id!==a.projectId)
+    .map(pr=>{
+      const bookings=state.assignments.filter(x=>x.projectId===pr.id&&Number(x.fte)>0).map(x=>({a:x,p:person(x.personId)})).filter(x=>x.p&&personDepartment(x.p)===dept&&(counted(x.p)||isFreelance(x.p)));
+      const daily=new Map();
+      function demand(d){
+        if(daily.has(d))return daily.get(d);
+        // Normalized states already carry the macro plan. Legacy fallback must
+        // never mutate a project merely because the dialog is opened.
+        const raw=pr.macroPlan160?.[dept]?planDay(pr,dept,d):legacyPlanDay(pr,dept,d);
+        const ids=new Set(bookings.filter(x=>isUsedOn(x.a,x.p,d)).map(x=>x.p.id));
+        const row={plan:raw.total,actual:ids.size,gap:Math.max(0,raw.total-ids.size),already:ids.has(p.id)};
+        daily.set(d,row);return row;
+      }
+      const eps=episodesForProject(pr.id).filter(ep=>episodeUsesDepartment(ep,dept)).map(ep=>{
+        const span=epDepartmentSpan(ep,dept)||ep;
+        const start=[after,pr.start,ep.start,span.start].sort().at(-1),end=[pr.end,ep.end,span.end].sort()[0];
+        if(start>end||!workingDaysInclusive(start,end))return null;
+        const range=capacityBoundedRange(p,start,end);
+        let firstFree=null, firstGap=null,freeRun=null,gapRun=null;
+        if(range.valid)for(let d=range.start;d<=range.end;d=addDays(d,1)){
+          if(!isWorkingDay(d))continue;
+          const v=demand(d),available=free(d)&&!v.already;
+          if(available){
+            if(!firstFree){firstFree={start:d,end:d};freeRun=firstFree;}
+            else if(freeRun)freeRun.end=d;
+          }else freeRun=null;
+          if(available&&v.gap>0){
+            if(!firstGap){firstGap={start:d,end:d};gapRun=firstGap;}
+            else if(gapRun)gapRun.end=d;
+          }else gapRun=null;
+        }
+        const preferred=firstGap||firstFree;
+        const suggestStart=preferred?.start||(range.valid?range.start:start),suggestEnd=preferred?.end||(range.valid?range.end:end);
+        const v=demand(suggestStart);
+        return {ep,start,end,suggestStart,suggestEnd,recommended:!!firstGap,available:!!firstFree,gapDays:Math.max(0,workingDayIndex(after,suggestStart)),hcGap:v.gap,plan:v.plan,actual:v.actual,windowValid:range.valid};
+      }).filter(Boolean).sort(cmp);
+      return {pr,eps,best:eps[0]};
+    }).filter(x=>x.eps.length).sort((x,y)=>Number(isTentativeProject(x.pr))-Number(isTentativeProject(y.pr))||cmp(x.best,y.best)||x.pr.name.localeCompare(y.pr.name));
+}
+function fcRecommendationLabel(x){
+  if(x.recommended)return 'HC gap '+hmNum(x.hcGap)+' · '+hmNum(x.actual)+' / '+hmNum(x.plan)+' booked';
+  if(!x.windowValid)return 'Outside employment / contract window';
+  if(!x.available)return 'No free dates at source booking FTE';
+  return x.plan>0?'Plan filled · '+hmNum(x.actual)+' / '+hmNum(x.plan)+' booked':'No HC plan on suggested start';
+}
+function fcRenderRecommendations(items){
+  const host=$('#fcRecommendations');
+  if(!items.length){host.innerHTML='<span class="note">No later matching projects or episodes.</span>';return;}
+  const confirmed=items.filter(x=>isAssignableProject(x.pr)),tentative=items.filter(x=>isTentativeProject(x.pr));
+  const top=[...confirmed.slice(0,3),...tentative.slice(0,confirmed.length?1:3)];
+  const best=confirmed.find(x=>x.best.recommended);
+  host.innerHTML='<div class="fc-rec-label">Suggested next assignments · based on source booking FTE</div>'+top.map(x=>{
+    const q=x.best,selected=String(x.pr.id)===$('#fcProject').value,label=isTentativeProject(x.pr)?'Tentative · preview':x===best?'Best match':'Confirmed';
+    return `<button type="button" class="fc-rec ${x===best?'fc-best':''}" data-fc-project="${x.pr.id}" aria-pressed="${selected}"><span class="fc-rec-top"><b>${esc(x.pr.name)}</b><span class="fc-rec-status ${isTentativeProject(x.pr)?'fc-tentative':x===best?'fc-match':''}">${label}</span></span><small>${q.suggestStart} → ${q.suggestEnd} · ${q.gapDays} working day${q.gapDays===1?'':'s'} gap</small><small>${esc(fcRecommendationLabel(q))}</small></button>`;
+  }).join('');
+}
+function fcSource(){const a=state.assignments.find(x=>x.id===fcSourceId);return a&&person(a.personId)&&permOwnPerson(a.personId)?a:null;}
+function fcSelected(){
+  const a=fcSource(),p=a&&person(a.personId);
+  if(!p)return null;
+  const items=fcOptions,item=items.find(x=>String(x.pr.id)===$('#fcProject').value);
+  const next=item?.eps.find(x=>String(x.ep.id)===$('#fcEpisode').value);
+  return {a,p,item,next,items};
+}
+function fcChooseEpisode(){
+  const sel=fcSelected(),next=sel?.next;
+  if(!next){$('#fcStart').value='';$('#fcEnd').value='';fcReview();return;}
+  $('#fcStart').value=next.suggestStart;$('#fcEnd').value=next.suggestEnd;
+  fcReview();
+}
+function fcChooseProject(){
+  const sel=fcSelected(),eps=sel?.item?.eps||[];
+  $('#fcEpisode').innerHTML=eps.map(x=>`<option value="${x.ep.id}">${esc(x.ep.name)} · ${x.start} → ${x.end}</option>`).join('');
+  if(eps.length)$('#fcEpisode').value=String(eps[0].ep.id);
+  fcRenderRecommendations(fcOptions);fcChooseEpisode();
+}
+function fcValidate(sel,start,end,fte){
+  if(!sel?.next||!sel.p)return 'No eligible project / episode after this booking.';
+  if(!isAssignableProject(project(sel.item.pr.id)))return 'Tentative project: preview only. Confirm the project in Heat Map before booking.';
+  if(!tmDate(start)||!tmDate(end)||start>end||!workingDaysInclusive(start,end)||start<sel.next.start||end>sel.next.end)return 'Choose working dates within '+sel.next.start+' → '+sel.next.end+'.';
+  if(!Number.isFinite(fte)||fte<=0||fte>1)return 'FTE must be greater than 0 and at most 1.';
+  if(!personCapacityCovers(sel.p,start,end))return isFreelance(sel.p)?'Outside saved contract. Update the contract in Artist Pool first; no dates are changed automatically.':'Outside saved employment window. Update employment dates in Artist Pool first; no dates are changed automatically.';
+  if(state.assignments.some(a=>a.personId===sel.p.id&&a.projectId===sel.item.pr.id&&a.episodeId===sel.next.ep.id&&a.start===start&&a.end===end&&Number(a.fte)>0))return 'This booking already exists.';
+  return '';
+}
+function fcReview(){
+  const sel=fcSelected(),start=$('#fcStart').value,end=$('#fcEnd').value,fte=Number($('#fcFte').value),err=fcValidate(sel,start,end,fte);
+  const extra=tmDate(start)&&tmDate(end)&&start<=end?{start,end}:null;
+  $('#fcMatch').textContent=sel?.next?(start===sel.next.suggestStart&&end===sel.next.suggestEnd?'Suggested dates · '+fcRecommendationLabel(sel.next):'Dates edited manually · HC shown on recommendation dates only.'):' ';
+  $('#fcSuggestion').textContent=sel?.p&&!isFreelance(sel.p)?'Employment: '+employmentLabel(sel.p)+' · Existing booking and employment dates stay unchanged.':'Suggested contract (not saved): '+(sel?.p?fcSuggestedText(fcContinuity(sel.p,extra)):'—');
+  const overlap=sel?.p&&extra&&fcBookings(sel.p).some(a=>a.id!==sel.a.id&&overlaps(a.start,a.end,start,end)&&sqpWorkRange(a.start>start?a.start:start,a.end<end?a.end:end));
+  $('#fcError').textContent=err||(overlap?'Warning: overlapping booking exists. Review dates before saving.':'');
+  $('#fcSave').disabled=!!err;
+}
+function fcOpen(a){
+  const p=person(a?.personId);if(!p||!permOwnPerson(p.id)||!(Number(a.fte)>0)||$('#fcDialog').open)return;
+  fcSourceId=a.id;
+  const items=fcOptions=fcNextSources(a,p);
+  $('#fcPerson').textContent=p.name+' · '+personDepartment(p)+' · after '+(project(a.projectId)?.name||'Project')+' / '+a.end+' · '+(isFreelance(p)?'Contract '+contractLabel(p):'Employment '+employmentLabel(p));
+  $('#fcProject').innerHTML=items.map(x=>`<option value="${x.pr.id}">${esc(x.pr.name)} · ${projectStatusLabel(x.pr)} · ${x.best.gapDays}d gap</option>`).join('');
+  if(items.length)$('#fcProject').value=String(items[0].pr.id);
+  $('#fcFte').value=Math.min(1,Math.max(.01,Number(a.fte)||1));fcChooseProject();
+  $('#fcDialog').showModal();
+}
+$('#fcRecommendations').addEventListener('click',e=>{const item=e.target.closest('[data-fc-project]');if(!item)return;$('#fcProject').value=item.dataset.fcProject;fcChooseProject();});
+$('#fcProject').addEventListener('change',fcChooseProject);
+$('#fcEpisode').addEventListener('change',fcChooseEpisode);
+for(const id of ['#fcStart','#fcEnd','#fcFte'])$(id).addEventListener('input',fcReview);
+$('#fcClose').addEventListener('click',()=>$('#fcDialog').close());
+$('#fcDialog').addEventListener('close',()=>{fcSourceId=null;fcOptions=[];});
+$('#fcForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const a=fcSource();if(a)fcOptions=fcNextSources(a,person(a.personId));
+  const sel=fcSelected(),start=$('#fcStart').value,end=$('#fcEnd').value,fte=Number($('#fcFte').value),err=fcValidate(sel,start,end,fte);
+  if(err){$('#fcError').textContent=err;return;}
+  state.assignments.push({id:uid(),personId:sel.p.id,projectId:sel.item.pr.id,episodeId:sel.next.ep.id,start,end,fte,otHours:0});
+  if(!save())return;
+  $('#fcDialog').close();renderSelects();render();showOverbookNotification([sel.p.id],'Book Next Project');
+});
+window.addEventListener('contextmenu',e=>{
+  if(currentView!=='people')return;
+  const bar=e.target.closest?.('.bar[data-assignment-id]');if(!bar)return;
+  const a=state.assignments.find(x=>x.id===Number(bar.dataset.assignmentId));
+  if(!a||!person(a.personId)||!permOwnPerson(a.personId)||!(Number(a.fte)>0))return;
+  e.preventDefault();e.stopImmediatePropagation();fcOpen(a);
+},true);
 const assignModal=$('#assignModal');
 let assignPickerState={
   projectId:null,
@@ -16869,7 +17087,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V212 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V215 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
