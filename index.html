@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v217 – Unified Timeline Geometry</title>
+<title>Weekly Gantt Manpower Planner v219 – Bid-Aware Suggestions</title>
 
 <style>
 :root{
@@ -5411,6 +5411,12 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 .fc-rec-status.fc-tentative{color:#f0cf83}
 .fc-rec-status.fc-match{color:#8cdbb3}
 #fcMatch{font-size:11px;color:#b6d9c7;margin:5px 0}
+#fcTiming{font-size:11px;color:#b3c7df;margin:5px 0;line-height:1.5}
+#fcBidWarning{font-size:11px;color:#ffb597;margin:5px 0;line-height:1.4} #fcBidWarning:empty{display:none}
+.fc-rec .fc-timing-running{color:#efc17b}
+.fc-rec .fc-timing-new{color:#95d6b6}
+.fc-rec .fc-timing-parallel{color:#efc17b;font-size:10px}
+
 #gantt .people-booking-row .contract-bar.fc-suggested{background:transparent;border:1px dashed #bda0e6;color:#d6b5ef;pointer-events:auto}
 #gantt .people-booking-row .contract-bar.fc-actual{pointer-events:auto}
 #gantt .people-booking-row .fc-gap{position:absolute;z-index:10;height:14px;border:1px dashed #e9b06c;border-radius:3px;background:#49331b;color:#ffdcaf;font-size:7px;line-height:11px;font-weight:800;text-align:center;overflow:hidden;white-space:nowrap;pointer-events:auto;box-sizing:border-box}
@@ -5563,7 +5569,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 }
 #gantt.timeline-live .day-head-grid{width:var(--weekw);grid-template-columns:repeat(5,minmax(0,1fr))}
 #gantt.timeline-live .ep-department-track > .ep-department-bar{position:absolute}
-/* V217: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
+/* V219: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
    Prevent padding/min-width from extending a bar beyond its date range. */
 #gantt.timeline-live :is(.bar,.project-bar,.episode-bar,.ep-department-bar,.employment-bar,.contract-bar,.leave-bar,.macro-dept-plan-bar,.fc-gap){
   min-width:0!important;box-sizing:border-box!important;
@@ -5658,7 +5664,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .bar.tentative-booking{outline:1px dashed #f1cf83;outline-offset:-1px;opacity:.72}
 .bar.tentative-booking:hover,.bar.tentative-booking.copy-selected{opacity:1}
-/* V217 — People View only: red dashed warnings in both grouping modes.
+/* V219 — People View only: red dashed warnings in both grouping modes.
    Tentative conflicts are visual only. Keep role colors and bar hit targets. */
 #gantt .people-booking-row .bar.project-booking-overlap{
   outline:2px dashed rgba(255,101,112,.90)!important;
@@ -5708,7 +5714,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V217 · GitHub collaboration</h3>
+<h3 id="ghTitle">V219 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5757,6 +5763,8 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
       <label>FTE<input type="number" id="fcFte" min="0.01" max="1" step="any" required></label>
     </div>
     <p id="fcMatch" class="note"></p>
+    <p id="fcTiming" class="note"></p>
+    <p id="fcBidWarning" role="status"></p>
     <p id="fcSuggestion" class="note"></p>
     <p id="fcError" role="status" class="note"></p>
     <div class="tm-actions"><button type="button" class="btn" id="fcClose">Cancel</button><button type="submit" class="btn primary" id="fcSave">Book Next Project</button></div>
@@ -5874,7 +5882,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V217</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V219</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -10793,7 +10801,7 @@ function ensureMacroPlan(pr){
   }
   pr.macroPlan160=result;
 }
-// V217: vendor allocation is a reversible overlay, never a macro-plan write.
+// V219: vendor allocation is a reversible overlay, never a macro-plan write.
 function basePlanDay(pr,dept,date){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
   return {total:Number(p.target[date])||0,os:Number(p.os[date])||0,names:[]};
@@ -12935,7 +12943,7 @@ $('#gantt').addEventListener('dblclick',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && leaveModal.classList.contains('show')) closeLeaveModal();
 });
-// V217: read-only risk review. Daily Heat Map figures and confirmed bookings
+// V219: read-only risk review. Daily Heat Map figures and confirmed bookings
 // are shared with existing views; never write staffing, booking or contract values.
 const riskTabs=[
   {key:'shortage',title:'Headcount shortage',hint:'Project / department gaps',color:'danger'},
@@ -13051,10 +13059,55 @@ $('#riskRefresh').addEventListener('click',riskRender);
 for(const id of ['#riskStart','#riskRange','#riskDepartment'])$(id).addEventListener('change',riskRender);
 $('#riskCards').addEventListener('click',e=>{const b=e.target.closest('[data-risk-tab]');if(b&&riskTabs.some(t=>t.key===b.dataset.riskTab)){riskTab=b.dataset.riskTab;riskRenderList();}});
 $('#riskDetails').addEventListener('click',e=>{const b=e.target.closest('[data-risk-index]');if(b)riskNavigate(riskData?.[riskTab]?.[Number(b.dataset.riskIndex)],riskTab);});
-// V217: add a next booking to the same artist, never move the original.
+// V219: add a next booking to the same artist, never move the original.
 let fcSourceId=null,fcOptions=[];
 // Read-only suggestions. Use unique booked heads and the effective department
 // plan (including vendor relief), not EP plan totals or visible filters.
+function fcBidReader(pr,p){
+  const dept=personDepartment(p),external=isFreelance(p),track=external?'OS':'In-house';
+  const eligible=counted(p)||external;
+  const bookings=state.assignments.filter(x=>x.projectId===pr.id&&Number(x.fte)>0).map(x=>({a:x,p:person(x.personId)})).filter(x=>x.p&&personDepartment(x.p)===dept&&(counted(x.p)||isFreelance(x.p)));
+  const dayCache=new Map(),weekCache=new Map();
+  function day(d){
+    if(dayCache.has(d))return dayCache.get(d);
+    const raw=pr.macroPlan160?.[dept]?planDay(pr,dept,d):legacyPlanDay(pr,dept,d);
+    const internal=new Set(),os=new Set();
+    for(const x of bookings)if(isUsedOn(x.a,x.p,d))(isFreelance(x.p)?os:internal).add(x.p.id);
+    const plan=Math.max(0,Number(raw.total)||0),osPlan=Math.min(plan,Math.max(0,Number(raw.os)||0));
+    const ids=new Set([...internal,...os]),trackIds=external?os:internal;
+    const row={plan,osPlan,ids,internal,os,actual:ids.size,trackPlan:external?osPlan:plan-osPlan,trackActual:trackIds.size,already:ids.has(p.id),track,eligible};
+    dayCache.set(d,row);return row;
+  }
+  function week(d){
+    const ws=monday(d);if(weekCache.has(ws))return weekCache.get(ws);
+    const entries=Array.from({length:5},(_,i)=>day(addDays(ws,i))),internal=new Set(entries.flatMap(x=>[...x.internal])),os=new Set(entries.flatMap(x=>[...x.os]));
+    const ids=new Set([...internal,...os]),plan=hmWholeHeads(Math.max(...entries.map(x=>x.plan))),osPlan=Math.min(plan,hmWholeHeads(Math.max(...entries.map(x=>x.osPlan))));
+    const row={ws,plan,actual:ids.size,trackPlan:external?osPlan:plan-osPlan,trackActual:(external?os:internal).size,already:ids.has(p.id)};
+    weekCache.set(ws,row);return row;
+  }
+  return d=>{
+    const row=day(d),w=week(d),dailyAdd=row.already||!eligible?0:1,weeklyAdd=w.already||!eligible?0:1;
+    const dailyRoom=row.plan-row.actual,trackRoom=row.trackPlan-row.trackActual,weeklyRoom=w.plan-w.actual,weeklyTrackRoom=w.trackPlan-w.trackActual;
+    const gap=Math.max(0,Math.min(dailyRoom,trackRoom,weeklyRoom+(w.already?1:0),weeklyTrackRoom+(w.already?1:0)));
+    const fits=eligible&&!row.already&&dailyRoom>=1-.000001&&trackRoom>=1-.000001&&weeklyRoom>=weeklyAdd-.000001&&weeklyTrackRoom>=weeklyAdd-.000001;
+    const over=eligible&&(dailyRoom<dailyAdd-.000001||trackRoom<dailyAdd-.000001||weeklyRoom<weeklyAdd-.000001||weeklyTrackRoom<weeklyAdd-.000001);
+    return {...row,week:w,gap,fits,over,dailyRoom,trackRoom,weeklyRoom,weeklyTrackRoom};
+  };
+}
+function fcBidRange(pr,p,start,end){
+  const read=fcBidReader(pr,p);let first=null,overDays=0,firstOver=null,count=0;
+  for(let d=start;d<=end;d=addDays(d,1)){
+    if(!isWorkingDay(d))continue;
+    const bid=read(d);if(!first)first=bid;count++;
+    if(bid.over){overDays++;if(!firstOver)firstOver={date:d,bid};}
+  }
+  return {first,overDays,firstOver,count};
+}
+function fcBidLine(v){
+  if(!v)return '';
+  const show=(actual,plan)=>hmNum(actual)+' / '+hmNum(plan);
+  return 'Department '+show(v.actual,v.plan)+' HC · '+v.track+' '+show(v.trackActual,v.trackPlan)+' HC · Weekly total '+show(v.week.actual,v.week.plan)+' HC · Weekly '+v.track+' '+show(v.week.trackActual,v.week.trackPlan)+' HC';
+}
 function fcNextSources(a,p){
   const after=addWorkingDays(a.end,1),dept=personDepartment(p),fte=Math.min(1,Math.max(.01,Number(a.fte)||1));
   const own=fcBookings(p),leaves=leavesForPerson(p.id);
@@ -13063,17 +13116,7 @@ function fcNextSources(a,p){
   const cmp=(x,y)=>rank(x)-rank(y)||x.gapDays-y.gapDays||y.hcGap-x.hcGap||x.suggestStart.localeCompare(y.suggestStart);
   return projectsChronological().filter(pr=>!isArchivedProject(pr)&&pr.id!==a.projectId)
     .map(pr=>{
-      const bookings=state.assignments.filter(x=>x.projectId===pr.id&&Number(x.fte)>0).map(x=>({a:x,p:person(x.personId)})).filter(x=>x.p&&personDepartment(x.p)===dept&&(counted(x.p)||isFreelance(x.p)));
-      const daily=new Map();
-      function demand(d){
-        if(daily.has(d))return daily.get(d);
-        // Normalized states already carry the macro plan. Legacy fallback must
-        // never mutate a project merely because the dialog is opened.
-        const raw=pr.macroPlan160?.[dept]?planDay(pr,dept,d):legacyPlanDay(pr,dept,d);
-        const ids=new Set(bookings.filter(x=>isUsedOn(x.a,x.p,d)).map(x=>x.p.id));
-        const row={plan:raw.total,actual:ids.size,gap:Math.max(0,raw.total-ids.size),already:ids.has(p.id)};
-        daily.set(d,row);return row;
-      }
+      const demand=fcBidReader(pr,p);
       const eps=episodesForProject(pr.id).filter(ep=>episodeUsesDepartment(ep,dept)).map(ep=>{
         const span=epDepartmentSpan(ep,dept)||ep;
         const start=[after,pr.start,ep.start,span.start].sort().at(-1),end=[pr.end,ep.end,span.end].sort()[0];
@@ -13087,7 +13130,7 @@ function fcNextSources(a,p){
             if(!firstFree){firstFree={start:d,end:d};freeRun=firstFree;}
             else if(freeRun)freeRun.end=d;
           }else freeRun=null;
-          if(available&&v.gap>0){
+          if(available&&v.fits){
             if(!firstGap){firstGap={start:d,end:d};gapRun=firstGap;}
             else if(gapRun)gapRun.end=d;
           }else gapRun=null;
@@ -13095,26 +13138,41 @@ function fcNextSources(a,p){
         const preferred=firstGap||firstFree;
         const suggestStart=preferred?.start||(range.valid?range.start:start),suggestEnd=preferred?.end||(range.valid?range.end:end);
         const v=demand(suggestStart);
-        return {ep,start,end,suggestStart,suggestEnd,recommended:!!firstGap,available:!!firstFree,gapDays:Math.max(0,workingDayIndex(after,suggestStart)),hcGap:v.gap,plan:v.plan,actual:v.actual,windowValid:range.valid};
+        return {ep,start,end,suggestStart,suggestEnd,recommended:!!firstGap,available:!!firstFree,gapDays:Math.max(0,workingDayIndex(after,suggestStart)),hcGap:v.gap,plan:v.plan,actual:v.actual,bid:v,windowValid:range.valid};
       }).filter(Boolean).sort(cmp);
       return {pr,eps,best:eps[0]};
     }).filter(x=>x.eps.length).sort((x,y)=>Number(isTentativeProject(x.pr))-Number(isTentativeProject(y.pr))||cmp(x.best,y.best)||x.pr.name.localeCompare(y.pr.name));
 }
 function fcRecommendationLabel(x){
-  if(x.recommended)return 'HC gap '+hmNum(x.hcGap)+' · '+hmNum(x.actual)+' / '+hmNum(x.plan)+' booked';
+  if(x.recommended)return 'Bid room '+hmNum(x.hcGap)+' HC · '+x.bid.track+' '+hmNum(x.bid.trackActual)+' / '+hmNum(x.bid.trackPlan)+' · Dept '+hmNum(x.actual)+' / '+hmNum(x.plan)+' booked';
   if(!x.windowValid)return 'Outside employment / contract window';
   if(!x.available)return 'No free dates at source booking FTE';
-  return x.plan>0?'Plan filled · '+hmNum(x.actual)+' / '+hmNum(x.plan)+' booked':'No HC plan on suggested start';
+  return !x.bid.eligible?'Not counted in Heat Map HC · manual only':x.plan>0?'No matching bid room · '+x.bid.track+' '+hmNum(x.bid.trackActual)+' / '+hmNum(x.bid.trackPlan)+' · Dept '+hmNum(x.actual)+' / '+hmNum(x.plan):'No HC bid on proposed start · manual only';
+}
+// Context is evaluated at the proposed artist handoff, not at today's date.
+// These are planned project dates, not proof that production has actually begun.
+function fcHandoffContext(pr,date,source=null,ep=null,dept=null){
+  if(!pr||!tmDate(pr.start)||!tmDate(date))return null;
+  const elapsed=Math.max(0,workingDayIndex(pr.start,date));
+  const calendar=Math.max(0,daysBetween(pr.start,date));
+  const sourceProject=source&&project(source.projectId);
+  const parallel=!!(sourceProject&&tmDate(sourceProject.start)&&tmDate(sourceProject.end)&&tmDate(pr.end)&&overlaps(sourceProject.start,sourceProject.end,pr.start,pr.end));
+  const span=ep&&dept?(epDepartmentSpan(ep,dept)||ep):null;
+  const deptStart=span?.start&&tmDate(span.start)?span.start:null;
+  const deptElapsed=deptStart?Math.max(0,workingDayIndex(deptStart,date)):null;
+  return {elapsed,calendar,parallel,deptStart,deptElapsed,label:date<pr.start?'Before project start':calendar===0?'New start at handoff':elapsed===0?'First working day at handoff':elapsed+' working day'+(elapsed===1?'':'s')+' elapsed at handoff'};
 }
 function fcRenderRecommendations(items){
   const host=$('#fcRecommendations');
   if(!items.length){host.innerHTML='<span class="note">No later matching projects or episodes.</span>';return;}
-  const confirmed=items.filter(x=>isAssignableProject(x.pr)),tentative=items.filter(x=>isTentativeProject(x.pr));
+  const confirmed=items.filter(x=>isAssignableProject(x.pr)&&x.best.recommended),tentative=items.filter(x=>isTentativeProject(x.pr)&&x.best.recommended);
   const top=[...confirmed.slice(0,3),...tentative.slice(0,confirmed.length?1:3)];
-  const best=confirmed.find(x=>x.best.recommended);
-  host.innerHTML='<div class="fc-rec-label">Suggested next assignments · based on source booking FTE</div>'+top.map(x=>{
+  const best=confirmed[0];
+  if(!top.length){host.innerHTML='<span class="note">No project has available bid HC for this artist. Choose manually only if needed.</span>';return;}
+  host.innerHTML='<div class="fc-rec-label">Suggested next assignments · available bid HC only</div>'+top.map(x=>{
     const q=x.best,selected=String(x.pr.id)===$('#fcProject').value,label=isTentativeProject(x.pr)?'Tentative · preview':x===best?'Best match':'Confirmed';
-    return `<button type="button" class="fc-rec ${x===best?'fc-best':''}" data-fc-project="${x.pr.id}" aria-pressed="${selected}"><span class="fc-rec-top"><b>${esc(x.pr.name)}</b><span class="fc-rec-status ${isTentativeProject(x.pr)?'fc-tentative':x===best?'fc-match':''}">${label}</span></span><small>${q.suggestStart} → ${q.suggestEnd} · ${q.gapDays} working day${q.gapDays===1?'':'s'} gap</small><small>${esc(fcRecommendationLabel(q))}</small></button>`;
+    const source=fcSource(),timing=fcHandoffContext(x.pr,q.suggestStart,source);
+    return `<button type="button" class="fc-rec ${x===best?'fc-best':''}" data-fc-project="${x.pr.id}" aria-pressed="${selected}"><span class="fc-rec-top"><b>${esc(x.pr.name)}</b><span class="fc-rec-status ${isTentativeProject(x.pr)?'fc-tentative':x===best?'fc-match':''}">${label}</span></span><small>${q.suggestStart} → ${q.suggestEnd} · ${q.gapDays} working day${q.gapDays===1?'':'s'} gap</small><small class="fc-timing-${timing?.elapsed?'running':'new'}" title="${timing?.calendar??0} calendar days from planned project start">Project start ${esc(x.pr.start)} · ${esc(timing?.label||'—')}</small>${timing?.parallel?'<small class="fc-timing-parallel">Project timelines overlap · not necessarily a double booking</small>':''}<small>${esc(fcRecommendationLabel(q))}</small></button>`;
   }).join('');
 }
 function fcSource(){const a=state.assignments.find(x=>x.id===fcSourceId);return a&&person(a.personId)&&permOwnPerson(a.personId)?a:null;}
@@ -13149,7 +13207,14 @@ function fcValidate(sel,start,end,fte){
 function fcReview(){
   const sel=fcSelected(),start=$('#fcStart').value,end=$('#fcEnd').value,fte=Number($('#fcFte').value),err=fcValidate(sel,start,end,fte);
   const extra=tmDate(start)&&tmDate(end)&&start<=end?{start,end}:null;
-  $('#fcMatch').textContent=sel?.next?(start===sel.next.suggestStart&&end===sel.next.suggestEnd?'Suggested dates · '+fcRecommendationLabel(sel.next):'Dates edited manually · HC shown on recommendation dates only.'):' ';
+  const validDates=sel?.next&&extra&&start>=sel.next.start&&end<=sel.next.end;
+  const review=validDates?fcBidRange(sel.item.pr,sel.p,start,end):null;
+  $('#fcMatch').textContent=review?.first?fcBidLine(review.first)+' (before booking on first workday)':sel?.next?fcRecommendationLabel(sel.next):'';
+  $('#fcBidWarning').textContent=review?.overDays?'⚠ Booking exceeds bid on '+review.overDays+' workday'+(review.overDays===1?'':'s')+' · First '+review.firstOver.date+' · '+fcBidLine(review.firstOver.bid):review?.first&&!review.first.eligible?'Manual only · this role does not count toward Heat Map HC.':'';
+  $('#fcSave').textContent=review?.overDays?'Book over bid…':'Book Next Project';
+  const timing=sel?.next&&fcHandoffContext(sel.item.pr,start,sel.a,sel.next.ep,personDepartment(sel.p));
+  $('#fcTiming').textContent=timing?'Project start '+sel.item.pr.start+' · '+timing.label+' ('+timing.calendar+' calendar days)'+(timing.deptStart&&timing.deptStart!==sel.item.pr.start?' · '+personDepartment(sel.p)+' / '+sel.next.ep.name+' starts '+timing.deptStart+' · '+timing.deptElapsed+' working days elapsed':'')+(timing.parallel?' · Project timelines overlap':''):'';
+
   $('#fcSuggestion').textContent=sel?.p&&!isFreelance(sel.p)?'Employment: '+employmentLabel(sel.p)+' · Existing booking and employment dates stay unchanged.':'Suggested contract (not saved): '+(sel?.p?fcSuggestedText(fcContinuity(sel.p,extra)):'—');
   const overlap=sel?.p&&extra&&fcBookings(sel.p).some(a=>a.id!==sel.a.id&&overlaps(a.start,a.end,start,end)&&sqpWorkRange(a.start>start?a.start:start,a.end<end?a.end:end));
   $('#fcError').textContent=err||(overlap?'Warning: overlapping booking exists. Review dates before saving.':'');
@@ -13160,8 +13225,11 @@ function fcOpen(a){
   fcSourceId=a.id;
   const items=fcOptions=fcNextSources(a,p);
   $('#fcPerson').textContent=p.name+' · '+personDepartment(p)+' · after '+(project(a.projectId)?.name||'Project')+' / '+a.end+' · '+(isFreelance(p)?'Contract '+contractLabel(p):'Employment '+employmentLabel(p));
-  $('#fcProject').innerHTML=items.map(x=>`<option value="${x.pr.id}">${esc(x.pr.name)} · ${projectStatusLabel(x.pr)} · ${x.best.gapDays}d gap</option>`).join('');
-  if(items.length)$('#fcProject').value=String(items[0].pr.id);
+  const suggested=items.filter(x=>x.best.recommended),manual=items.filter(x=>!x.best.recommended);
+  const option=x=>`<option value="${x.pr.id}">${esc(x.pr.name)} · ${projectStatusLabel(x.pr)} · ${x.best.gapDays}d gap · ${x.best.recommended?'Bid room '+hmNum(x.best.hcGap):'Manual only'}</option>`;
+  $('#fcProject').innerHTML='<option value="">Choose project…</option>'+(suggested.length?'<optgroup label="Available bid HC">'+suggested.map(option).join('')+'</optgroup>':'')+(manual.length?'<optgroup label="Manual only · no matching bid room">'+manual.map(option).join('')+'</optgroup>':'');
+  const best=suggested.find(x=>isAssignableProject(x.pr));
+  $('#fcProject').value=best?String(best.pr.id):'';
   $('#fcFte').value=Math.min(1,Math.max(.01,Number(a.fte)||1));fcChooseProject();
   $('#fcDialog').showModal();
 }
@@ -13176,6 +13244,8 @@ $('#fcForm').addEventListener('submit',e=>{
   const a=fcSource();if(a)fcOptions=fcNextSources(a,person(a.personId));
   const sel=fcSelected(),start=$('#fcStart').value,end=$('#fcEnd').value,fte=Number($('#fcFte').value),err=fcValidate(sel,start,end,fte);
   if(err){$('#fcError').textContent=err;return;}
+  const bid=fcBidRange(sel.item.pr,sel.p,start,end);
+  if(bid.overDays&&!confirm('This booking exceeds Heat Map bid on '+bid.overDays+' working day(s). First: '+bid.firstOver.date+' · '+fcBidLine(bid.firstOver.bid)+'. Continue with manual over-bid booking?'))return;
   state.assignments.push({id:uid(),personId:sel.p.id,projectId:sel.item.pr.id,episodeId:sel.next.ep.id,start,end,fte,otHours:0});
   if(!save())return;
   $('#fcDialog').close();renderSelects();render();showOverbookNotification([sel.p.id],'Book Next Project');
@@ -17249,7 +17319,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V217 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V219 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
