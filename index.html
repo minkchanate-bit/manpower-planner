@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v201 – OS Booking Before Contract</title>
+<title>Weekly Gantt Manpower Planner v202 – Confirmed and Forecast Balance</title>
 
 <style>
 :root{
@@ -5094,7 +5094,8 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 .cx-mode #hmScaleToolbar .hm-dept-buttons{order:-5}
 .cx-mode #hmScaleToolbar #cxScale{order:1;width:auto}
 .cx-mode #hmScaleToolbar #hmWeeksLabel{order:2}
-.cx-mode #hmScaleToolbar #cxToggleOS{order:3}
+.cx-mode #hmScaleToolbar #cxToggleOS,.cx-mode #hmScaleToolbar #hmBalanceIncludeOS{order:3}
+#hmBalanceIncludeOS[aria-pressed="true"]{background:#24483f;border-color:#4e8b79;color:#b9f3d8}
 .cx-mode #hmScaleToolbar #planTools{order:4}
 .cx-mode #hmScaleToolbar #planTools:empty{display:none}
 .cx-mode #hmScaleToolbar .hm-dept-buttons button,.cx-mode #departmentSwitch .department-btn{
@@ -5614,7 +5615,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V201 · GitHub collaboration</h3>
+<h3 id="ghTitle">V202 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5743,7 +5744,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V201</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V202</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -5861,6 +5862,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         </div>
         <div id="hmScaleToolbar" class="hm-scale-toolbar cx-rail" hidden>
           <select class="cx-only" id="cxScale" aria-label="Heat Map time scale"><option value="year">Year</option><option value="month">Month</option><option value="week">Weekly</option><option value="day">Daily</option></select>
+          <button class="btn" type="button" id="hmBalanceIncludeOS" aria-pressed="false" title="Apply planned OS coverage to both balance rows (not contracted capacity). Does not change bookings or plan.">Include OS: off</button>
           <button class="btn" type="button" id="cxToggleOS" aria-pressed="false" title="Show or hide In-house and OS for all projects">OS detail</button>
           <div class="cx-only cx-zoom"><button type="button" data-cx-zoom="-10" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-cx-zoom="0" title="Reset zoom">100%</button><button type="button" data-cx-zoom="10" title="Zoom in" aria-label="Zoom in">+</button></div>
           <div class="hm-scale-buttons" role="group" aria-label="Heat Map scale">
@@ -5901,7 +5903,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
           </div>
           <button id="hmToProject" type="button" class="btn">Project View →</button>
           <details class="compact-help hm-help"><summary title="Heat Map legend">? Legend</summary>
-            <span class="hm-risk-legend">Plan HC only. Hover for booked artists and gap. Red frame = bookings exceed plan. Edit Total or OS here only. In-house = Total − OS. Move Profile shifts plan, not bookings. Resource forecast uses Plan. Markers: select + Marker then drag a Total row, or Shift-drag. Click a marker name to edit; drag its center or edges in Weekly view. Markers never affect HC or bookings.</span>
+            <span class="hm-risk-legend">Plan HC only. Hover for booked artists and gap. Red frame = bookings exceed plan. Edit Total or OS here only. In-house = Total − OS. Move Profile shifts plan, not bookings. Confirmed Balance uses confirmed projects only. Forecast Balance also includes tentative projects. Include OS adds planned OS coverage, not guaranteed contract capacity. Hover a balance cell for demand and distinct bookings. Markers: select + Marker then drag a Total row, or Shift-drag. Click a marker name to edit; drag its center or edges in Weekly view. Markers never affect HC or bookings.</span>
           </details>
           <span class="hm-action-status" id="hmActionStatus" role="status"></span>
         </div>
@@ -10253,6 +10255,9 @@ function syncHmToolbar(periods){
   $('#hmWeeks').value=String(hmWeekCount);
   $('#hmWeeksLabel').hidden=hmScale!=='week';
   syncHmZoomControls();
+  $('#hmBalanceIncludeOS').textContent='Include OS: '+(hmBalanceWithOS?'on':'off');
+  $('#hmBalanceIncludeOS').setAttribute('aria-pressed',String(hmBalanceWithOS));
+  $('#hmBalanceIncludeOS').classList.toggle('active',hmBalanceWithOS);
   document.querySelectorAll('[data-hm-filter]').forEach(b=>{const active=b.dataset.hmFilter===hmDepartment;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   hmRefreshCollapseControls();
   document.querySelectorAll('[data-hm-scale]').forEach(b=>{const active=b.dataset.hmScale===hmScale;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
@@ -10365,7 +10370,17 @@ function hmPairCell(pr,b,track,depts){
   return `<td${data} class="${classes.join(' ')}" title="${tip}">${content}</td>`;
 }
 
-function hmVisibleBalanceKeys(){return hmVisibleDepartments().map(d=>d==='Layout'?'layoutUsage':'animUsage');}
+const HM_BALANCE_OS_KEY='wg.hm.balanceIncludeOS.v202';
+let hmBalanceWithOS=cxRead(HM_BALANCE_OS_KEY,'0')==='1';
+function hmBalanceKey(dept,confirmed=false,includeOS=hmBalanceWithOS){
+  return (dept==='Layout'?'layout':'anim')+(confirmed?'Confirmed':'')+(includeOS?'Total':'Usage');
+}
+function hmVisibleBalanceKeys(confirmed=false){return hmVisibleDepartments().map(d=>hmBalanceKey(d,confirmed));}
+$('#hmBalanceIncludeOS').addEventListener('click',()=>{
+  if(currentView!=='heatmap'||!hmInlineClose(true))return;
+  hmBalanceWithOS=!hmBalanceWithOS;cxWrite(HM_BALANCE_OS_KEY,hmBalanceWithOS?'1':'0');
+  const sc=$('#ganttScroll'),x=sc.scrollLeft,y=sc.scrollTop;render();sc.scrollLeft=x;sc.scrollTop=y;
+});
 $('#hmScaleToolbar').addEventListener('click',e=>{
   const b=e.target.closest('[data-hm-filter]');if(!b||currentView!=='heatmap')return;
   const next=b.dataset.hmFilter;if(!['all','Layout','Animation'].includes(next)||next===hmDepartment)return;
@@ -10447,16 +10462,37 @@ function hmProjectPeriod(pr,days,r){
   }
   return r;
 }
-function hmWeeklyResourceTotals(days,rows,mean){
+// Both horizons are derived from the same plan cells; bookings are independent.
+function hmResourceDemandTotals(rows,total,confirmedIds){
   for(const [dept,k] of [['Layout','layout'],['Animation','anim']]){
-    // On-hand is also headcount: anyone active on any working day counts once.
-    const onHand=new Set(days.flatMap(d=>[...(d.rosterNames?.[dept]||[])])).size;
-    // Forecast never falls back to the booked headcount.
-    const os=[...rows.values()].reduce((n,r)=>n+Math.min(r[dept],r[dept+'OSPlan']),0);
-    const demand=[...rows.values()].reduce((n,r)=>n+r[dept],0);
-    mean[k+'OnHand']=onHand;mean[k+'Demand']=demand;mean[k+'Os']=os;
-    mean[k+'Usage']=onHand-demand;mean[k+'Total']=onHand-demand+os;
+    let demand=0,os=0,confirmedDemand=0,confirmedOS=0;
+    const booked={internal:new Set(),os:new Set()},confirmedBooked={internal:new Set(),os:new Set()};
+    for(const [id,r] of rows){
+      const val=r[dept],coverage=Math.min(val,r[dept+'OSPlan']);
+      const confirmed=confirmedIds.has(id);
+      demand+=val;os+=coverage;
+      if(confirmed){confirmedDemand+=val;confirmedOS+=coverage;}
+      for(const kind of ['internal','os'])for(const pid of r.named?.[dept]?.[kind]||[]){
+        booked[kind].add(pid);if(confirmed)confirmedBooked[kind].add(pid);
+      }
+    }
+    const onHand=total[k+'OnHand'];
+    total[k+'Demand']=demand;total[k+'Os']=os;
+    total[k+'Usage']=onHand-demand;total[k+'Total']=onHand-demand+os;
+    total[k+'ConfirmedDemand']=confirmedDemand;total[k+'ConfirmedOs']=confirmedOS;
+    total[k+'ConfirmedUsage']=onHand-confirmedDemand;total[k+'ConfirmedTotal']=onHand-confirmedDemand+confirmedOS;
+    for(const [scope,sets] of [['',booked],['Confirmed',confirmedBooked]]){
+      total[k+scope+'Booked']=sets.internal.size+sets.os.size;
+      total[k+scope+'BookedOS']=sets.os.size;
+    }
   }
+}
+function hmWeeklyResourceTotals(days,rows,mean,confirmedIds){
+  for(const [dept,k] of [['Layout','layout'],['Animation','anim']]){
+    // A weekly reservation includes each roster member active on any workday once.
+    mean[k+'OnHand']=new Set(days.flatMap(d=>[...(d.rosterNames?.[dept]||[])])).size;
+  }
+  hmResourceDemandTotals(rows,mean,confirmedIds);
 }
 function hmPeriodUnit(b){return b.kind==='week'?'HC':'FTE';}
 // v156: one shared plan. EP targets are the normal source. Only an ambiguous
@@ -10755,6 +10791,7 @@ function hmBuildModel(periods){
   const peopleById=new Map(state.people.map(p=>[p.id,p]));
   const roster=state.people.filter(counted);
   const projectIds=new Set(projects.map(p=>p.id));
+  const confirmedIds=new Set(projects.filter(isAssignableProject).map(p=>p.id));
   const hmBookings=state.assignments.filter(a=>projectIds.has(a.projectId)&&(counted(peopleById.get(a.personId))||isFreelance(peopleById.get(a.personId)))).map(a=>({a,p:peopleById.get(a.personId)}));
   const sharedSources=new Map(projects.map(pr=>[pr.id,Object.fromEntries(['Layout','Animation'].map(dept=>[dept,planSources(pr,dept)]))]));
   const days=new Map();
@@ -10787,13 +10824,7 @@ function hmBuildModel(periods){
     const total={layoutOnHand:0,animOnHand:0,layoutDemand:0,animDemand:0,layoutOs:0,animOs:0};
     const rosterNames={Layout:new Set(),Animation:new Set()};
     for(const p of roster)if(personEmploymentActiveOnDate(p,d)){const dept=personDepartment(p)==='Layout'?'Layout':'Animation';total[dept==='Layout'?'layoutOnHand':'animOnHand']++;rosterNames[dept].add(p.id);}
-    for(const [dept,k] of [['Layout','layout'],['Animation','anim']]){
-      for(const r of rows.values()){
-        const val=r[dept];
-        total[k+'Demand']+=val;total[k+'Os']+=Math.min(val,r[dept+'OSPlan']);
-      }
-    }
-    total.layoutUsage=total.layoutOnHand-total.layoutDemand;total.animUsage=total.animOnHand-total.animDemand;total.layoutTotal=total.layoutUsage+total.layoutOs;total.animTotal=total.animUsage+total.animOs;
+    hmResourceDemandTotals(rows,total,confirmedIds);
     days.set(d,{d,rows,total,rosterNames});
   }
   const buckets=periods.map(per=>{
@@ -10804,7 +10835,7 @@ function hmBuildModel(periods){
     const avg={...mean};
     // Preserve the Plan forecast: weekly reservations and the daily
     // average for monthly columns, rather than adding unrelated peaks.
-    if(per.kind==='week')hmWeeklyResourceTotals(list,rows,mean);
+    if(per.kind==='week')hmWeeklyResourceTotals(list,rows,mean,confirmedIds);
     return {...per,mean,avg,worst,rows,days:list};
   });
   return {projects,buckets,days,timelineDates};
@@ -10833,25 +10864,35 @@ function renderCapacityHeatMapView(model){
   function hiddenResourceRow(id,label,kind){
     return `<tr class="${kind} hm-resource-row hm-resource-collapsed" data-hm-resource="${id}"><td class="hm-section-label">${resourceToggle(id,label)}</td><td class="hm-track-label"></td>${metadata()}${buckets.map(b=>`<td class="hm-meta-cell ${hmIsCurrent(b)?'hm-current-week':''}"></td>`).join('')}</tr>`;
   }
-  function balanceGroup(id,label,keys){
+  function balanceGroup(id,label,confirmed){
     if(hmCollapsedResources.has(id))return hiddenResourceRow(id,label,'hm-summary-row');
-    const rows=[['Layout',[keys[0]],7],['Anim',[keys[1]],25]].filter((r,i)=>depts.includes(i===0?'Layout':'Animation'));
-    return rows.map(([track,ks,max],i)=>`<tr class="hm-summary-row hm-resource-row" data-hm-resource="${id}"><td class="hm-section-label">${i===0?resourceToggle(id,label):''}</td><td class="hm-track-label" title="${track}">${track}</td>${metadata()}${buckets.map(b=>{
-      const v=ks.reduce((sum,k)=>sum+(b.mean[k]||0),0);
-
-      const w=b.days.length?Math.min(...b.days.map(d=>ks.reduce((sum,k)=>sum+(d.total[k]||0),0))):0;
-      const hidden=v>=-.0001&&w<-.0001;
-      return `<td class="hm-balance-cell ${hmIsCurrent(b)?'hm-current-week':''}" style="${heatmapBalanceStyle(v,max)}" title="${b.start} → ${b.end} · ${b.kind==='month'?'Average plan balance':'Plan balance'} ${hmNum(v)} ${hmPeriodUnit(b)} · Worst day ${hmNum(w)} FTE">${hmHeadcount(v)}${hidden?'<span class="hm-risk-mark" aria-label="Daily department shortage">◆</span>':''}</td>`;
-    }).join('')}</tr>`).join('');
+    return depts.map((dept,i)=>{
+      const track=dept==='Layout'?'Layout':'Anim',k=dept==='Layout'?'layout':'anim',max=dept==='Layout'?7:25;
+      const scope=confirmed?'Confirmed':'',key=hmBalanceKey(dept,confirmed);
+      return `<tr class="hm-summary-row hm-resource-row" data-hm-resource="${id}"><td class="hm-section-label">${i===0?resourceToggle(id,label):''}</td><td class="hm-track-label" title="${dept}">${track}</td>${metadata()}${buckets.map(b=>{
+        const v=b.mean[key]||0,w=b.worst[key]||0,hidden=v>=-.0001&&w<-.0001;
+        const read=s=>b.mean[k+s]||0;
+        const onHand=read('OnHand'),demand=read(scope+'Demand'),os=read(scope+'Os'),booked=read(scope+'Booked'),bookedOS=read(scope+'BookedOS');
+        const tip=[b.start+' → '+b.end+' · '+dept,confirmed?'Confirmed projects only':'Confirmed + tentative projects',
+          'On hand: '+hmNum(onHand)+' · '+(confirmed?'Confirmed':'Forecast')+' demand: '+hmNum(demand),
+          'Planned OS coverage: '+hmNum(os)+' ('+(hmBalanceWithOS?'included':'excluded')+'; not contract capacity)',
+          'Balance: '+hmNum(v)+' '+hmPeriodUnit(b)+' · Worst day '+hmNum(w)+' FTE',
+          (b.kind==='month'?'Average daily booked':'Distinct booked artists')+': '+hmNum(booked)+' (In-house '+hmNum(booked-bookedOS)+' / OS '+hmNum(bookedOS)+')',
+          'Confirmed demand: '+hmNum(read('ConfirmedDemand'))+' · Tentative demand: '+hmNum(read('Demand')-read('ConfirmedDemand'))].join(' | ');
+        return `<td class="hm-balance-cell ${hmIsCurrent(b)?'hm-current-week':''}" style="${heatmapBalanceStyle(v,max)}" title="${esc(tip)}">${hmHeadcount(v)}${hidden?'<span class="hm-risk-mark" aria-label="Daily department shortage">◆</span>':''}</td>`;
+      }).join('')}</tr>`;
+    }).join('');
   }
-  const summaryRows=balanceGroup('usage','Plan balance',['layoutUsage','animUsage'])+
-    balanceGroup('total','Balance incl. OS',['layoutTotal','animTotal']);
+  // Keep the same collapse-group identities so saved preferences stay usable.
+  const summaryRows=balanceGroup('usage','Confirmed Balance',true)+balanceGroup('total','Forecast Balance',false);
   const rosterCollapsed=hmCollapsedResources.has('roster');
-  const rosterVisible=[['Layout',['layoutOnHand']],['Anim',['animOnHand']],['LayoutOS',['layoutOs']],['AnimOS',['animOs']]].filter(([label])=>depts.includes(label.startsWith('Layout')?'Layout':'Animation'));
-  const rosterRows=rosterCollapsed?hiddenResourceRow('roster','artists on hand','hm-onhand-row'):rosterVisible.map(([label,keys],i)=>`<tr class="hm-onhand-row hm-resource-row" data-hm-resource="roster"><td class="hm-section-label">${i===0?resourceToggle('roster','artists on hand'):''}</td><td class="hm-track-label" title="${label}">${label}</td>${metadata()}${buckets.map(b=>{
-    const v=keys.reduce((sum,k)=>sum+(b.mean[k]||0),0);
-    return `<td class="hm-onhand-cell ${hmIsCurrent(b)?'hm-current-week':''}" title="${(b.kind==='month'?'Average ':'')+(label.endsWith('OS')?'Plan coverage · ':'Roster · ')+label} · ${hmNum(v)} ${hmPeriodUnit(b)}">${hmHeadcount(v)}</td>`;
-  }).join('')}</tr>`).join('');
+  const rosterRows=rosterCollapsed?hiddenResourceRow('roster','Artists on hand','hm-onhand-row'):depts.map((dept,i)=>{
+    const label=dept==='Layout'?'Layout':'Anim',k=dept==='Layout'?'layout':'anim';
+    return `<tr class="hm-onhand-row hm-resource-row" data-hm-resource="roster"><td class="hm-section-label">${i===0?resourceToggle('roster','Artists on hand'):''}</td><td class="hm-track-label" title="${dept}">${label}</td>${metadata()}${buckets.map(b=>{
+      const v=b.mean[k+'OnHand']||0,tip=(b.kind==='month'?'Average ':'')+'In-house roster · '+dept+' · '+hmNum(v)+' '+hmPeriodUnit(b)+' | Planned OS coverage: Confirmed '+hmNum(b.mean[k+'ConfirmedOs']||0)+' / Forecast '+hmNum(b.mean[k+'Os']||0);
+      return `<td class="hm-onhand-cell ${hmIsCurrent(b)?'hm-current-week':''}" title="${esc(tip)}">${hmHeadcount(v)}</td>`;
+    }).join('')}</tr>`;
+  }).join('');
   const projectRows=projects.map(pr=>{
     const shown=timelineDates?.get(pr.id)||pr;
     const dateTitle='Project timeline';
@@ -11091,11 +11132,11 @@ function render(){
     const periods=hmPeriods();syncHmToolbar(periods);hmModel=hmBuildModel(periods);
     const dayList=[...hmModel.days.values()];
     const avg=k=>dayList.reduce((s,d)=>s+d.total[k],0)/(dayList.length||1);
-    const keys=hmVisibleBalanceKeys();
-    const shortages=dayList.reduce((s,d)=>s+keys.filter(k=>d.total[k]<-.0001).length,0);
+    const keys=hmVisibleBalanceKeys(),confirmedKeys=hmVisibleBalanceKeys(true),modeLabel=hmBalanceWithOS?'incl. planned OS':'before OS';
+    const countShort=ks=>dayList.reduce((s,d)=>s+ks.filter(k=>d.total[k]<-.0001).length,0);
     const worst=Math.min(0,...dayList.flatMap(d=>keys.map(k=>d.total[k])));
     const rosterCards=hmVisibleDepartments().map(d=>[d==='Layout'?'Layout on hand':'Anim on hand',hmNum(avg(d==='Layout'?'layoutOnHand':'animOnHand')),'average roster FTE']);
-    summaryCards=[...rosterCards,['Shortage days',shortages,'selected department-days · before OS'],['Worst shortage',hmNum(worst),'selected daily balance · before OS'],['Pending projects',hmModel.projects.filter(isTentativeProject).length,'tentative projects']];
+    summaryCards=[...rosterCards,['Shortage days',countShort(confirmedKeys)+' / '+countShort(keys),'confirmed / forecast · '+modeLabel],['Worst forecast shortage',hmNum(worst),'selected daily balance · '+modeLabel],['Pending projects',hmModel.projects.filter(isTentativeProject).length,'tentative projects']];
   }else if(currentView==='squad'){
     summaryCards=squadSummary();
   }else if(currentView==='availability'){
@@ -15904,11 +15945,11 @@ function csvHeatmapRows(){
   const {projects,buckets,timelineDates}=hmBuildModel(periods);
   const rows=[['Project / Resource','Track','Status','Start','End','Measure',...buckets.map(b=>b.start===b.end?b.start:b.start+' / '+b.end)]];
   const resourceUnit=periods[0]?.kind==='week'?'Plan HC':periods[0]?.kind==='month'?'Plan avg FTE':'Plan FTE';
-  const resources=[['Plan balance','Usage'],['Balance incl. OS','Total'],['Artists on hand','OnHand'],['OS coverage','Os']];
+  const resources=[['Confirmed Balance (before OS)','ConfirmedUsage'],['Forecast Balance (before OS)','Usage'],['Confirmed Balance (incl. planned OS)','ConfirmedTotal'],['Forecast Balance (incl. planned OS)','Total'],['Artists on hand','OnHand'],['Confirmed OS coverage','ConfirmedOs'],['Forecast OS coverage','Os']];
   for(const dept of hmVisibleDepartments()){
     const k=dept==='Layout'?'layout':'anim';
     for(const [label,suffix] of resources)rows.push([label,dept,'','','',resourceUnit,...buckets.map(b=>csvRound(b.mean[k+suffix]))]);
-    for(const [label,suffix] of [['Worst daily usage','Usage'],['Worst daily total','Total']])rows.push([label,dept,'','','','Minimum daily FTE',...buckets.map(b=>csvRound(b.worst[k+suffix]))]);
+    for(const [label,suffix] of [['Worst confirmed daily balance (before OS)','ConfirmedUsage'],['Worst forecast daily balance (before OS)','Usage'],['Worst confirmed daily balance (incl. planned OS)','ConfirmedTotal'],['Worst forecast daily balance (incl. planned OS)','Total']])rows.push([label,dept,'','','','Minimum daily FTE',...buckets.map(b=>csvRound(b.worst[k+suffix]))]);
   }
   // Two numeric rows keep ratios such as 3/8 from turning into dates in Excel.
   for(const pr of projects)for(const track of hmDisplayTracks()){
@@ -16722,7 +16763,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V201 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V202 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
