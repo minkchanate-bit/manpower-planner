@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v215 – Next Project Suggestions</title>
+<title>Weekly Gantt Manpower Planner v217 – Unified Timeline Geometry</title>
 
 <style>
 :root{
@@ -5366,6 +5366,30 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #tmMenu button{width:100%;text-align:left}
 #tmDialog{width:min(390px,92vw);padding:18px;background:#1a222e;color:#e7edf6;border:1px solid #4c5a70;border-radius:10px}
 #tmDialog::backdrop{background:#0009}
+#riskDialog{width:min(960px,95vw);max-height:88vh;overflow:auto;box-sizing:border-box;background:#151e29;color:#e6edf6;border:1px solid #42556c;border-radius:10px;padding:18px}
+#riskDialog::backdrop{background:#070b10b8}
+.risk-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.risk-head h2{font-size:20px;margin:0}
+.risk-controls{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+.risk-controls label{display:grid;gap:4px;font-size:11px;color:#a6b9cd}
+.risk-controls input,.risk-controls select{margin:0;min-width:116px}
+.risk-context{font-size:11px;color:#99aec3;margin:10px 0}
+.risk-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.risk-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#1c2937;border:1px solid #374c62;border-radius:7px;padding:12px;color:#edf3fa;cursor:pointer;min-width:0}
+.risk-card:hover,.risk-card[aria-pressed="true"]{border-color:#8dbcfb;background:#24384e}
+.risk-card span{font-size:12px}
+.risk-card strong{font-size:27px;line-height:1.05;font-variant-numeric:tabular-nums}
+.risk-card small{font-size:10px;color:#a3b6cc;line-height:1.3}
+.risk-card.risk-danger strong{color:#ff9694}.risk-card.risk-warn strong{color:#efc17b}.risk-card.risk-zero strong{color:#91d5b3}
+.risk-list-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 7px;font-size:12px;color:#b0c4db}
+.risk-list{display:grid;gap:5px}
+.risk-row{display:grid;grid-template-columns:minmax(130px,1.2fr) minmax(125px,1fr) minmax(160px,1.5fr) auto;gap:10px;align-items:center;border:1px solid #35485d;border-radius:6px;background:#1b2734;padding:10px;font-size:12px}
+.risk-row b{overflow-wrap:anywhere}.risk-row small{display:block;color:#a1b5ca;font-size:10px;margin-top:3px}
+.risk-row .risk-detail{color:#c5d3e5}.risk-row .risk-date{color:#aabfd6;font-variant-numeric:tabular-nums}
+.risk-empty{padding:20px;border:1px dashed #405469;border-radius:6px;color:#9ed2b5;text-align:center;font-size:12px}
+#riskDialog button:focus-visible{outline:2px solid #95beff;outline-offset:2px}
+.risk-focus-cell{outline:2px solid #f7bc68!important;outline-offset:-2px}
+@media(max-width:680px){.risk-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.risk-row{grid-template-columns:1fr 1fr}.risk-row .risk-detail{grid-column:1/-1}.risk-row button{justify-self:start}}
 #fcDialog{width:min(510px,94vw);max-height:90vh;overflow:auto;background:#1a222e;color:#e7edf6;border:1px solid #4c5a70;border-radius:10px;padding:18px}
 #fcDialog::backdrop{background:#0009}
 #fcDialog h3{margin:0 0 6px}
@@ -5539,6 +5563,17 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 }
 #gantt.timeline-live .day-head-grid{width:var(--weekw);grid-template-columns:repeat(5,minmax(0,1fr))}
 #gantt.timeline-live .ep-department-track > .ep-department-bar{position:absolute}
+/* V217: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
+   Prevent padding/min-width from extending a bar beyond its date range. */
+#gantt.timeline-live :is(.bar,.project-bar,.episode-bar,.ep-department-bar,.employment-bar,.contract-bar,.leave-bar,.macro-dept-plan-bar,.fc-gap){
+  min-width:0!important;box-sizing:border-box!important;
+  padding-inline:min(6px,max(0px,calc((var(--dayw) - 2px) / 4)))!important;
+}
+#gantt.timeline-live :is(.resize-handle,.project-resize-handle,.episode-resize-handle,.ep-department-resize-handle){max-width:32%}
+#gantt.timeline-live .week-h.day-detail-week{border-right:0!important;box-shadow:inset -2px 0 var(--week-divider-strong)}
+#gantt.timeline-live.day-detail :is(.project-week-cell,.episode-week-cell,.ep-department-week-cell,.availability-cell,.availability-overview-cell){border-right:0!important}
+#gantt.timeline-live .day-head-grid{box-sizing:border-box;width:var(--weekw);grid-template-columns:repeat(5,minmax(0,1fr))}
+
 </style>
 <style>
 /* Department plan is a read-only projection of Heat Map, not another schedule. */
@@ -5623,7 +5658,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .bar.tentative-booking{outline:1px dashed #f1cf83;outline-offset:-1px;opacity:.72}
 .bar.tentative-booking:hover,.bar.tentative-booking.copy-selected{opacity:1}
-/* V215 — People View only: red dashed warnings in both grouping modes.
+/* V217 — People View only: red dashed warnings in both grouping modes.
    Tentative conflicts are visual only. Keep role colors and bar hit targets. */
 #gantt .people-booking-row .bar.project-booking-overlap{
   outline:2px dashed rgba(255,101,112,.90)!important;
@@ -5673,7 +5708,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V215 · GitHub collaboration</h3>
+<h3 id="ghTitle">V217 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5695,6 +5730,19 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <label style="margin-top:8px">Previous cloud revision<select id="ghHistory"><option value="">Choose a revision</option></select></label>
 <div class="gh-actions"><button class="btn" id="ghRestore" type="button">Load selected revision</button><button class="btn" id="ghClose" type="button">Work locally / Close</button></div>
 <p>Auto Save is optional. Historical or unverified drafts remain locked. If Cloud changes while you work, Live Sync merges compatible edits. Conflicts keep your local draft.</p>
+</dialog>
+<dialog id="riskDialog" aria-labelledby="riskTitle">
+  <div class="risk-head"><h2 id="riskTitle">Manpower Risks</h2><button type="button" class="btn" id="riskClose">Close</button></div>
+  <div class="risk-controls">
+    <label>Start<input type="date" id="riskStart"></label>
+    <label>Range<select id="riskRange"><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></label>
+    <label>Department<select id="riskDepartment"><option value="all">All departments</option><option>Layout</option><option>Animation</option></select></label>
+    <button type="button" class="btn" id="riskToday">Today</button>
+    <button type="button" class="btn" id="riskRefresh">Refresh</button>
+  </div>
+  <div id="riskContext" class="risk-context"></div>
+  <div id="riskCards" class="risk-cards"></div>
+  <div id="riskDetails"></div>
 </dialog>
 <dialog id="fcDialog" aria-labelledby="fcTitle">
   <form id="fcForm">
@@ -5823,9 +5871,10 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxUndo"></span>
         <button type="button" class="btn cx-only cx-trigger " data-cx-panel="cxFile" aria-expanded="false" aria-controls="cxFile">File</button><button type="button" class="btn cx-only cx-trigger primary" id="cxNewBtn" data-cx-panel="cxNew" aria-expanded="false" aria-controls="cxNew">+ New</button>
         <span class="cx-only" id="cxAdd"></span>
+        <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V215</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V217</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6834,8 +6883,8 @@ function currentWeekWidth(){
 // A render owns the grid geometry. Never depend on the previous view or
 // on the user moving the zoom slider to initialize CSS sizing.
 function timelineGeometry(weeks){
-  const week=currentWeekWidth(),days=dayDetailMode()?5:7;
-  return {weeks,week,days,day:week/days,total:weeks*week};
+  const week=currentWeekWidth(),days=5;
+  return {weeks,week,days,detail:dayDetailMode(),day:week/days,total:weeks*week};
 }
 function syncTimelineGeometry(weeks){
   const g=timelineGeometry(weeks),gantt=$('#gantt');
@@ -6851,7 +6900,7 @@ function syncTimelineGeometry(weeks){
     gantt.classList.toggle('heatmap-mode',heat);
     gantt.classList.toggle('squad-mode',squad);
     gantt.classList.toggle('timeline-live',live);
-    gantt.classList.toggle('day-detail',live&&g.days===5);
+    gantt.classList.toggle('day-detail',live&&g.detail);
     gantt.classList.toggle('compact',live&&zoomPercent<=65);
     gantt.classList.toggle('project-compact',currentView==='project'&&projectCompact);
   }
@@ -7209,34 +7258,37 @@ function addWorkingDays(dateStr,amount){
   return d;
 }
 function timelineDayWidth(){
-  return currentWeekWidth()/(dayDetailMode()?5:7);
+  return currentWeekWidth()/5;
 }
 function timelineIndex(timelineStart,dateStr){
-  return dayDetailMode()
-    ? workingDayIndex(timelineStart,dateStr)
-    : daysBetween(timelineStart,dateStr);
+  return workingDayIndex(timelineStart,dateStr);
 }
 function timelineSpanUnits(startDate,endDate){
-  return dayDetailMode()
-    ? workingDaysInclusive(startDate,endDate)
-    : daysBetween(startDate,endDate)+1;
+  return workingDaysInclusive(startDate,endDate);
 }
-function timelineShiftDate(dateStr,deltaUnits){
-  return dayDetailMode()
-    ? addWorkingDays(dateStr,deltaUnits)
-    : addDays(dateStr,deltaUnits);
+function timelineShiftDate(dateStr,deltaUnits,edge='end'){
+  if(!deltaUnits)return dateStr;
+  // Whole workweeks keep existing weekend endpoints (e.g. Sunday deadlines).
+  if(deltaUnits%5===0)return addDays(dateStr,deltaUnits/5*7);
+  // Weekend dates project to the next workday for starts and the previous
+  // workday for ends. Preserve their visible endpoint when dragging.
+  let anchor=dateStr;
+  while(!isWorkingDay(anchor))anchor=addDays(anchor,edge==='start'?1:-1);
+  return addWorkingDays(anchor,deltaUnits);
 }
 function timelineDelta(fromDate,toDate){
-  return dayDetailMode()
-    ? workingDayIndex(fromDate,toDate)
-    : daysBetween(fromDate,toDate);
+  return workingDayIndex(fromDate,toDate);
 }
 function timelineLeftPx(timelineStart,dateStr,pxPerDay){
   return timelineIndex(timelineStart,dateStr)*pxPerDay;
 }
-function timelineWidthPx(startDate,endDate,pxPerDay,minWidth=0){
-  const units=timelineSpanUnits(startDate,endDate);
-  return Math.max(minWidth,Math.max(0,units)*pxPerDay);
+function timelineWidthPx(startDate,endDate,pxPerDay){
+  return Math.max(0,timelineSpanUnits(startDate,endDate))*pxPerDay;
+}
+function timelineBarGeometry(timelineStart,from,to,pxPerDay){
+  const left=timelineLeftPx(timelineStart,from,pxPerDay);
+  const width=timelineWidthPx(from,to,pxPerDay);
+  return {left,width,right:left+width};
 }
 function dateLabel(s){return parse(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'UTC'})}
 function dayDetailMode(){ return zoomPercent>=140; }
@@ -7290,9 +7342,9 @@ function thaiHolidayWeeklySquadHtml(start,end){
  return h.length?`<span class="sq-holiday-hint" title="${esc(thaiHolidayTitle(h))}"> · ${h.length} TH holiday${h.length===1?'':'s'}</span>`:'';
 }
 function weekHeaderHtml(ws){
-  const we=addDays(ws,6),holidays=thaiHolidayDates(ws,addDays(ws,4));
+  const we=addDays(ws,4),holidays=thaiHolidayDates(ws,we);
   if(!dayDetailMode()){
-    const ticks=holidays.map(h=>`<i class="th-holiday-tick" aria-hidden="true" style="left:${daysBetween(ws,h.date)/7*100}%;width:calc(100% / 7 - 1px)"></i>`).join('');
+    const ticks=holidays.map(h=>`<i class="th-holiday-tick" aria-hidden="true" style="left:${daysBetween(ws,h.date)/5*100}%;width:calc(100% / 5 - 1px)"></i>`).join('');
     return `<div class="week-h ${holidays.length?'th-holiday-period':''}"${thaiHolidayHeaderAttrs(holidays)}><b>Mon ${dateLabel(ws)}</b><span>${dateLabel(ws)}–${dateLabel(we)}</span>${ticks}</div>`;
   }
   const days=Array.from({length:5},(_,j)=>{
@@ -8464,13 +8516,13 @@ function legacyProjectWeekTargetForFilter(pr,ws,we){
   return departmentsToShow()
     .reduce((sum,department)=>sum+departmentWeekTarget(pr,department,ws,we),0);
 }
-function shiftDepartmentStaffingProfile(pr,department,deltaDays){
+function shiftDepartmentStaffingProfile(pr,department,deltaDays,workDelta=null){
   if(!deltaDays) return;
   const key=staffingProfileKey(department);
   const oldProfile=pr[key]||{};
   const next={};
   for(const [weekStart,value] of Object.entries(oldProfile)){
-    const shifted=staffingWeekKey(addDays(weekStart,deltaDays));
+    const shifted=staffingWeekKey(workDelta===null?addDays(weekStart,deltaDays):timelineShiftDate(weekStart,workDelta,'start'));
     next[shifted]=Number(value)||0;
   }
   pr[key]=next;
@@ -8581,10 +8633,10 @@ function sortEpMilestones(ep,department){
     String(a.name||'').localeCompare(String(b.name||''))
   );
 }
-function shiftEpDepartmentMilestones(ep,department,deltaDays){
+function shiftEpDepartmentMilestones(ep,department,deltaDays,workDelta=null){
   if(!ep || !deltaDays) return;
   for(const m of epDepartmentMilestones(ep,department)){
-    if(m.date) m.date=addDays(m.date,deltaDays);
+    if(m.date) m.date=workDelta===null?addDays(m.date,deltaDays):timelineShiftDate(m.date,workDelta);
   }
   sortEpMilestones(ep,department);
 }
@@ -8621,8 +8673,10 @@ function milestoneMarkersHtml(ep,department,timelineStart,rangeEnd,pxPerDay){
   return epDepartmentMilestones(ep,department)
     .filter(m=>m.date && m.date>=timelineStart && m.date<=rangeEnd)
     .map(m=>{
-      const left=timelineLeftPx(timelineStart,m.date,pxPerDay);
-      const width=Math.max(6,pxPerDay);
+      let markerDate=m.date;while(!isWorkingDay(markerDate))markerDate=addDays(markerDate,-1);
+      if(markerDate<timelineStart)return '';
+      const left=timelineLeftPx(timelineStart,markerDate,pxPerDay);
+      const width=pxPerDay;
       return `<div class="stage-milestone-marker"
         title="${esc(ep.name)} · ${department} · ${esc(m.name)} · ${m.date}"
         style="left:${left}px;width:${width}px">
@@ -8700,16 +8754,16 @@ function currentWeekTargetForFilter(pr,dateStr){
   const ws=monday(dateStr);
   return projectWeekTargetForFilter(pr,ws,addDays(ws,6));
 }
-function shiftEpStaffingProfile(ep,department,deltaDays){
+function shiftEpStaffingProfile(ep,department,deltaDays,workDelta=null){
   if(!deltaDays) return;
   const key=epStaffingProfileKey(department);
   const old=ep[key]||{};
   const next={};
   for(const [weekStart,value] of Object.entries(old)){
-    next[staffingWeekKey(addDays(weekStart,deltaDays))]=Number(value)||0;
+    next[staffingWeekKey(workDelta===null?addDays(weekStart,deltaDays):timelineShiftDate(weekStart,workDelta,'start'))]=Number(value)||0;
   }
   ep[key]=next;
-  moveOsDays(ep,department,deltaDays);
+  moveOsDays(ep,department,deltaDays,workDelta);
 }
 function epStaffingVolumeMax(ep,department,start,weeks){
   const values=[epTargetForExactDepartment(ep,department)];
@@ -8845,8 +8899,8 @@ function clampChildrenToDepartment(projectId,department,newStart,newEnd){
 function barHtml(a, lane, start, rangeEnd, pxPerDay, over, bookingHits=[]){
   const clippedStart=a.start<start?start:a.start;
   const clippedEnd=a.end>rangeEnd?rangeEnd:a.end;
-  const left=timelineLeftPx(start,clippedStart,pxPerDay)+2;
-  const width=Math.max(18,timelineWidthPx(clippedStart,clippedEnd,pxPerDay)-4);
+  const {left,width}=timelineBarGeometry(start,clippedStart,clippedEnd,pxPerDay);
+  if(!width)return '';
   const pr=project(a.projectId);
   const p=person(a.personId);
   const artistRoleClass=roleClass(p?.role||'');
@@ -8901,9 +8955,7 @@ function freeLineHtml(p,start,rangeEnd,pxPerDay,topPx){
   return freeSegmentsForUnassignedPerson(p,start,rangeEnd).map(seg=>{
     const span=timelineWidthPx(seg.start,seg.end,pxPerDay);
     if(span<=0)return '';
-    const inset=Math.min(3,span/4);
-    const left=Math.max(0,timelineLeftPx(start,seg.start,pxPerDay))+inset;
-    const width=Math.max(0,span-inset*2);
+    const {left,width}=timelineBarGeometry(start,seg.start,seg.end,pxPerDay);
     return `<div class="free-line"
       title="FREE · No project booking · ${seg.start} → ${seg.end}"
       style="left:${left}px;top:${topPx}px;width:${width}px">
@@ -8920,8 +8972,8 @@ function employmentBarHtml(p,start,rangeEnd,pxPerDay,topPx){
   if(!windowEnd || !overlaps(windowStart,windowEnd,start,rangeEnd)) return '';
   const clippedStart=windowStart<start?start:windowStart;
   const clippedEnd=windowEnd>rangeEnd?rangeEnd:windowEnd;
-  const left=timelineLeftPx(start,clippedStart,pxPerDay)+2;
-  const width=Math.max(18,timelineWidthPx(clippedStart,clippedEnd,pxPerDay)-4);
+  const {left,width}=timelineBarGeometry(start,clippedStart,clippedEnd,pxPerDay);
+  if(!width)return '';
   return `<div class="employment-bar status-${e.status}"
     title="EMPLOYMENT · ${employmentStatusLabel(p)} · ${employmentLabel(p)}"
     style="left:${left}px;top:${topPx}px;width:${width}px">
@@ -8961,7 +9013,8 @@ function contractBarHtml(p,start,rangeEnd,pxPerDay,topPx,info=fcContinuity(p)){
   const c=info.contract||info.suggested,suggested=!info.contract;
   if(!c||!overlaps(c.start,c.end,start,rangeEnd))return '';
   const clippedStart=c.start<start?start:c.start,clippedEnd=c.end>rangeEnd?rangeEnd:c.end;
-  const left=timelineLeftPx(start,clippedStart,pxPerDay)+2,width=Math.max(1,timelineWidthPx(clippedStart,clippedEnd,pxPerDay)-4);
+  const {left,width}=timelineBarGeometry(start,clippedStart,clippedEnd,pxPerDay);
+  if(!width)return '';
   const title=suggested?'Suggested contract only (not saved): '+fcSuggestedText(info):'Contract '+c.start+' → '+c.end+' · Confirmed booked FTE-days '+fmt(info.booked)+' / '+info.days+' · '+info.gapDays+' unbooked working days · Suggested from all bookings: '+fcSuggestedText(info);
   const label=suggested?'SUGGESTED · '+c.start+' → '+c.end:'CONTRACT'+(info.pct!==null?' · '+info.pct+'% booked':'');
   return `<div class="contract-bar ${suggested?'fc-suggested':'fc-actual'}" title="${esc(title)}" style="left:${left}px;top:${topPx}px;width:${width}px"><span>${esc(label)}</span></div>`+fcGapHtml(info.gaps,start,rangeEnd,pxPerDay,topPx);
@@ -8969,7 +9022,8 @@ function contractBarHtml(p,start,rangeEnd,pxPerDay,topPx,info=fcContinuity(p)){
 function fcGapHtml(gaps,start,rangeEnd,pxPerDay,topPx){
   return gaps.filter(g=>overlaps(g.start,g.end,start,rangeEnd)).map(g=>{
     const a=g.start<start?start:g.start,b=g.end>rangeEnd?rangeEnd:g.end;
-    const x=timelineLeftPx(start,a,pxPerDay)+2,w=Math.max(1,timelineWidthPx(a,b,pxPerDay)-4);
+    const {left:x,width:w}=timelineBarGeometry(start,a,b,pxPerDay);
+    if(!w)return '';
     return `<div class="fc-gap${g.forecast?' fc-gap-forecast':''}" title="${esc(g.forecast?'Tentative only · no confirmed booking':'No confirmed booking')} · ${g.start} → ${g.end} · ${g.days} working day(s)" style="left:${x}px;top:${topPx}px;width:${w}px">${g.forecast?'TENTATIVE':'GAP'}</div>`;
   }).join('');
 
@@ -8977,8 +9031,8 @@ function fcGapHtml(gaps,start,rangeEnd,pxPerDay,topPx){
 function leaveBarHtml(l,start,rangeEnd,pxPerDay,topPx){
   const clippedStart=l.start<start?start:l.start;
   const clippedEnd=l.end>rangeEnd?rangeEnd:l.end;
-  const left=timelineLeftPx(start,clippedStart,pxPerDay)+2;
-  const width=Math.max(18,timelineWidthPx(clippedStart,clippedEnd,pxPerDay)-4);
+  const {left,width}=timelineBarGeometry(start,clippedStart,clippedEnd,pxPerDay);
+  if(!width)return '';
   return `<div class="leave-bar" data-leave-bar="${l.id}"
     title="${esc(l.type)} · ${l.start} → ${l.end}${l.note?` · ${esc(l.note)}`:''} · double-click to edit"
     style="left:${left}px;top:${topPx}px;width:${width}px">
@@ -9014,8 +9068,7 @@ function peopleBookingLanes(assigns,start,rangeEnd,pxPerDay){
   const lanes=[];
   for(const a of sorted){
     const cs=a.start<start?start:a.start,ce=a.end>rangeEnd?rangeEnd:a.end;
-    const left=timelineLeftPx(start,cs,pxPerDay)+2;
-    const right=left+Math.max(18,timelineWidthPx(cs,ce,pxPerDay)-4);
+    const {left,right}=timelineBarGeometry(start,cs,ce,pxPerDay);
     let lane=0;
     while(lanes[lane]&&(lanes[lane].end>=cs||lanes[lane].right>left))lane++;
     lanes[lane]={end:ce,right};
@@ -9025,7 +9078,8 @@ function peopleBookingLanes(assigns,start,rangeEnd,pxPerDay){
 }
 function peopleContextBookingHtml(a,lane,start,rangeEnd,pxPerDay,hits){
   const cs=a.start<start?start:a.start,ce=a.end>rangeEnd?rangeEnd:a.end;
-  const left=timelineLeftPx(start,cs,pxPerDay)+2,width=Math.max(18,timelineWidthPx(cs,ce,pxPerDay)-4);
+  const {left,width}=timelineBarGeometry(start,cs,ce,pxPerDay);
+  if(!width)return '';
   const tentative=isTentativeProject(project(a.projectId));
   const name=(tentative?'~ ':'')+(project(a.projectId)?.name||'Project')+' · '+(episode(a.episodeId)?.name||'General');
   // Context copies are intentionally display-only. The original booking stays
@@ -9569,9 +9623,8 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
     const pVisible=overlaps(pr.start,pr.end,start,rangeEnd);
     const pClipStart=pr.start<start?start:pr.start;
     const pClipEnd=pr.end>rangeEnd?rangeEnd:pr.end;
-    const pLeft=pVisible?timelineLeftPx(start,pClipStart,pxPerDay)+2:0;
-    const pWidth=pVisible?Math.max(22,timelineWidthPx(pClipStart,pClipEnd,pxPerDay)-4):0;
-    const projectBar=pVisible?`<div class="project-bar ${tentative?'tentative':archived?'archived':''}" data-project-bar="${pr.id}"
+    const {left:pLeft,width:pWidth}=pVisible?timelineBarGeometry(start,pClipStart,pClipEnd,pxPerDay):{left:0,width:0};
+    const projectBar=pVisible&&pWidth>0?`<div class="project-bar ${tentative?'tentative':archived?'archived':''}" data-project-bar="${pr.id}"
       title="${esc(pr.name)} | ${projectStatusLabel(pr)} | ${pr.start} → ${pr.end}"
       style="left:${pLeft}px;width:${pWidth}px;background:${esc(projectColor(pr))}">
       <span class="project-resize-handle left" data-project-resize="start"></span>
@@ -9621,9 +9674,8 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
         const epVisible=overlaps(ep.start,ep.end,start,rangeEnd);
         const epClipStart=ep.start<start?start:ep.start;
         const epClipEnd=ep.end>rangeEnd?rangeEnd:ep.end;
-        const epLeft=epVisible?timelineLeftPx(start,epClipStart,pxPerDay)+2:0;
-        const epWidth=epVisible?Math.max(18,timelineWidthPx(epClipStart,epClipEnd,pxPerDay)-4):0;
-        const epBar=epVisible?`<div class="episode-bar ${selectedEpisodeCopyId===ep.id?'ep-copy-selected':''}" data-episode-bar="${ep.id}" data-episode-select="${ep.id}"
+        const {left:epLeft,width:epWidth}=epVisible?timelineBarGeometry(start,epClipStart,epClipEnd,pxPerDay):{left:0,width:0};
+        const epBar=epVisible&&epWidth>0?`<div class="episode-bar ${selectedEpisodeCopyId===ep.id?'ep-copy-selected':''}" data-episode-bar="${ep.id}" data-episode-select="${ep.id}"
           title="${esc(ep.name)} | ${ep.start} → ${ep.end}"
           style="left:${epLeft}px;width:${epWidth}px">
           <span class="episode-resize-handle left" data-episode-resize="start"></span>
@@ -10741,7 +10793,7 @@ function ensureMacroPlan(pr){
   }
   pr.macroPlan160=result;
 }
-// V215: vendor allocation is a reversible overlay, never a macro-plan write.
+// V217: vendor allocation is a reversible overlay, never a macro-plan write.
 function basePlanDay(pr,dept,date){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
   return {total:Number(p.target[date])||0,os:Number(p.os[date])||0,names:[]};
@@ -10772,13 +10824,13 @@ function writePlanRange(pr,dept,os,from,to,value){
   if(value&&days.length)projectViewExpandProject(pr,days[0],days.at(-1));
   return days.length;
 }
-function moveOsDays(ep,d,delta){
+function moveOsDays(ep,d,delta,workDelta=null){
   if(!delta||!ep.osPlan?.[d])return;
-  ep.osPlan[d]=Object.fromEntries(Object.entries(ep.osPlan[d]).map(([dt,v])=>[addDays(dt,delta),v]));
+  ep.osPlan[d]=Object.fromEntries(Object.entries(ep.osPlan[d]).map(([dt,v])=>[workDelta===null?addDays(dt,delta):timelineShiftDate(dt,workDelta,'start'),v]));
 }
-function shiftPlanCells(pr,dept,delta){
+function shiftPlanCells(pr,dept,delta,workDelta=null){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
-  for(const kind of ['target','os'])p[kind]=Object.fromEntries(Object.entries(p[kind]).map(([d,v])=>[addDays(d,delta),v]));
+  for(const kind of ['target','os'])p[kind]=Object.fromEntries(Object.entries(p[kind]).map(([d,v])=>[workDelta===null?addDays(d,delta):timelineShiftDate(d,workDelta,'start'),v]));
 }
 // V182: one derived source of department dates, for both plan bars and Squad.
  // Keep genuine gaps, treating Friday-to-Monday as consecutive working days.
@@ -10832,8 +10884,8 @@ function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew){
     const s=macroDepartmentSchedule(pr,dept),label=dept==='Animation'?'Anim':dept;
     const bars=s.ranges.filter(r=>overlaps(r.start,r.end,start,rangeEnd)).map(r=>{
       const from=r.start<start?start:r.start,to=r.end>rangeEnd?rangeEnd:r.end;
-      const left=timelineLeftPx(start,from,pxPerDay)+1;
-      const width=Math.max(2,timelineWidthPx(from,to,pxPerDay)-2);
+      const {left,width}=timelineBarGeometry(start,from,to,pxPerDay);
+      if(!width)return '';
       return `<div class="macro-dept-plan-bar" data-plan-start="${r.start}" data-plan-end="${r.end}" title="${esc(label+' plan · '+macroPlanDateText(r)+' · Edit in Heat Map')}" style="left:${left}px;width:${width}px">${label} plan</div>`;
     }).join('');
     const short=s.start?dateLabel(s.start)+'–'+dateLabel(s.end):'No plan';
@@ -11206,13 +11258,13 @@ function renderGlobalTodayIndicator(start,rangeEnd,todayStr,pxPerDay){
     todayIndicatorResizeObserver.disconnect();
     todayIndicatorResizeObserver=null;
   }
-  if(todayStr<start || todayStr>rangeEnd) return;
+  if(todayStr<start || todayStr>rangeEnd || !isWorkingDay(todayStr)) return;
   // Frame the whole current-day column instead of drawing a line through numbers.
   const x=timelineLeftPx(start,todayStr,pxPerDay);
   const line=document.createElement('div');
   line.className='global-today-line';
   line.style.left=`calc(var(--leftw) + ${x}px)`;
-  line.style.width=`${Math.max(6,pxPerDay)}px`;
+  line.style.width=`${pxPerDay}px`;
   line.setAttribute('aria-hidden','true');
   const marker=document.createElement('span');
   marker.className='global-today-marker';
@@ -11361,11 +11413,11 @@ function render(){
     })
     .join('');
   const todayStr=today();
-  const todayVisible=todayStr>=start && todayStr<=rangeEnd;
+  const todayVisible=todayStr>=start && todayStr<=rangeEnd && isWorkingDay(todayStr);
   const pxPerDay=geometry.day;
   const dayBadge=$('#dayModeBadge');
   if(dayBadge){
-    dayBadge.textContent=dayDetailMode()?'Day detail · Mon–Fri only':'Weekly detail';
+    dayBadge.textContent=dayDetailMode()?'Day detail · Mon–Fri only':'Weekly detail · Mon–Fri';
     dayBadge.classList.toggle('active',dayDetailMode());
   }
   $('#projectViewBtn').classList.toggle('active',currentView==='project');
@@ -12570,13 +12622,7 @@ function milestoneDateFromLanePointer(lane,clientX){
   const pxPerDay=timelineDayWidth();
   let x=Math.max(0,Math.min(rect.width-1,clientX-rect.left));
   let units=Math.floor(x/pxPerDay);
-  let date=dayDetailMode()
-    ? addWorkingDays(timelineStart,units)
-    : addDays(timelineStart,units);
-  if(dayDetailMode() && !isWorkingDay(date)){
-    date=nextWorkingDate(date);
-  }
-  return date;
+  return addWorkingDays(timelineStart,units);
 }
 $('#closeMilestoneModalBtn').addEventListener('click',closeMilestoneModal);
 milestoneModal.addEventListener('click',e=>{
@@ -12889,7 +12935,123 @@ $('#gantt').addEventListener('dblclick',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && leaveModal.classList.contains('show')) closeLeaveModal();
 });
-// V215: add a next booking to the same artist, never move the original.
+// V217: read-only risk review. Daily Heat Map figures and confirmed bookings
+// are shared with existing views; never write staffing, booking or contract values.
+const riskTabs=[
+  {key:'shortage',title:'Headcount shortage',hint:'Project / department gaps',color:'danger'},
+  {key:'overbook',title:'Overbooked',hint:'Artists above 1 FTE',color:'danger'},
+  {key:'idle',title:'Upcoming idle',hint:'Artists with ≥ 5 free workdays',color:'warn'},
+  {key:'contract',title:'Contracts expiring',hint:'Known OS end dates in range',color:'warn'}
+];
+let riskTab='shortage',riskData=null;
+function riskBuild(start,end,dept='all'){
+  const depts=dept==='all'?['Layout','Animation']:[dept],result={shortage:[],overbook:[],idle:[],contract:[]};
+  const model=hmBuildModel([{start,end,kind:'month'}]);
+  const days=[...model.days.values()];
+  const ps=model.projects.filter(isAssignableProject);
+  for(const pr of ps)for(const d of depts){
+    let first=null,last=null,peak=0,peakDate='',peakPlan=0,peakActual=0,n=0,firstPlan=0,firstActual=0;
+    for(const day of days){
+      const r=day.rows.get(pr.id),plan=Number(r?.[d])||0,actual=Number(r?.[d+'Actual'])||0,gap=Math.max(0,plan-actual);
+      if(gap<=.000001)continue;
+      if(!first){first=day.d;firstPlan=plan;firstActual=actual;}
+      last=day.d;n++;
+      if(gap>peak){peak=gap;peakDate=day.d;peakPlan=plan;peakActual=actual;}
+    }
+    if(first)result.shortage.push({id:pr.id,name:pr.name,dept:d,first,last,n,peak,peakDate,peakPlan,peakActual,firstPlan,firstActual});
+  }
+  const confirmed=new Set(ps.map(pr=>pr.id)),byPerson=new Map();
+  for(const a of state.assignments)if(confirmed.has(a.projectId)&&Number(a.fte)>0&&overlaps(a.start,a.end,start,end)){
+    if(!byPerson.has(a.personId))byPerson.set(a.personId,[]);
+    byPerson.get(a.personId).push(a);
+  }
+  for(const p of state.people){
+    const d=personDepartment(p);if(!depts.includes(d)||(!counted(p)&&!isFreelance(p)))continue;
+    const bookings=byPerson.get(p.id)||[],leaves=leavesForPerson(p.id);
+    const over={id:p.id,name:p.name,dept:d,first:null,last:null,n:0,peak:0,projects:new Set()};
+    const contract=personContract(p),canIdle=!isFreelance(p)||!!contract?.valid;
+    let run=null,idleRuns=[];
+    for(const day of days){
+      const date=day.d,active=bookings.filter(a=>a.start<=date&&date<=a.end),load=active.reduce((n,a)=>n+Number(a.fte),0);
+      if(load>1.000001){
+        if(!over.first)over.first=date;
+        over.last=date;over.n++;over.peak=Math.max(over.peak,load);
+        for(const a of active)over.projects.add(project(a.projectId)?.name||'Unknown');
+      }
+      const free=canIdle&&personCapacityActiveOnDate(p,date)&&load<=.000001&&!leaves.some(l=>l.start<=date&&date<=l.end);
+      if(free){
+        if(!run)run={first:date,last:date,n:0};
+        run.last=date;run.n++;
+      }else if(run){idleRuns.push(run);run=null;}
+    }
+    if(run)idleRuns.push(run);
+    if(over.first)result.overbook.push({...over,projects:[...over.projects]});
+    const qualifying=idleRuns.filter(r=>r.n>=5);
+    if(qualifying.length){
+      const first=qualifying[0],peak=Math.max(...qualifying.map(r=>r.n));
+      result.idle.push({id:p.id,name:p.name,dept:d,...first,peak,runs:qualifying.length});
+    }
+    if(isFreelance(p)&&contract?.end&&tmDate(contract.end)&&contract.end>=start&&contract.end<=end&&contractDatesOrdered(contract)){
+      result.contract.push({id:p.id,name:p.name,dept:d,first:contract.end,last:contract.end,days:daysBetween(start,contract.end),pending:!contract.valid});
+    }
+  }
+  for(const items of Object.values(result))items.sort((a,b)=>a.first.localeCompare(b.first)||(b.peak||0)-(a.peak||0)||String(a.name).localeCompare(String(b.name))||a.dept.localeCompare(b.dept));
+  return result;
+}
+function riskRender(){
+  const start=tmDate($('#riskStart').value)?$('#riskStart').value:today(),range=Number($('#riskRange').value)||30,end=addDays(start,range-1);
+  $('#riskStart').value=start;
+  const dept=ghRole==='HOD'?$('#riskDepartment').value:ghRole;
+  $('#riskDepartment').value=dept;$('#riskDepartment').disabled=ghRole!=='HOD';
+  riskData=riskBuild(start,end,dept==='all'?'all':dept);
+  $('#riskContext').textContent=start+' → '+end+' · Confirmed projects only · Daily HC, working days Mon–Fri · '+(scenario?'Current scenario':'Current planner data')+' · Existing view filters ignored';
+  riskRenderList();
+}
+function riskRenderList(){
+  if(!riskData)return;
+  $('#riskCards').innerHTML=riskTabs.map(t=>`<button type="button" class="risk-card risk-${riskData[t.key].length?t.color:'zero'}" data-risk-tab="${t.key}" aria-pressed="${riskTab===t.key}"><span>${t.title}</span><strong>${riskData[t.key].length}</strong><small>${t.hint}</small></button>`).join('');
+  const items=riskData[riskTab],tab=riskTabs.find(t=>t.key===riskTab),rows=items.map((r,i)=>{
+    const detail=riskTab==='shortage'?`Peak gap ${hmNum(r.peak)} HC · ${hmNum(r.peakActual)} / ${hmNum(r.peakPlan)} booked on ${r.peakDate}`:riskTab==='overbook'?`Peak ${fmt(r.peak)} FTE · ${r.projects.join(', ')}`:riskTab==='idle'?`First free block ${r.n} workdays · longest ${r.peak}d`:`Ends in ${r.days} calendar day${r.days===1?'':'s'} from range start${r.pending?' · Start date pending':''}`;
+    const sub=riskTab==='shortage'||riskTab==='overbook'?`${r.n} affected workday${r.n===1?'':'s'}`:riskTab==='idle'?`${r.runs} free block${r.runs===1?'':'s'} ≥ 5 days`:'Contract end';
+    return `<div class="risk-row"><div><b>${esc(r.name)}</b><small>${esc(r.dept)}</small></div><div class="risk-date">${r.first}${r.last!==r.first?' → '+r.last:''}<small>${esc(sub)}</small></div><div class="risk-detail">${esc(detail)}</div><button class="btn" type="button" data-risk-index="${i}">${riskTab==='shortage'?'Heat Map':'People'} →</button></div>`;
+  }).join('');
+  $('#riskDetails').innerHTML=`<div class="risk-list-head"><strong>${tab.title}</strong><span>${items.length} result${items.length===1?'':'s'}</span></div><div class="risk-list">${rows||'<div class="risk-empty">No matching risks in this range.</div>'}</div>`;
+}
+function riskOpen(){
+  if(!hmInlineClose(true))return;
+  if(!$('#riskStart').value)$('#riskStart').value=today();
+  if(!['30','60','90'].includes($('#riskRange').value))$('#riskRange').value='30';
+  if(!['all','Layout','Animation'].includes($('#riskDepartment').value))$('#riskDepartment').value=ghRole==='HOD'?'all':ghRole;
+  riskRender();if(!$('#riskDialog').open)$('#riskDialog').showModal();
+}
+function riskNavigate(r,kind){
+  if(!r||!hmInlineClose(true))return;
+  if(ghRole!=='HOD'&&r.dept!==ghRole)return;
+  $('#riskDialog').close();
+  if(kind==='shortage'){
+    currentView='heatmap';hmDepartment=r.dept;hmProjectScope='confirmed';hmCollapsedProjects.delete(String(r.id));hmInlineSelection='';hmMoveEnabled=false;
+    hmChangeScale('day',r.first);
+    requestAnimationFrame(()=>{
+      const hit=[...document.querySelectorAll('[data-hm-project][data-hm-dept][data-hm-start]')].find(b=>String(b.dataset.hmProject)===String(r.id)&&b.dataset.hmDept===r.dept&&b.dataset.hmStart===r.first);
+      const target=hit||document.querySelector('[data-hm-collapse="'+r.id+'"]');
+      if(target){target.scrollIntoView({block:'center',inline:'nearest'});const td=target.closest('td');td?.classList.add('risk-focus-cell');setTimeout(()=>td?.classList.remove('risk-focus-cell'),3000);}
+    });
+  }else{
+    currentView='people';departmentFilter=r.dept;peopleGroupByProject=false;
+    projectFilterIds=new Set();episodeFilterIds=new Set();artistFilterIds=new Set([r.id]);
+    collapsedPeopleDepartments.delete(r.dept);
+    $('#startWeek').value=monday(r.first);$('#weeksCount').value='8';render();
+    $('#ganttScroll').scrollLeft=0;$('#ganttScroll').scrollTop=0;
+  }
+}
+$('#riskOpen').addEventListener('click',riskOpen);
+$('#riskClose').addEventListener('click',()=>$('#riskDialog').close());
+$('#riskToday').addEventListener('click',()=>{$('#riskStart').value=today();riskRender();});
+$('#riskRefresh').addEventListener('click',riskRender);
+for(const id of ['#riskStart','#riskRange','#riskDepartment'])$(id).addEventListener('change',riskRender);
+$('#riskCards').addEventListener('click',e=>{const b=e.target.closest('[data-risk-tab]');if(b&&riskTabs.some(t=>t.key===b.dataset.riskTab)){riskTab=b.dataset.riskTab;riskRenderList();}});
+$('#riskDetails').addEventListener('click',e=>{const b=e.target.closest('[data-risk-index]');if(b)riskNavigate(riskData?.[riskTab]?.[Number(b.dataset.riskIndex)],riskTab);});
+// V217: add a next booking to the same artist, never move the original.
 let fcSourceId=null,fcOptions=[];
 // Read-only suggestions. Use unique booked heads and the effective department
 // plan (including vendor relief), not EP plan totals or visible filters.
@@ -14396,7 +14558,7 @@ function moveEpDeptResize(e){
   const delta=Math.round((e.clientX-s.startX)/s.pxPerDay);
   let ns=s.originalStart,ne=s.originalEnd;
   if(s.side==='start'){
-    ns=timelineShiftDate(s.originalStart,delta);
+    ns=timelineShiftDate(s.originalStart,delta,'start');
     if(currentView!=='project'&&ns<ep.start)ns=ep.start;
     if(ns>ne)ns=ne;
   }else{
@@ -14406,8 +14568,8 @@ function moveEpDeptResize(e){
   }
   s.previewStart=ns;s.previewEnd=ne;
   const timelineStart=monday($('#startWeek').value||today());
-  s.bar.style.left=`${timelineLeftPx(timelineStart,ns,s.pxPerDay)+2}px`;
-  s.bar.style.width=`${Math.max(12,timelineWidthPx(ns,ne,s.pxPerDay)-4)}px`;
+  s.bar.style.left=`${timelineLeftPx(timelineStart,ns,s.pxPerDay)}px`;
+  s.bar.style.width=`${timelineWidthPx(ns,ne,s.pxPerDay)}px`;
   const label=s.bar.querySelector('.ep-department-bar-label');
   if(label)label.textContent=`${s.department} · ${ns} → ${ne}`;
 }
@@ -14456,23 +14618,23 @@ function moveEpDeptDrag(e){
   s.currentDelta=delta;
   s.bar.style.transform=`translateX(${delta*s.pxPerDay}px)`;
   const label=s.bar.querySelector('.ep-department-bar-label');
-  if(label)label.textContent=`${s.department} · ${timelineShiftDate(s.originalStart,delta)} → ${timelineShiftDate(s.originalEnd,delta)}`;
+  if(label)label.textContent=`${s.department} · ${timelineShiftDate(s.originalStart,delta,'start')} → ${timelineShiftDate(s.originalEnd,delta)}`;
 }
 function endEpDeptDrag(e){
   if(!epDeptDragState||e.pointerId!==epDeptDragState.pointerId)return;
   const s=epDeptDragState,ep=episode(s.episodeId);
   if(ep&&s.currentDelta!==0){
-    const ns=timelineShiftDate(s.originalStart,s.currentDelta);
+    const ns=timelineShiftDate(s.originalStart,s.currentDelta,'start');
     const ne=timelineShiftDate(s.originalEnd,s.currentDelta);
     const calendarDelta=daysBetween(s.originalStart,ns);
     setEpDepartmentSpan(ep,s.department,ns,ne);
     if(currentView==='project')projectViewExpandEpisode(ep,ns,ne);
-    shiftEpStaffingProfile(ep,s.department,calendarDelta);
-    shiftEpDepartmentMilestones(ep,s.department,calendarDelta);
+    shiftEpStaffingProfile(ep,s.department,calendarDelta,s.currentDelta);
+    shiftEpDepartmentMilestones(ep,s.department,calendarDelta,s.currentDelta);
     for(const snap of s.children){
       const a=state.assignments.find(x=>x.id===snap.id);
       if(a){
-        a.start=timelineShiftDate(snap.start,s.currentDelta);
+        a.start=timelineShiftDate(snap.start,s.currentDelta,'start');
         a.end=timelineShiftDate(snap.end,s.currentDelta);
       }
     }
@@ -14535,7 +14697,7 @@ function moveDepartmentResize(e){
   let ns=s.originalStart;
   let ne=s.originalEnd;
   if(s.side==='start'){
-    ns=timelineShiftDate(s.originalStart,delta);
+    ns=timelineShiftDate(s.originalStart,delta,'start');
     // Department may never leave its parent Project.
     if(ns<pr.start) ns=pr.start;
     if(ns>ne) ns=ne;
@@ -14547,8 +14709,8 @@ function moveDepartmentResize(e){
   s.previewStart=ns;
   s.previewEnd=ne;
   const timelineStart=monday($('#startWeek').value||today());
-  const left=timelineLeftPx(timelineStart,ns,s.pxPerDay)+2;
-  const width=Math.max(12,timelineWidthPx(ns,ne,s.pxPerDay)-4);
+  const left=timelineLeftPx(timelineStart,ns,s.pxPerDay);
+  const width=timelineWidthPx(ns,ne,s.pxPerDay);
   s.bar.style.left=`${left}px`;
   s.bar.style.width=`${width}px`;
   const label=s.bar.querySelector('.department-bar-label');
@@ -14647,7 +14809,7 @@ function moveDepartmentDrag(e){
   if(delta<minDelta) delta=minDelta;
   if(delta>maxDelta) delta=maxDelta;
   s.currentDelta=delta;
-  const ns=timelineShiftDate(s.originalStart,delta);
+  const ns=timelineShiftDate(s.originalStart,delta,'start');
   const ne=timelineShiftDate(s.originalEnd,delta);
   s.bar.style.transform=`translateX(${delta*s.pxPerDay}px)`;
   const label=s.bar.querySelector('.department-bar-label');
@@ -14660,16 +14822,16 @@ function endDepartmentDrag(e){
   const s=departmentDragState;
   const pr=project(s.projectId);
   if(pr && s.currentDelta!==0){
-    const ns=timelineShiftDate(s.originalStart,s.currentDelta);
+    const ns=timelineShiftDate(s.originalStart,s.currentDelta,'start');
     const ne=timelineShiftDate(s.originalEnd,s.currentDelta);
     const calendarDelta=daysBetween(s.originalStart,ns);
     setDepartmentSpan(pr,s.department,ns,ne);
-    shiftDepartmentStaffingProfile(pr,s.department,calendarDelta);
+    shiftDepartmentStaffingProfile(pr,s.department,calendarDelta,s.currentDelta);
     // Move every child assignment in this department by the same working-day delta.
     for(const snap of s.childSnapshot){
       const a=state.assignments.find(x=>x.id===snap.id);
       if(a){
-        a.start=timelineShiftDate(snap.start,s.currentDelta);
+        a.start=timelineShiftDate(snap.start,s.currentDelta,'start');
         a.end=timelineShiftDate(snap.end,s.currentDelta);
       }
     }
@@ -14790,7 +14952,7 @@ function moveEpisodeResize(e){
   const delta=Math.round((e.clientX-s.startX)/s.pxPerDay);
   let ns=s.originalStart,ne=s.originalEnd;
   if(s.side==='start'){
-    ns=timelineShiftDate(s.originalStart,delta);
+    ns=timelineShiftDate(s.originalStart,delta,'start');
     if(currentView!=='project'&&ns<pr.start)ns=pr.start;
     if(ns>ne)ns=ne;
   }else{
@@ -14800,8 +14962,8 @@ function moveEpisodeResize(e){
   }
   s.previewStart=ns;s.previewEnd=ne;
   const timelineStart=monday($('#startWeek').value||today());
-  s.bar.style.left=`${timelineLeftPx(timelineStart,ns,s.pxPerDay)+2}px`;
-  s.bar.style.width=`${Math.max(18,timelineWidthPx(ns,ne,s.pxPerDay)-4)}px`;
+  s.bar.style.left=`${timelineLeftPx(timelineStart,ns,s.pxPerDay)}px`;
+  s.bar.style.width=`${timelineWidthPx(ns,ne,s.pxPerDay)}px`;
   const label=s.bar.querySelector('.episode-bar-label');
   if(label)label.textContent=`${ep.name} · ${ns} → ${ne}`;
 }
@@ -14853,13 +15015,13 @@ function moveEpisodeDrag(e){
   s.currentDelta=delta;
   s.bar.style.transform=`translateX(${delta*s.pxPerDay}px)`;
   const label=s.bar.querySelector('.episode-bar-label');
-  if(label)label.textContent=`${ep.name} · ${timelineShiftDate(s.originalStart,delta)} → ${timelineShiftDate(s.originalEnd,delta)}`;
+  if(label)label.textContent=`${ep.name} · ${timelineShiftDate(s.originalStart,delta,'start')} → ${timelineShiftDate(s.originalEnd,delta)}`;
 }
 function endEpisodeDrag(e){
   if(!episodeDragState||e.pointerId!==episodeDragState.pointerId)return;
   const s=episodeDragState,ep=episode(s.episodeId);
   if(ep&&s.currentDelta!==0){
-    const newStart=timelineShiftDate(s.originalStart,s.currentDelta);
+    const newStart=timelineShiftDate(s.originalStart,s.currentDelta,'start');
     const newEnd=timelineShiftDate(s.originalEnd,s.currentDelta);
     const calendarDelta=daysBetween(s.originalStart,newStart);
     ep.start=newStart;
@@ -14867,16 +15029,16 @@ function endEpisodeDrag(e){
     for(const d of ['Layout','Animation']){
       const keys=epDepartmentSpanKeys(d);
       if(ep[keys.startKey]&&ep[keys.endKey]){
-        ep[keys.startKey]=timelineShiftDate(ep[keys.startKey],s.currentDelta);
+        ep[keys.startKey]=timelineShiftDate(ep[keys.startKey],s.currentDelta,'start');
         ep[keys.endKey]=timelineShiftDate(ep[keys.endKey],s.currentDelta);
       }
-      shiftEpStaffingProfile(ep,d,calendarDelta);
-      shiftEpDepartmentMilestones(ep,d,calendarDelta);
+      shiftEpStaffingProfile(ep,d,calendarDelta,s.currentDelta);
+      shiftEpDepartmentMilestones(ep,d,calendarDelta,s.currentDelta);
     }
     for(const snap of s.children){
       const a=state.assignments.find(x=>x.id===snap.id);
       if(a){
-        a.start=timelineShiftDate(snap.start,s.currentDelta);
+        a.start=timelineShiftDate(snap.start,s.currentDelta,'start');
         a.end=timelineShiftDate(snap.end,s.currentDelta);
       }
     }
@@ -14953,7 +15115,7 @@ function moveProjectResize(e){
   let ns=projectResizeState.originalStart;
   let ne=projectResizeState.originalEnd;
   if(projectResizeState.side==='start'){
-    ns=timelineShiftDate(projectResizeState.originalStart,delta);
+    ns=timelineShiftDate(projectResizeState.originalStart,delta,'start');
     if(ns>ne) ns=ne;
   }else{
     ne=timelineShiftDate(projectResizeState.originalEnd,delta);
@@ -14962,8 +15124,8 @@ function moveProjectResize(e){
   projectResizeState.previewStart=ns;
   projectResizeState.previewEnd=ne;
   const timelineStart=monday($('#startWeek').value||today());
-  const left=timelineLeftPx(timelineStart,ns,projectResizeState.pxPerDay)+2;
-  const width=Math.max(22,timelineWidthPx(ns,ne,projectResizeState.pxPerDay)-4);
+  const left=timelineLeftPx(timelineStart,ns,projectResizeState.pxPerDay);
+  const width=timelineWidthPx(ns,ne,projectResizeState.pxPerDay);
   projectResizeState.bar.style.left=`${left}px`;
   projectResizeState.bar.style.width=`${width}px`;
   const tip=projectResizeState.bar.querySelector('.drag-tip');
@@ -15049,46 +15211,46 @@ function moveProjectDrag(e){
   projectDragState.currentDelta=delta;
   projectDragState.bar.style.transform=`translateX(${delta*projectDragState.pxPerDay}px)`;
   const tip=projectDragState.bar.querySelector('.drag-tip');
-  if(tip) tip.textContent=`PROJECT ${timelineShiftDate(projectDragState.originalStart,delta)} → ${timelineShiftDate(projectDragState.originalEnd,delta)}`;
+  if(tip) tip.textContent=`PROJECT ${timelineShiftDate(projectDragState.originalStart,delta,'start')} → ${timelineShiftDate(projectDragState.originalEnd,delta)}`;
 }
 function endProjectDrag(e){
   if(!projectDragState || e.pointerId!==projectDragState.pointerId) return;
   const {projectId,originalStart,originalEnd,childSnapshot,currentDelta,bar}=projectDragState;
   const pr=project(projectId);
   if(pr && currentDelta!==0){
-    const newStart=timelineShiftDate(originalStart,currentDelta);
+    const newStart=timelineShiftDate(originalStart,currentDelta,'start');
     const newEnd=timelineShiftDate(originalEnd,currentDelta);
     const calendarDelta=daysBetween(originalStart,newStart);
     pr.start=newStart;
     pr.end=newEnd;
     // Move every EP hierarchy with the parent Project.
     for(const ep of episodesForProject(projectId)){
-      ep.start=timelineShiftDate(ep.start,currentDelta);
+      ep.start=timelineShiftDate(ep.start,currentDelta,'start');
       ep.end=timelineShiftDate(ep.end,currentDelta);
       for(const department of ['Layout','Animation']){
         const keys=epDepartmentSpanKeys(department);
         if(ep[keys.startKey] && ep[keys.endKey]){
-          ep[keys.startKey]=timelineShiftDate(ep[keys.startKey],currentDelta);
+          ep[keys.startKey]=timelineShiftDate(ep[keys.startKey],currentDelta,'start');
           ep[keys.endKey]=timelineShiftDate(ep[keys.endKey],currentDelta);
         }
-        shiftEpStaffingProfile(ep,department,calendarDelta);
-        shiftEpDepartmentMilestones(ep,department,calendarDelta);
+        shiftEpStaffingProfile(ep,department,calendarDelta,currentDelta);
+        shiftEpDepartmentMilestones(ep,department,calendarDelta,currentDelta);
       }
     }
-    for(const dept of ['Layout','Animation'])shiftPlanCells(pr,dept,calendarDelta);
+    for(const dept of ['Layout','Animation'])shiftPlanCells(pr,dept,calendarDelta,currentDelta);
     // Move legacy project-level department data too.
     for(const department of ['Layout','Animation']){
       const keys=departmentSpanKeys(department);
       if(pr[keys.startKey] && pr[keys.endKey]){
-        pr[keys.startKey]=timelineShiftDate(pr[keys.startKey],currentDelta);
+        pr[keys.startKey]=timelineShiftDate(pr[keys.startKey],currentDelta,'start');
         pr[keys.endKey]=timelineShiftDate(pr[keys.endKey],currentDelta);
       }
-      shiftDepartmentStaffingProfile(pr,department,calendarDelta);
+      shiftDepartmentStaffingProfile(pr,department,calendarDelta,currentDelta);
     }
     for(const snap of childSnapshot){
       const a=state.assignments.find(x=>x.id===snap.id);
       if(a){
-        a.start=timelineShiftDate(snap.start,currentDelta);
+        a.start=timelineShiftDate(snap.start,currentDelta,'start');
         a.end=timelineShiftDate(snap.end,currentDelta);
       }
     }
@@ -15150,7 +15312,7 @@ function moveResize(e){
   let ns=resizeState.originalStart;
   let ne=resizeState.originalEnd;
   if(resizeState.side==='start'){
-    ns=timelineShiftDate(resizeState.originalStart,delta);
+    ns=timelineShiftDate(resizeState.originalStart,delta,'start');
     if(ns>ne) ns=ne;
   }else{
     ne=timelineShiftDate(resizeState.originalEnd,delta);
@@ -15163,8 +15325,8 @@ function moveResize(e){
     if(ne>bounds.end) ne=bounds.end;
   }
   const timelineStart=monday($('#startWeek').value||today());
-  const left=timelineLeftPx(timelineStart,ns,resizeState.pxPerDay)+2;
-  const width=Math.max(18,timelineWidthPx(ns,ne,resizeState.pxPerDay)-4);
+  const left=timelineLeftPx(timelineStart,ns,resizeState.pxPerDay);
+  const width=timelineWidthPx(ns,ne,resizeState.pxPerDay);
   resizeState.bar.style.left=`${left}px`;
   resizeState.bar.style.width=`${width}px`;
   const tip=resizeState.bar.querySelector('.drag-tip');
@@ -15358,7 +15520,7 @@ function moveBarDrag(e){
     Math.round(rawDelta)
   );
   dragState.currentDelta=deltaDays;
-  const newStart=timelineShiftDate(dragState.originalStart,deltaDays);
+  const newStart=timelineShiftDate(dragState.originalStart,deltaDays,'start');
   const newEnd=timelineShiftDate(dragState.originalEnd,deltaDays);
   dragState.bar.style.transform=`translateX(${deltaDays*dragState.pxPerDay}px)`;
   const tip=dragState.bar.querySelector('.drag-tip');
@@ -15384,7 +15546,7 @@ function endBarDrag(e){
       if(status) status.textContent=`Moved ${p?.name||'Artist'}: ${oldProject?.name||''} → ${newProject?.name||''}`;
     }
   }else if(a && dragState.currentDelta!==0){
-    let ns=timelineShiftDate(dragState.originalStart,dragState.currentDelta);
+    let ns=timelineShiftDate(dragState.originalStart,dragState.currentDelta,'start');
     let ne=timelineShiftDate(dragState.originalEnd,dragState.currentDelta);
     const bounds=assignmentParentBounds(a);
     if(bounds){
@@ -17087,7 +17249,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V215 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V217 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
