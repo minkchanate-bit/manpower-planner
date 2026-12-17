@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v196 – EP-Safe Squad Confirmation</title>
+<title>Weekly Gantt Manpower Planner v197 – Booking HC and Capacity Warnings</title>
 
 <style>
 :root{
@@ -5614,6 +5614,9 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .sq-placeholder-badge{font-size:10px;color:#f3d18a;font-weight:600;white-space:nowrap}
 </style>
+<style>
+.macro-capacity-mark{color:#f4c76b;font-size:10px;margin-left:3px;line-height:1;flex:none}
+</style>
 </head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
@@ -5621,7 +5624,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V196 · GitHub collaboration</h3>
+<h3 id="ghTitle">V197 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5750,7 +5753,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V196</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V197</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -5821,7 +5824,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
             <div id="projectDensityTools" class="project-density-tools" hidden>
               <label for="projectDepth">Show</label>
               <select id="projectDepth" title="Expand hierarchy to this level"><option value="projects">Projects</option><option value="episodes" selected>Episodes</option><option value="departments">Departments</option><option value="artists">Artists</option><option value="custom" disabled>Custom</option></select>
-              <span class="pv-week-legend" title="Project and department plan: Actual / Plan HC. Red frame = total or department / OS split over bid. EP rows: booked HC only.">Actual / Plan</span>
+              <span class="pv-week-legend" title="Actual = distinct booked artists, even outside contract or on leave. Red frame = over bid. Amber warning = capacity / leave conflict. EP rows: booked HC only.">Actual / Plan</span>
             </div>
             <button id="fitHeightBtn" class="btn active" type="button" title="Automatically fit the chart to the screen" aria-pressed="true">↕ Fit Height</button>
             <div id="scenarioBar" hidden><strong>Scenario · not saved</strong><button type="button" class="btn primary" id="keepScenario">Use plan</button><button type="button" class="btn" id="dropScenario">Discard</button></div>
@@ -9410,6 +9413,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
       const depts=departmentsToShow(),values=depts.map(d=>planWeek(pr,d,ws));
       const target=values.reduce((a,b)=>a+b.total,0),ids=bookedCrew(ws,addDays(ws,4),depts),actual=ids.size,gap=target-actual;
       const bidWarnings=depts.map(d=>projectDeptBidData(pr,d,ws,bookedCrew)).filter(x=>x.over);
+      const capacityTip=bookingIssueText(bookedCrew.issues(ws,addDays(ws,4),depts));
       const bidWarningTip=bidWarnings.length?' · Department over bid: '+bidWarnings.map(x=>x.tip).join(' | '):'';
       const marked=values.some(v=>v.manual);
       const label=depts.map((d,i)=>d+' '+values[i].total+' (OS '+values[i].os+')').join(' · ');
@@ -9423,7 +9427,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
           const ids=bookedCrew(date,date,depts);
           const target=depts.reduce((n,d)=>n+hmWholeHeads(planDay(pr,d,date).total),0);
           const bids=depts.map(d=>projectDeptBidData(pr,d,date,bookedCrew,true)).filter(x=>x.over);
-          return {date,actual:ids.size,target,ids,bids};
+          return {date,actual:ids.size,target,ids,bids,issues:bookingIssueText(bookedCrew.issues(date,date,depts))};
 
 
 
@@ -9434,10 +9438,10 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
 
         });
         return `<div class="project-week-cell day-capacity-cell">
-          <div class="capacity-day-grid project">${days.map(d=>`<div class="capacity-day-cell ${dailyGapClass(d.target,d.actual)}${d.bids.length?' project-bid-over':''}" title="${d.date} · Actual Used ${d.actual} / Plan ${d.target} HC · ${esc(crewNames(d.ids)+(d.bids.length?' · Department over bid: '+d.bids.map(x=>x.tip).join(' | '):''))}"><b>${d.actual}/${d.target}</b></div>`).join('')}</div>
+          <div class="capacity-day-grid project">${days.map(d=>`<div class="capacity-day-cell ${dailyGapClass(d.target,d.actual)}${d.bids.length?' project-bid-over':''}" title="${d.date} · Actual Used ${d.actual} / Plan ${d.target} HC · ${esc(crewNames(d.ids)+(d.issues?' · '+d.issues:'')+(d.bids.length?' · Department over bid: '+d.bids.map(x=>x.tip).join(' | '):''))}"><b>${d.actual}/${d.target}</b></div>`).join('')}</div>
         </div>`;
       }
-      return `<div class="project-week-cell ${cls}${bidWarnings.length?' project-bid-over':''}" data-plan-project="${pr.id}" data-plan-week="${ws}" title="Actual Used ${actual} / Plan ${target} HC · ${esc(crewNames(ids))} · ${label}${marked?' · Project total set in Heat Map; EP breakdown preserved':''}${esc(bidWarningTip)}">
+      return `<div class="project-week-cell ${cls}${bidWarnings.length?' project-bid-over':''}" data-plan-project="${pr.id}" data-plan-week="${ws}" title="Actual Used ${actual} / Plan ${target} HC · ${esc(crewNames(ids))} · ${label}${marked?' · Project total set in Heat Map; EP breakdown preserved':''}${esc(bidWarningTip+(capacityTip?' · '+capacityTip:''))}">
         <div class="pv-short-week">${target===0&&actual===0?'<span>—</span>':`<b>${actual} / ${target}${marked?'<i class="plan-mark">•</i>':''}</b><span>${txt}</span>`}</div>
         <div class="active-people">${actual} / ${target} HC</div><div class="assigned">${label}</div><div class="gap">${txt}</div>
       </div>`;
@@ -10327,6 +10331,8 @@ function hmPairCell(pr,b,track,depts){
   const tipLines=[pr.name+' · '+label+' · '+b.start+(b.start===b.end?'':' → '+b.end),
     'Actual '+actual+' / Plan '+plan+' · '+statusLabel];
   if(names)tipLines.push(names);
+  const issues=bookingIssueText(heatmapBookingIssues(r,collapsed?depts:[dept],kind||'all'));
+  if(issues)tipLines.push(issues);
   if(b.kind==='month')tipLines.push('Distinct artists / peak plan for the month');
   if(collapsed)tipLines.push('Expand for department details');
   if(inhouse)tipLines.push('In-house = Total − OS (minimum 0) · calculated');
@@ -10432,11 +10438,13 @@ function hmWholeHeads(n){return Math.max(0,Math.ceil((Number(n)||0)-.000001));}
 function hmProjectPeriod(pr,days,r){
   const peak=fn=>Math.max(0,...days.map(day=>Number(fn(day.rows.get(pr.id)))||0));
   const unique=(dept,os)=>new Set(days.flatMap(day=>[...(day.rows.get(pr.id).named?.[dept]?.[os?'os':'internal']||[])]));
-  r.named={};
+  r.named={};r.bookingIssues={};
   for(const dept of ['Layout','Animation']){
     r[dept]=hmWholeHeads(peak(x=>x[dept]));
     r[dept+'OS']=r[dept+'OSPlan']=hmWholeHeads(peak(x=>x[dept+'OSPlan']));
     const sets=r.named[dept]={internal:unique(dept,false),os:unique(dept,true)};
+    const issues=r.bookingIssues[dept]=new Map();
+    for(const day of days)for(const [id,flags] of day.rows.get(pr.id).bookingIssues?.[dept]||[])mergeBookingIssue(issues,id,flags);
     r[dept+'OSBooked']=sets.os.size;
     r[dept+'Actual']=sets.internal.size+sets.os.size;
     r[dept+'OSGap']=Math.max(0,r[dept+'OSPlan']-sets.os.size);
@@ -10620,13 +10628,14 @@ function projectDeptBidData(pr,dept,start,crew,daily=false){
   const over=total.actual>total.plan||internal.actual>internal.plan||os.actual>os.plan;
   const label=dept==='Animation'?'Anim':'Layout';
   const describe=p=>p.actual+'/'+p.plan+(p.actual>p.plan?' (+'+(p.actual-p.plan)+' over bid)':'');
-  const tip=label+' · '+start+(daily?'':' → '+end)+' · Actual / Plan: '+describe(total)+'\nIn-house '+describe(internal)+' · OS '+describe(os)+(ids.size?'\n'+crewNames(ids):'');
-  return {total,internal,os,over,tip};
+  const issues=bookingIssueText(crew.issues?.(start,end,[dept]));
+  const tip=label+' · '+start+(daily?'':' → '+end)+' · Actual / Plan: '+describe(total)+'\nIn-house '+describe(internal)+' · OS '+describe(os)+(ids.size?'\n'+crewNames(ids):'')+(issues?'\n'+issues:'');
+  return {total,internal,os,over,tip,issues};
 }
 function projectDeptBidCell(pr,dept,start,crew,daily){
   const pair=projectDeptBidData(pr,dept,start,crew,daily),{actual,plan}=pair.total;
   const status=hmPairStatus(actual,plan),splitOver=pair.over&&status!=='over';
-  return `<div class="macro-bid-cell bid-${status}${pair.over?' bid-over':''}" title="${esc(pair.tip)}" aria-label="${esc(pair.tip)}"><b>${actual||plan?actual+' / '+plan:'–'}</b>${splitOver?'<span class="macro-bid-mark">!</span>':''}</div>`;
+  return `<div class="macro-bid-cell bid-${status}${pair.over?' bid-over':''}" title="${esc(pair.tip)}" aria-label="${esc(pair.tip)}"><b>${actual||plan?actual+' / '+plan:'–'}</b>${splitOver?'<span class="macro-bid-mark">!</span>':''}${pair.issues?'<span class="macro-capacity-mark" aria-hidden="true">⚠</span>':''}</div>`;
 }
 function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew){
   return departmentsToShow().map(dept=>{
@@ -10649,12 +10658,34 @@ function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew){
 function planBounds(pr){
   ensureMacroPlan(pr);return Object.values(pr.macroPlan160).flatMap(p=>Object.values(p).flatMap(m=>Object.keys(m).filter(d=>m[d]>0).map(d=>({start:d,end:d}))));
 }
-// The common inclusion rule for the Heat Map and the Project booking index.
-// No headcount, approved profile, department span or unbooked roster slot can supply a name.
+// Actual HC is the distinct named booking headcount, not available capacity.
+// Contract/employment and leave violations are warnings; no booking is hidden.
 function isUsedOn(a,p,date){
   return !!p && Number(a.fte)>0 && a.start<=date && date<=a.end &&
-    (counted(p)||isFreelance(p)) && isWorkingDay(date) &&
-    personCapacityActiveOnDate(p,date) && !leaveForPersonOnDate(p.id,date);
+    (counted(p)||isFreelance(p)) && isWorkingDay(date);
+}
+function bookingIssueFlags(p,date){
+  return (!personCapacityActiveOnDate(p,date)?1:0)|(leaveForPersonOnDate(p.id,date)?2:0);
+}
+function mergeBookingIssue(map,id,flags){
+  if(flags)map.set(id,(map.get(id)||0)|flags);
+}
+function bookingIssueText(issues){
+  if(!issues?.size)return '';
+  const result=[];
+  for(const [flag,label] of [[1,'Booked outside contract / employment'],[2,'Booked on leave']]){
+    const ids=[...issues].filter(([,mask])=>mask&flag).map(([id])=>id);
+    if(ids.length)result.push('⚠ '+label+': '+crewNames(ids));
+  }
+  return result.join(' · ');
+}
+function heatmapBookingIssues(row,depts,kind='all'){
+  const result=new Map();
+  for(const dept of depts)for(const [id,mask] of row.bookingIssues?.[dept]||[]){
+    if(kind==='os'&&!isFreelance(person(id))||kind==='internal'&&isFreelance(person(id)))continue;
+    mergeBookingIssue(result,id,mask);
+  }
+  return result;
 }
 function crewNames(ids){
   return [...ids].map(id=>person(id)?.name||String(id)).sort((a,b)=>String(a).localeCompare(String(b))).join(', ');
@@ -10672,18 +10703,21 @@ function projectUsedIndex(pr,first,last){
     for(let d=a.start>first?a.start:first;d<=last&&d<=a.end;d=addDays(d,1)){
       if(!isUsedOn(a,p,d))continue;
       if(!rows.has(d))rows.set(d,[]);
-      rows.get(d).push({dept,ep:a.episodeId,id:p.id});
+      rows.get(d).push({dept,ep:a.episodeId,id:p.id,issue:bookingIssueFlags(p,d)});
     }
   }
-  return (start,end,depts,ep=null)=>{
-    const ids=new Set();
-    for(let day=start;day<=end;day=addDays(day,1)){
-      for(const rec of rows.get(day)||[]){
-        if((ep===null||rec.ep===ep)&&depts.includes(rec.dept))ids.add(rec.id);
-      }
+  const visit=(start,end,depts,ep,fn)=>{
+    for(let day=start;day<=end;day=addDays(day,1))for(const rec of rows.get(day)||[]){
+      if((ep===null||rec.ep===ep)&&depts.includes(rec.dept))fn(rec);
     }
-    return ids;
   };
+  const crew=(start,end,depts,ep=null)=>{
+    const ids=new Set();visit(start,end,depts,ep,rec=>ids.add(rec.id));return ids;
+  };
+  crew.issues=(start,end,depts,ep=null)=>{
+    const result=new Map();visit(start,end,depts,ep,rec=>mergeBookingIssue(result,rec.id,rec.issue));return result;
+  };
+  return crew;
 }
 function weeklyActual(pr,ws,depts){
   const last=addDays(ws,4);
@@ -10695,7 +10729,8 @@ function usedCell(crew,ep,depts,ws,span,deptRow=false){
     const start=addDays(ws,j),end=daily?start:addDays(ws,4);
     const ids=crew(start,end,depts,ep.id);
     const inRange=span&&overlaps(span.start,span.end,start,end);
-    const tip=label+' · '+start+' · '+ids.size+' booked'+(ids.size?' · '+crewNames(ids):'');
+    const issues=bookingIssueText(crew.issues?.(start,end,depts,ep.id));
+    const tip=label+' · '+start+' · '+ids.size+' booked'+(ids.size?' · '+crewNames(ids):'')+(issues?' · '+issues:'');
     return '<span class="used-count'+(ids.size?' has-crew':'')+'" title="'+esc(tip)+'">'+(ids.size||inRange?ids.size:'–')+'</span>';
   }).join('');
   return '<div class="'+(deptRow?'ep-department-week-cell':'episode-week-cell')+' used-cell"><div class="pv-short-week used-values'+(daily?' used-days':'')+'">'+entries+'</div></div>';
@@ -10744,6 +10779,8 @@ function hmBuildModel(periods){
       const r=rows.get(a.projectId);
       r.named??={};r.named[dept]??={internal:new Set(),os:new Set()};
       r.named[dept][isFreelance(p)?'os':'internal'].add(p.id);
+      const flags=bookingIssueFlags(p,d);
+      if(flags){r.bookingIssues??={};r.bookingIssues[dept]??=new Map();mergeBookingIssue(r.bookingIssues[dept],p.id,flags);}
     }
     for(const r of rows.values())for(const dept of ['Layout','Animation']){
       const sets=r.named?.[dept];
@@ -16665,7 +16702,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V196 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V197 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
