@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v205 – Scope-linked Heat Map Balance</title>
+<title>Weekly Gantt Manpower Planner v208 – OS on Hand Visible</title>
 
 <style>
 :root{
@@ -5335,6 +5335,11 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #gantt td.hm-pair.plan-empty{--pair-bg:#131b26;--pair-text:#51647b}
 #gantt td.hm-pair.pair-over{box-shadow:inset 0 0 0 2px #ef4444!important}
 </style><style>
+/* Explicit two-line roster counts at every zoom and density. */
+#gantt .hm-multiscale .hm-onhand-row:not(.hm-resource-collapsed) > td{height:max(23px,calc(30px * var(--hm-z)))!important;padding-block:1px!important;vertical-align:middle}
+#gantt .hm-onhand-cell .hm-onhand-number{display:block!important;line-height:1.1;white-space:nowrap}
+#gantt .hm-onhand-cell .hm-os-plan{display:block!important;color:#8edcd9!important;font-weight:800;font-size:max(7px,calc(8px * var(--hm-z)));line-height:1.1;white-space:nowrap}
+#gantt .hm-onhand-cell .hm-os-plan.hm-os-zero{color:#7e93a8!important}
 /* Marker lanes appear only on marked department rows, with narrow transparent frames. */
 #hmScaleToolbar #tmAdd.active{background:#bba7f9;color:#1a1230;border-color:#bba7f9}
 #tmToggle[aria-pressed="false"]{color:#8a99ad}
@@ -5615,7 +5620,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V205 · GitHub collaboration</h3>
+<h3 id="ghTitle">V208 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5744,7 +5749,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V205</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V208</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -10900,8 +10905,11 @@ function renderCapacityHeatMapView(model){
   const rosterRows=rosterCollapsed?hiddenResourceRow('roster','Artists on hand','hm-onhand-row'):depts.map((dept,i)=>{
     const label=dept==='Layout'?'Layout':'Anim',k=dept==='Layout'?'layout':'anim';
     return `<tr class="hm-onhand-row hm-resource-row" data-hm-resource="roster"><td class="hm-section-label">${i===0?resourceToggle('roster','Artists on hand'):''}</td><td class="hm-track-label" title="${dept}">${label}</td>${metadata()}${buckets.map(b=>{
-      const v=b.mean[k+'OnHand']||0,tip=(b.kind==='month'?'Average ':'')+'In-house roster · '+dept+' · '+hmNum(v)+' '+hmPeriodUnit(b)+' | Planned OS coverage: '+hmNum(b.mean[k+(confirmedScope?'Confirmed':'')+'Os']||0);
-      return `<td class="hm-onhand-cell ${hmIsCurrent(b)?'hm-current-week':''}" title="${esc(tip)}">${hmHeadcount(v)}</td>`;
+      const v=b.mean[k+'OnHand']||0,scope=confirmedScope?'Confirmed':'',os=b.mean[k+scope+'Os']||0,bookedOS=b.mean[k+scope+'BookedOS']||0;
+      const tip=[(b.kind==='month'?'Average ':'')+'In-house roster · '+dept+' · '+hmNum(v)+' '+hmPeriodUnit(b),
+        (confirmedScope?'Confirmed Only':'Forecast')+' · Planned OS coverage: '+hmNum(os)+' (not contracted capacity)',
+        (b.kind==='month'?'Average daily':'Distinct')+' OS artists booked: '+hmNum(bookedOS)].join(' | ');
+      return `<td class="hm-onhand-cell ${hmIsCurrent(b)?'hm-current-week':''}" title="${esc(tip)}"><span class="hm-onhand-number">${hmHeadcount(v)}</span><span class="hm-os-plan${os>0?'':' hm-os-zero'}">+${hmNum(os)} OS</span></td>`;
     }).join('')}</tr>`;
   }).join('');
   const projectRows=hmScopedProjects(projects).map(pr=>{
@@ -16775,7 +16783,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V205 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V208 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
