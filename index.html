@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v199 – Simple Team Dashboard</title>
+<title>Weekly Gantt Manpower Planner v200 – Artist Pool Preferences</title>
 
 <style>
 :root{
@@ -5590,6 +5590,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 #personForm .modal-grid{grid-template-columns:minmax(160px,1.3fr) repeat(3,minmax(120px,1fr))}
 #personForm .modal-grid>button{justify-self:start}
+.artist-pool-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px}.artist-pool-toolbar label{display:flex;align-items:center;gap:8px;font-size:12px}.artist-pool-toolbar select{min-width:145px}.artist-pool-toolbar .note{margin:0}.artist-pool-toolbar+.artist-pool-list{margin-top:8px}
 .artist-pool-group{display:flex;gap:10px;align-items:center;padding:9px 12px;background:#202c3c;color:#d5e2f4;border-block:1px solid #414f61;font-size:12px}
 .artist-pool-group.os{background:#2a2038;color:#eccef9}
 .artist-pool-group span{font-size:11px;color:#aab8c9}
@@ -5613,7 +5614,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V199 · GitHub collaboration</h3>
+<h3 id="ghTitle">V200 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5742,7 +5743,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V199</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V200</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6104,6 +6105,12 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
           <div id="personFormMsg" class="note person-form-msg"></div>
         </div>
       </form>
+      <div class="artist-pool-toolbar">
+        <label>Department <select id="artistPoolDepartmentFilter" aria-label="Filter Artist Pool by department">
+          <option value="all">All departments</option><option value="Animation">Animation</option><option value="Layout">Layout</option>
+        </select></label>
+        <span id="artistPoolCount" class="note" aria-live="polite"></span>
+      </div>
       <div id="artistPoolList" class="artist-pool-list"></div>
       <div class="note">การลบ Artist จะลบ Assignment ของคนนั้นออกจาก Planner ด้วย</div>
     </div>
@@ -7848,11 +7855,17 @@ function renderSelects(){
     renderAssignPicker();
   }
 }
+const artistPoolFilterKey='wg.artistPool.department';
+let artistPoolDepartmentFilter=cxRead(artistPoolFilterKey,'all');
+if(!['all','Animation','Layout'].includes(artistPoolDepartmentFilter))artistPoolDepartmentFilter='all';
 function renderArtistPool(){
   const list=$('#artistPoolList');
   if(!list) return;
-  if(!state.people.length){
-    list.innerHTML='<div class="artist-pool-empty">ยังไม่มี Artist ใน Pool</div>';
+  const visiblePeople=state.people.filter(p=>artistPoolDepartmentFilter==='all'||personDepartment(p)===artistPoolDepartmentFilter);
+  $('#artistPoolDepartmentFilter').value=artistPoolDepartmentFilter;
+  $('#artistPoolCount').textContent=visiblePeople.length+' / '+state.people.length+' artists';
+  if(!visiblePeople.length){
+    list.innerHTML='<div class="artist-pool-empty">'+(state.people.length?'No artists in this department.':'ยังไม่มี Artist ใน Pool')+'</div>';
     return;
   }
   const rowHtml=p=>{
@@ -7918,7 +7931,7 @@ function renderArtistPool(){
     </div>`;
   };
   list.innerHTML=[['In-house',false],['Outsource / Freelance',true]].map(([label,os])=>{
-    const people=state.people.filter(p=>isFreelance(p)===os).sort(artistPoolOrder);
+    const people=visiblePeople.filter(p=>isFreelance(p)===os).sort(artistPoolOrder);
     return '<div class="artist-pool-group'+(os?' os':'')+'"><strong>'+label+'</strong><span>'+people.length+' artists</span></div>'+people.map(rowHtml).join('');
   }).join('');
 }
@@ -12539,6 +12552,11 @@ function closeArtistPool(){
 }
 $('#openArtistPoolBtn').addEventListener('click',openArtistPool);
 $('#closeArtistPoolBtn').addEventListener('click',closeArtistPool);
+$('#artistPoolDepartmentFilter').addEventListener('change',e=>{
+  artistPoolDepartmentFilter=['Animation','Layout'].includes(e.target.value)?e.target.value:'all';
+  cxWrite(artistPoolFilterKey,artistPoolDepartmentFilter);
+  renderArtistPool();
+});
 artistPoolModal.addEventListener('click',e=>{
   if(e.target===artistPoolModal) closeArtistPool();
 });
@@ -13124,7 +13142,26 @@ function syncPersonCapacityFields(){
 $('#personType').addEventListener('change',syncPersonCapacityFields);
 $('#personRole').addEventListener('change',syncPersonCapacityFields);
 $('#personEmploymentStatus').addEventListener('change',syncPersonCapacityFields);
-syncPersonCapacityFields();
+// Local form preference only: never part of shared planner JSON.
+const artistCreatePrefsKey='wg.artistPool.createDefaults';
+const artistCreateFields=['personType','personRole','personDepartment','personEmploymentStatus','personEmploymentStart','personLastWorkingDay','personContractStart','personContractEnd'];
+function rememberArtistCreatePrefs(){
+  cxWrite(artistCreatePrefsKey,JSON.stringify(Object.fromEntries(artistCreateFields.map(id=>[id,$('#'+id).value]))));
+}
+function restoreArtistCreatePrefs(){
+  let prefs={};try{prefs=JSON.parse(cxRead(artistCreatePrefsKey,'{}'))||{};}catch{}
+  if(['inhouse','os'].includes(prefs.personType))$('#personType').value=prefs.personType;
+  // Enable the optional OS position before restoring its value.
+  syncPersonCapacityFields();
+  if(ARTIST_POSITIONS.includes(prefs.personRole)||(prefs.personRole===''&&$('#personType').value==='os'))$('#personRole').value=prefs.personRole;
+  if(['Animation','Layout'].includes(prefs.personDepartment))$('#personDepartment').value=prefs.personDepartment;
+  if(['active','leaving','inactive'].includes(prefs.personEmploymentStatus))$('#personEmploymentStatus').value=prefs.personEmploymentStatus;
+  for(const id of ['personEmploymentStart','personLastWorkingDay','personContractStart','personContractEnd']){
+    if(typeof prefs[id]==='string'&&(prefs[id]===''||/^\d{4}-\d{2}-\d{2}$/.test(prefs[id])))$('#'+id).value=prefs[id];
+  }
+  syncPersonCapacityFields();
+}
+restoreArtistCreatePrefs();
 document.addEventListener('change',e=>{
   const allBox=e.target.closest('[data-planner-filter-all]');
   if(allBox){
@@ -13338,15 +13375,14 @@ $('#personForm').addEventListener('submit',e=>{
     employmentStart:role==='Outsource'?'':employmentStart,
     lastWorkingDay:role==='Outsource'?'':(employmentStatus==='active'?'':lastWorkingDay)
   });
-  e.target.reset();
-  $('#personEmploymentStatus').value='active';
-  $('#personEmploymentStart').value=today();
-  $('#personLastWorkingDay').value='';
-  syncPersonCapacityFields();
-  msg.textContent='';
+  // Maintain all valid creation defaults; clear only the unique name.
+  rememberArtistCreatePrefs();
+  const added=state.people[state.people.length-1];
+  $('#personName').value='';
   renderSelects();
   renderArtistPool();
   render();
+  msg.textContent='Added '+added.name+(artistPoolDepartmentFilter!=='all'&&artistPoolDepartmentFilter!==personDepartment(added)?' · Outside current department filter':'');
   $('#personName').focus();
 });
 document.addEventListener('change',e=>{
@@ -16698,7 +16734,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V199 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V200 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
