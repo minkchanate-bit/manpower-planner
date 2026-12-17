@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v200 – Artist Pool Preferences</title>
+<title>Weekly Gantt Manpower Planner v201 – OS Booking Before Contract</title>
 
 <style>
 :root{
@@ -5614,7 +5614,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V200 · GitHub collaboration</h3>
+<h3 id="ghTitle">V201 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5743,7 +5743,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxAdd"></span>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V200</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V201</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6093,7 +6093,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
             </label>
           </div>
           <div id="personContractFields" class="person-contract-fields">
-            <div class="note" style="grid-column:1/-1">Dates optional · leave blank for an OS placeholder in Squad (no live booking).</div>
+            <div class="note" style="grid-column:1/-1">Contract dates optional · book OS artists now and enter contract dates later.</div>
             <label>Contract Start
               <input id="personContractStart" type="date">
             </label>
@@ -6946,19 +6946,8 @@ function normalizeState(data){
       : 'active';
     next.employmentStart=String(next.employmentStart||'');
     next.lastWorkingDay=String(next.lastWorkingDay||'');
-    // Backward compatibility for existing Outsource/Freelance records:
-    // derive an initial contract span from their saved assignments if dates are missing.
-    if(next.role==='Outsource' && (!next.contractStart || !next.contractEnd)){
-      const related=data.assignments.filter(a=>Number(a.personId)===Number(next.id));
-      if(related.length){
-        if(!next.contractStart){
-          next.contractStart=related.map(a=>a.start).filter(Boolean).sort()[0] || '';
-        }
-        if(!next.contractEnd){
-          next.contractEnd=related.map(a=>a.end).filter(Boolean).sort().at(-1) || '';
-        }
-      }
-    }
+    // Contract dates are independent of assignment dates. Preserve blank dates
+    // on import / Cloud Load; a booking must never invent a signed contract.
     return next;
   });
   data.projects=data.projects.map(pr=>({
@@ -7713,31 +7702,30 @@ function personContract(p){
 function contractLabel(p){
   const c=personContract(p);
   if(!c) return '';
-  return c.valid ? `${c.start} → ${c.end}` : (!c.start||!c.end?'Placeholder · dates pending':'Invalid contract dates');
+  return c.valid ? `${c.start} → ${c.end}` : (!c.start||!c.end?`${c.start||'TBD'} → ${c.end||'TBD'} · Contract pending`:'Invalid contract dates');
 }
-// Unscheduled OS may be placed in a roster but may not be allocated work.
+// Missing contract dates are not a booking restriction. Any known date
+// continues to constrain planning; reversed complete dates are invalid.
 function isOSPlaceholder(p){return isFreelance(p)&&(!p.contractStart||!p.contractEnd);}
+function contractDatesOrdered(c){return !!c&&(!c.start||!c.end||c.start<=c.end);}
 function personContractActiveOnDate(p,dateStr){
   if(!isFreelance(p)) return true;
   const c=personContract(p);
-  return !!(c?.valid && c.start<=dateStr && c.end>=dateStr);
+  return contractDatesOrdered(c)&&(!c.start||c.start<=dateStr)&&(!c.end||c.end>=dateStr);
 }
 function personContractCovers(p,start,end){
   if(!isFreelance(p)) return true;
-  const c=personContract(p);
-  return !!(c?.valid && start>=c.start && end<=c.end);
+  return !!(start&&end&&start<=end&&personContractActiveOnDate(p,start)&&personContractActiveOnDate(p,end));
 }
 function personContractOverlaps(p,start,end){
-  if(!isFreelance(p)) return true;
-  const c=personContract(p);
-  return !!(c?.valid && overlaps(c.start,c.end,start,end));
+  return contractBoundedRange(p,start,end).valid;
 }
 function contractBoundedRange(p,minDate,maxDate){
-  if(!isFreelance(p)) return {start:minDate,end:maxDate,valid:true};
+  if(!isFreelance(p)) return {start:minDate,end:maxDate,valid:maxDate>=minDate};
   const c=personContract(p);
-  if(!c?.valid) return {start:minDate,end:maxDate,valid:false};
-  const start=c.start>minDate?c.start:minDate;
-  const end=c.end<maxDate?c.end:maxDate;
+  if(!contractDatesOrdered(c)) return {start:minDate,end:maxDate,valid:false};
+  const start=c.start&&c.start>minDate?c.start:minDate;
+  const end=c.end&&c.end<maxDate?c.end:maxDate;
   return {start,end,valid:end>=start};
 }
 function personEmployment(p){
@@ -8001,10 +7989,13 @@ function dailyAvailabilityForPerson(personId,dateStr){
   const leave=leaveForPersonOnDate(personId,dateStr);
   const inContract=personContractActiveOnDate(p,dateStr);
   const inEmployment=personEmploymentActiveOnDate(p,dateStr);
-  const inCapacity=inContract && inEmployment;
+  const contractPending=isOSPlaceholder(p);
+  // Pending OS is plannable but not guaranteed spare capacity. Count booked
+  // load, not hypothetical free FTE across an unlimited contract window.
+  const inCapacity=inContract && inEmployment && (!contractPending||load>0);
   return {
     load,
-    free:(!inCapacity || leave) ? 0 : Math.max(0,1-load),
+    free:(!inCapacity || leave || contractPending) ? 0 : Math.max(0,1-load),
     over:Math.max(0,load-1),
     onLeave:!!leave,
     leave,
@@ -8013,7 +8004,8 @@ function dailyAvailabilityForPerson(personId,dateStr){
     inCapacity,
     outsideContract:!inContract,
     outsideEmployment:!inEmployment,
-    outsideCapacity:!inCapacity
+    contractPending,
+    outsideCapacity:!inContract||!inEmployment
   };
 }
 function compactFte(n){
@@ -8061,7 +8053,7 @@ function availabilityOverviewForDayDepartment(dateStr,department){
   const productionPeople=state.people.filter(
     p=>p.role!=='Head of' &&
       personDepartment(p)===department &&
-      personCapacityActiveOnDate(p,dateStr)
+      personCapacityActiveOnDate(p,dateStr) && (!isOSPlaceholder(p)||dailyLoadForPerson(p.id,dateStr)>0)
   );
   let availablePeople=0;
   let fullyFreePeople=0;
@@ -8094,7 +8086,7 @@ function availabilityOverviewForWeekDepartment(ws,department){
   const productionPeople=state.people.filter(
     p=>p.role!=='Head of' &&
       personDepartment(p)===department &&
-      personCapacityOverlaps(p,ws,weekEnd)
+      personCapacityOverlaps(p,ws,weekEnd) && (!isOSPlaceholder(p)||weekAvailabilityForPerson(p.id,ws).capacityDays>0)
   );
   let availablePeople=0;
   let fullyFreePeople=0;
@@ -8124,7 +8116,7 @@ function availabilityOverviewForWeekDepartment(ws,department){
 }
 function availabilityOverviewForDay(dateStr){
   const productionPeople=filteredPeople().filter(
-    p=>p.role!=='Head of' && personCapacityActiveOnDate(p,dateStr)
+    p=>p.role!=='Head of' && personCapacityActiveOnDate(p,dateStr) && (!isOSPlaceholder(p)||dailyLoadForPerson(p.id,dateStr)>0)
   );
   let availablePeople=0;
   let fullyFreePeople=0;
@@ -8172,7 +8164,7 @@ function availabilitySignal(info){
 function availabilityOverviewForWeek(ws){
   const weekEnd=addDays(ws,4);
   const productionPeople=filteredPeople().filter(
-    p=>p.role!=='Head of' && personCapacityOverlaps(p,ws,weekEnd)
+    p=>p.role!=='Head of' && personCapacityOverlaps(p,ws,weekEnd) && (!isOSPlaceholder(p)||weekAvailabilityForPerson(p.id,ws).capacityDays>0)
   );
   let availablePeople=0;
   let fullyFreePeople=0;
@@ -8785,7 +8777,7 @@ function barHtml(a, lane, start, rangeEnd, pxPerDay, over, bookingHits=[]){
   const capacityConflict=!!p && !personCapacityCovers(p,a.start,a.end);
   const capacityConflictClass=capacityConflict?'capacity-window-conflict'+(currentView==='project'?' project-capacity-warning':''):'';
   return `<div class="bar ${tentativeBooking?'tentative-booking':''} ${legacyRoleClass} ${artistRoleClass} ${overClass} ${overlapClass} ${selectedClass} ${capacityConflictClass} ${canEdit?'':'perm-readonly'} ${currentView==='people'&&canEdit?'project-transfer-ready':''}" data-assignment-id="${a.id}" data-perm-editable="${canEdit?'1':'0'}"
-    title="${tentativeBooking?'Tentative booking · Not counted in live capacity | ':''}${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} | ${a.start} → ${a.end} | ${fmt(a.fte)} FTE${otHours?` | OT ${fmt(otHours)}h (not counted in working hours)`:''}${capacityConflict?` | ⚠ Outside ${esc(capacityWindowReason(p))}`:''}${bookingHits.length?` | ⚠ Overlaps: ${esc(projectBookingOverlapText(bookingHits))}`:''}"
+    title="${tentativeBooking?'Tentative booking · Not counted in live capacity | ':''}${isOSPlaceholder(p)?'Contract dates pending | ':''}${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} | ${a.start} → ${a.end} | ${fmt(a.fte)} FTE${otHours?` | OT ${fmt(otHours)}h (not counted in working hours)`:''}${capacityConflict?` | ⚠ Outside ${esc(capacityWindowReason(p))}`:''}${bookingHits.length?` | ⚠ Overlaps: ${esc(projectBookingOverlapText(bookingHits))}`:''}"
     style="left:${left}px;top:${5+lane*21}px;width:${width}px">
     ${canEdit?'<span class="resize-handle left" data-resize-side="start" aria-label="Resize assignment start"></span>':''}
     <span class="bar-main-label"><span class="pv-bar-short">${tentativeBooking?'~ ':''}${fmt(a.fte)} FTE</span><span class="pv-bar-full">${tentativeBooking?'~ ':''}${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} · ${fmt(a.fte)}${Number(a.fte)===0?' FTE':''}</span></span>
@@ -8796,6 +8788,7 @@ function barHtml(a, lane, start, rangeEnd, pxPerDay, over, bookingHits=[]){
   </div>`;
 }
 function freeSegmentsForUnassignedPerson(p,start,rangeEnd){
+  if(isOSPlaceholder(p))return [];
   const bounded=capacityBoundedRange(p,start,rangeEnd);
   if(!bounded.valid) return [];
   let freeStart=bounded.start;
@@ -9282,14 +9275,14 @@ function renderAvailabilityGantt(start,weeks,rangeEnd){
           const dayCells=Array.from({length:5},(_,j)=>{
             const d=addDays(ws,j);
             const info=dailyAvailabilityForPerson(p.id,d);
-            const cls=info.outsideCapacity ? 'contract-off' : (info.onLeave ? 'leave' : availabilityClassFromLoad(info.load));
-            const main=info.outsideCapacity ? 'OUT' : (info.onLeave ? 'L' : (info.load>1 ? `-${compactFte(info.over)}` : compactFte(info.free)));
+            const cls=info.outsideCapacity || (info.contractPending&&!info.inCapacity) ? 'contract-off' : (info.onLeave ? 'leave' : info.contractPending&&info.load<=1?'full':availabilityClassFromLoad(info.load));
+            const main=info.outsideCapacity ? 'OUT' : (info.onLeave ? 'L' : (info.contractPending&&!info.inCapacity?'TBD':info.load>1 ? `-${compactFte(info.over)}` : compactFte(info.free)));
             const assignments=dailyAssignmentsForPerson(p.id,d);
             const projectNames=[...new Set(
               assignments.map(a=>project(a.projectId)?.name).filter(Boolean)
             )];
             return `<div class="availability-day ${cls}"
-              title="${d} · ${info.outsideEmployment?'OUTSIDE EMPLOYMENT · ':info.outsideContract?'OUTSIDE CONTRACT · ':''}${info.onLeave?`LEAVE: ${esc(info.leave?.type||'Leave')} · `:''}Free ${fmt(info.free)} FTE · Load ${fmt(info.load)} FTE${projectNames.length?` · ${projectNames.join(' / ')}`:''}">
+              title="${d} · ${info.contractPending?'CONTRACT PENDING · ':''}${info.outsideEmployment?'OUTSIDE EMPLOYMENT · ':info.outsideContract?'OUTSIDE CONTRACT · ':''}${info.onLeave?`LEAVE: ${esc(info.leave?.type||'Leave')} · `:''}Free ${fmt(info.free)} FTE · Load ${fmt(info.load)} FTE${projectNames.length?` · ${projectNames.join(' / ')}`:''}">
               <b>${main}</b>
             </div>`;
           }).join('');
@@ -9299,10 +9292,10 @@ function renderAvailabilityGantt(start,weeks,rangeEnd){
         }
         const info=weekAvailabilityForPerson(p.id,ws);
         const cls=info.capacityDays===0 ? 'na' : availabilityClassFromWeek(info);
-        const main=info.capacityDays===0 ? 'N/A' : (info.maxLoad>1 ? `-${fmt(info.maxLoad-1)}` : fmt(info.avgFree));
+        const main=info.capacityDays===0 ? (isOSPlaceholder(p)?'TBD':'N/A') : (info.maxLoad>1 ? `-${fmt(info.maxLoad-1)}` : fmt(info.avgFree));
         const projects=info.projects.length?info.projects.join(' / '):'No booking';
         return `<div class="availability-cell ${cls}"
-          title="${info.capacityDays===0?'Outside contract this week · ':''}Avg free ${fmt(info.avgFree)} FTE · Minimum free ${fmt(info.minFree)} FTE · Max load ${fmt(info.maxLoad)} FTE · Available ${info.capacityDays||0}/5 day(s) · Leave ${info.leaveDays||0} day(s) · ${esc(projects)}">
+          title="${isOSPlaceholder(p)?'Contract pending · ':info.capacityDays===0?'Outside contract this week · ':''}Avg free ${fmt(info.avgFree)} FTE · Minimum free ${fmt(info.minFree)} FTE · Max load ${fmt(info.maxLoad)} FTE · Available ${info.capacityDays||0}/5 day(s) · Leave ${info.leaveDays||0} day(s) · ${esc(projects)}">
           <div class="availability-main">${main}</div>
         </div>`;
       }).join('');
@@ -10049,7 +10042,7 @@ function hmRefreshArtists(){
 }
 function hmUpdateNewFields(){
   const os=$('#hmNewRole').value==='Outsource';
-  $('#hmNewStartLabel span').textContent=os?'Contract start':'Employment start';
+  $('#hmNewStartLabel span').textContent=os?'Contract start (optional)':'Employment start';
   $('#hmNewEndLabel').hidden=!os;
   $('#hmNewFteLabel').hidden=!$('#hmNewAssign').checked;
 }
@@ -10089,7 +10082,7 @@ function openHeatmapTargetEditor(pr,track,start,end){
   const weeks=hmEditWeeks();$('#hmBulkTarget').value=String(weeks.length?epDepartmentWeekTarget(selected,department,weeks[0],addDays(weeks[0],4)):0);
   $('#hmArtistSearch').value='';$('#hmAssignFte').value='1';$('#hmNewFte').value='1';$('#hmNewName').value='';
   $('#hmNewRole').innerHTML=(os?['Outsource']:['Supervisor','Lead','Senior','Mid','Junior']).map(r=>`<option value="${r}">${r==='Outsource'?'Freelance / Outsource':r}</option>`).join('');
-  $('#hmNewRole').value=os?'Outsource':'Mid';$('#hmNewStart').value=$('#hmEditStart').value;$('#hmNewEnd').value=$('#hmEditEnd').value;
+  $('#hmNewRole').value=os?'Outsource':'Mid';$('#hmNewStart').value=os?'':$('#hmEditStart').value;$('#hmNewEnd').value='';
   $('#hmNewAssign').checked=isAssignableProject(pr);$('#hmNewAssign').disabled=!isAssignableProject(pr);
   hmOsRefreshInput();hmSetAction(os?'osplan':'target');$('#hmEditor').showModal();
 }
@@ -10146,7 +10139,7 @@ $('#hmEditForm').addEventListener('submit',e=>{
     hmFinish(`${people.length} artist(s) assigned to ${ep.name} · ${hmNum(people.length*fte)} FTE`);return;
   }
   const name=$('#hmNewName').value.trim(),role=$('#hmNewRole').value,start=$('#hmNewStart').value,end=$('#hmNewEnd').value,os=ctx.os;
-  if(!name||!start||(os&&(!end||end<start))){msg.textContent='Enter a name and valid employment / contract dates.';return;}
+  if(!name||(!os&&!start)||(os&&start&&end&&end<start)){msg.textContent='Enter a name and valid dates (OS contract dates optional).';return;}
   if(state.people.some(p=>p.name.trim().toLowerCase()===name.toLowerCase())&&!confirm('An artist with this name already exists. Create another?'))return;
   const p={id:hmUniqueId(state.people),name,role,department:ctx.department,employmentStatus:'active',employmentStart:os?'':start,lastWorkingDay:'',contractStart:os?start:'',contractEnd:os?end:''};
   const assign=$('#hmNewAssign').checked,fte=Number($('#hmNewFte').value);
@@ -13440,10 +13433,6 @@ document.addEventListener('change',e=>{
       renderArtistPool();
       return;
     }
-    if((!start||!end)&&state.assignments.some(a=>a.personId===p.id&&Number(a.fte)>0)){
-      alert('This OS artist already has bookings. Keep both contract dates or remove the bookings before using a placeholder.');
-      renderArtistPool();return;
-    }
     p.contractStart=start;
     p.contractEnd=end;
     save();
@@ -15702,7 +15691,6 @@ function sqpRemovedBookings(pr,members=sqpMembers(pr)){
 // Planning readiness is separate from roster acceptance.
 function sqpAllocationWindow(pr,p,firstOnly=false){
  if(!p)return {reason:'Artist not found'};
- if(isOSPlaceholder(p))return {reason:'OS contract dates pending'};
  const ranges=sqpSyncRanges(pr,p);
  if(!ranges.length)return {reason:'No positive department plan in Heat Map'};
  const days=new Set();
@@ -15827,7 +15815,7 @@ function sqpPeak(pr,os=false){return planPeak(pr,squadDept,os);}
 function sqpSlotId(plan){let id='slot-'+uid();while(plan.members.some(m=>m.id===id))id+='x';return id;}
 function sqpMove(prId,pid,source=null,slot=null){const dest=project(Number(prId)),p=person(Number(pid));if(!dest||isArchivedProject(dest)||!p||personDepartment(p)!==squadDept)return;if(source!==null){const src=project(Number(source));if(!src||src.id===dest.id)return;const m=sqpMembers(src).find(x=>x.id===slot&&x.personId===p.id);if(!m)return;sqpExcludeSlot(src,slot);}const d=sqpEdit(dest);d.excluded=d.excluded.filter(id=>id!==p.id);d.members.push({id:sqpSlotId(d),personId:p.id});sqpSelected=null;sqpNotice=`${p.name} → ${dest.name} · draft · Confirm Squad to update Project View`;render();}
 function sqpRemove(prId,slot){const pr=project(Number(prId));if(!pr||!sqpMembers(pr).some(m=>m.id===slot))return;sqpExcludeSlot(pr,slot);sqpSelected=null;sqpNotice='Removal staged · Confirm Squad to update Project View.';render();}
-function sqpCard(p,pr,m,idx,actual,kind){const d=idx.get(p.id),conflicts=pr?d?.conflicts.get(pr.id)||[]:[],dup=kind!=='bench'&&conflicts.length>0,selected=sqpSelected?.p===p.id&&sqpSelected?.source===(pr?.id??null)&&sqpSelected?.slot===(m?.id??null);const pending=pr&&!actual?sqpPendingReason(pr,p):'';const detail=pending?'Pending booking · '+pending:isOSPlaceholder(p)&&!actual?'Placeholder · contract dates pending':kind==='bench'?(d?.count?`In ${d.count} squad slot(s)`:'Not in any squad'):(actual?`Booked · ${[...actual.episodes].join(', ')}`:'Roster only · no booking');return `<div class="sq-player ${kind} ${dup?'sq-duplicate':''} ${selected?'selected':''}" draggable="true" data-sqp-person="${p.id}" ${pr?`data-sqp-source="${pr.id}" data-sqp-slot="${esc(m.id)}"`:''} style="--sq-role:${squadColors[p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+artistRoleLabel(p)+' · '+detail+(pr?' · Date basis: '+sqpArtistRanges(pr,p.id,squadDept).basis:'')+(dup?' · Conflict: '+conflicts.join('; '):''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}${isFreelance(p)?'<small class="sq-os-position"> · '+esc(artistPosition(p)||'OS ?')+'</small>':''}${isOSPlaceholder(p)||pending?'<small class="sq-placeholder-badge"> · TBD</small>':''}</div><div class="sq-player-meta">${esc(artistRoleLabel(p))}</div><div class="sq-player-detail">${esc(detail)}</div>${dup?`<div class="sq-duplicate-label">OVERLAP / DUPLICATE</div>`:''}${pr?'<button type="button" class="sq-remove" data-sqp-remove="1" title="Remove from planned roster">×</button>':''}</div>`;}
+function sqpCard(p,pr,m,idx,actual,kind){const d=idx.get(p.id),conflicts=pr?d?.conflicts.get(pr.id)||[]:[],dup=kind!=='bench'&&conflicts.length>0,selected=sqpSelected?.p===p.id&&sqpSelected?.source===(pr?.id??null)&&sqpSelected?.slot===(m?.id??null);const pending=pr&&!actual?sqpPendingReason(pr,p):'';const detail=pending?'Pending booking · '+pending:isOSPlaceholder(p)&&!actual?'Contract dates pending · booking allowed':kind==='bench'?(d?.count?`In ${d.count} squad slot(s)`:'Not in any squad'):(actual?`Booked · ${[...actual.episodes].join(', ')}`:'Roster only · no booking');return `<div class="sq-player ${kind} ${dup?'sq-duplicate':''} ${selected?'selected':''}" draggable="true" data-sqp-person="${p.id}" ${pr?`data-sqp-source="${pr.id}" data-sqp-slot="${esc(m.id)}"`:''} style="--sq-role:${squadColors[p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+artistRoleLabel(p)+' · '+detail+(pr?' · Date basis: '+sqpArtistRanges(pr,p.id,squadDept).basis:'')+(dup?' · Conflict: '+conflicts.join('; '):''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}${isFreelance(p)?'<small class="sq-os-position"> · '+esc(artistPosition(p)||'OS ?')+'</small>':''}${isOSPlaceholder(p)||pending?'<small class="sq-placeholder-badge"> · '+(isOSPlaceholder(p)?'Contract TBD':'TBD')+'</small>':''}</div><div class="sq-player-meta">${esc(artistRoleLabel(p))}</div><div class="sq-player-detail">${esc(detail)}</div>${dup?`<div class="sq-duplicate-label">OVERLAP / DUPLICATE</div>`:''}${pr?'<button type="button" class="sq-remove" data-sqp-remove="1" title="Remove from planned roster">×</button>':''}</div>`;}
 function sqpProjectHtml(pr,idx){const plan=sqpPlan(pr),members=sqpMembers(pr),actual=sqpActual(pr),map=new Map(actual.map(x=>[x.personId,x])),unique=new Set(members.map(x=>x.personId)),dirty=Object.hasOwn(sqpStore(),sqpKey(pr)),status=sqpProjectStatus(pr),removed=sqpRemovedBookings(pr,members),missing=actual.filter(x=>!unique.has(x.personId));const roles=squadRoles.filter(r=>r!=='Head of'||members.some(x=>person(x.personId)?.role===r)||Number(plan.goals?.[r])>0);return `<article class="sq-project" data-sqp-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${unique.size}</b> named artists <span class="sq-project-confirm-status ${status.toLowerCase()}">${status==='Confirmed'?'✓ ':''}${status}</span></div><div class="sq-sub">Peak plan ${squadFmt(sqpPeak(pr))} FTE · OS peak ${squadFmt(sqpPeak(pr,true))} FTE · ${actual.length} ${isTentativeProject(pr)?'tentative booked':'booked'}${members.some(m=>!map.has(m.personId))?' · '+new Set(members.filter(m=>!map.has(m.personId)).map(m=>m.personId)).size+' unbooked':''}</div>${missing.length?`<div class="sq-sub" style="color:#efbe75">Outside roster: ${missing.length} booked artist(s): ${esc(missing.map(x=>person(x.personId)?.name).join(', '))}</div>`:''}<div class="sq-actions"><button class="btn primary sq-confirm-project" data-sqp-confirm-project="${pr.id}" ${status==='Confirmed'||(!unique.size&&!dirty&&!removed.length)?'disabled':''} title="Confirm this department squad independently of project status; tentative bookings stay tentative">${status==='Confirmed'?'✓ Confirmed':status==='Modified'?'Confirm changes':'Confirm Squad'}${removed.length?' · −'+new Set(removed.map(a=>a.personId)).size:''}</button><button class="btn" data-sqp-place="${pr.id}" ${sqpSelected?'':'disabled'}>+ Place selected</button><button class="btn" data-sqp-copy="${pr.id}">${cxDense()?"Copy":"Copy formation"}</button><button class="btn" data-sqp-paste="${pr.id}" ${sqpClipboard?'':'disabled'}>Paste</button><button class="btn" data-sqp-pull="${pr.id}">${cxDense()?"Use bookings":"Use actual roster"}</button></div></header><div class="sq-pitch">${roles.map(role=>{const rows=members.filter(m=>person(m.personId)?.role===role),goal=Math.max(0,Number(plan.goals?.[role]||0)),filled=new Set(rows.map(m=>m.personId)).size,empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label>Slots <input type="number" min="0" max="999" step="1" data-sqp-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${rows.map(m=>sqpCard(person(m.personId),pr,m,idx,map.get(m.personId),dirty?'draft':'actual')).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!rows.length&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
 function sqpSummary(){const ps=squadProjects(),idx=sqpIndex(ps);return [['Projects',ps.length,'whole project · '+squadDept],['Named artists',idx.size,'unique across squads'],['Roster conflicts',[...idx.values()].filter(x=>x.conflicts.size>0).length,'overlapping artist work dates or duplicate slots'],['Draft projects',sqpDirty().length,'review roster or allocation'],['Unassigned pool',squadPeople().filter(p=>!idx.has(p.id)).length,'no squad membership']];}
 function renderSqp(){const ps=squadProjects();if(squadFocus!=='all'&&!ps.some(p=>String(p.id)===squadFocus))squadFocus='all';const idx=sqpIndex(ps),duplicates=[...idx.values()].filter(x=>x.conflicts.size>0).length,dirty=sqpDirty(),bench=squadPeople().filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));return `<div class="sq-workspace sqp-name-only"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>PROJECT FORMATION · NO WEEK REQUIRED</span></div><button class="btn" data-sqp-scope="weekly">${cxDense()?"Weekly bookings":"Weekly bookings (optional)"}</button><label>Department <select id="sqpDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqpFocus"><option value="all">All squads</option>${ps.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><button class="btn" data-sqp-reset ${dirty.length?'':'disabled'}>Clear draft</button>${squadFocus==='all'?`<button class="btn primary" data-sqp-confirm-board ${sqpBulkCandidates().length?'':'disabled'} title="Confirm all pending squads in this department, including tentative projects; confirmed squads are not changed">Confirm All Squads (${sqpBulkCandidates().length})</button>`:''}</div><div class="sq-note ${sqpNotice?'cx-notice':''}">${esc(sqpNotice||(cxDense()?'':'Arrange artists · Confirm Squad on each project to publish.'))}<span>Whole project</span></div><div class="sq-duplicate-summary" ${duplicates?'':'hidden'}>⚠ ${duplicates} artist(s) with roster conflicts · red frames only on overlapping artist work dates or duplicate slots in the same project. Hover for dates and source (booking / department plan).</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${ps.map(p=>{const m=sqpMembers(p);return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sqp-focus="${p.id}"><b>${esc(p.name)}</b><span>${new Set(m.map(x=>x.personId)).size} named · peak ${squadFmt(sqpPeak(p))} FTE</span><small>${squadRoles.map(r=>{const n=new Set(m.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sqp-bench="1"><h3>Artist pool <span>${bench.length}</span></h3><label>Search <input id="sqpQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqpRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>sqpCard(p,null,null,idx,null,'bench')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${ps.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(p=>sqpProjectHtml(p,idx)).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
@@ -15977,7 +15965,7 @@ function csvAvailabilityRows(){
       if(p.role==='Head of'){rows.push(['Artist',dept,p.name,artistRoleLabel(p),s,e,'','','','','','','N/A','','','','','','']);continue;}
       const info=daily?dailyAvailabilityForPerson(p.id,s):weekAvailabilityForPerson(p.id,s);
       const projects=daily?[...new Set(dailyAssignmentsForPerson(p.id,s).map(a=>project(a.projectId)?.name).filter(Boolean))]:info.projects;
-      const status=daily?(info.outsideCapacity?'Outside capacity':info.onLeave?'Leave':info.load>1?'Overbooked':info.free>=.999?'Free':info.free>0?'Partial':'Full'):(info.capacityDays===0?'Outside capacity':info.maxLoad>1?'Overbooked':info.leaveDays?'Leave in period':info.avgFree>=.999?'Free':info.avgFree>0?'Partial':'Full');
+      const status=isOSPlaceholder(p)&&!(daily?info.outsideCapacity||info.onLeave||info.load>1:info.maxLoad>1||info.leaveDays)?'Contract pending':daily?(info.outsideCapacity?'Outside capacity':info.onLeave?'Leave':info.load>1?'Overbooked':info.free>=.999?'Free':info.free>0?'Partial':'Full'):(info.capacityDays===0?'Outside capacity':info.maxLoad>1?'Overbooked':info.leaveDays?'Leave in period':info.avgFree>=.999?'Free':info.avgFree>0?'Partial':'Full');
       rows.push(['Artist',dept,p.name,artistRoleLabel(p),s,e,csvRound(daily?info.free:info.avgFree),csvRound(daily?info.free:info.minFree),csvRound(daily?info.load:info.maxLoad),daily?Number(info.onLeave):info.leaveDays,daily?Number(info.inCapacity):info.capacityDays,projects.join(' / '),status,'','','','','','']);
     }
   }
@@ -16734,7 +16722,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V200 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V201 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
