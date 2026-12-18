@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V230 · Project staffing gaps</title>
+<title>Weekly Gantt Manpower Planner V232 · Project milestones</title>
 
 <style>
 :root{
@@ -5569,7 +5569,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 }
 #gantt.timeline-live .day-head-grid{width:var(--weekw);grid-template-columns:repeat(5,minmax(0,1fr))}
 #gantt.timeline-live .ep-department-track > .ep-department-bar{position:absolute}
-/* V230: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
+/* V232: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
    Prevent padding/min-width from extending a bar beyond its date range. */
 #gantt.timeline-live :is(.bar,.project-bar,.episode-bar,.ep-department-bar,.employment-bar,.contract-bar,.leave-bar,.macro-dept-plan-bar,.fc-gap){
   min-width:0!important;box-sizing:border-box!important;
@@ -5664,7 +5664,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .bar.tentative-booking{outline:1px dashed #f1cf83;outline-offset:-1px;opacity:.72}
 .bar.tentative-booking:hover,.bar.tentative-booking.copy-selected{opacity:1}
-/* V230 — People View only: red dashed warnings in both grouping modes.
+/* V232 — People View only: red dashed warnings in both grouping modes.
    Tentative conflicts are visual only. Keep role colors and bar hit targets. */
 #gantt .people-booking-row .bar.project-booking-overlap{
   outline:2px dashed rgba(255,101,112,.90)!important;
@@ -5798,6 +5798,31 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
 .pv-fill-badge.no-bid{color:#a9bacd;background:#273341;border:1px solid #425264}
 #gantt .macro-bid-cell.pv-fill-highlight{outline:2px solid #ffd29d;outline-offset:-2px}
 </style>
+<style>
+#gantt .people-booking-row .bar.people-next-project{
+  background:color-mix(in srgb,var(--people-next-color) 28%,#17212d);
+  color:#eff5ff;border:1px dashed var(--people-next-color);
+  cursor:default;user-select:none;font-weight:650;
+}
+#gantt .people-booking-row .bar.people-next-project.is-tentative{opacity:.8}
+</style>
+<style>
+#pmDialog{box-sizing:border-box;width:min(450px,95vw);padding:16px;background:#17212c;color:#e7edf5;border:1px solid #445973;border-radius:10px}
+#pmDialog::backdrop{background:#080f19bf}
+#pmTitle{margin:0 0 5px;font-size:18px}
+#pmSubtitle{margin:0 0 12px;color:#a8bbd2;font-size:12px}
+#pmForm label{display:block;margin:8px 0;color:#b7c8de;font-size:12px}
+#pmForm input{display:block;width:100%;background:#111b28;color:#edf3fc;color-scheme:dark;box-sizing:border-box}
+#pmDialog [hidden]{display:none!important}
+#pmError{color:#ffb2a7;font-size:12px;min-height:16px}
+.pm-actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}.pm-actions #pmDelete{margin-right:auto}
+#gantt .pm-strip{position:relative;height:20px;box-sizing:border-box;border-top:1px solid #384554;background:#18232c;overflow:hidden}
+#gantt .pm-marker{position:absolute;top:1px;display:flex;align-items:center;gap:4px;height:17px;padding:0 4px 0 3px;border:1px solid #7f704c;border-radius:3px;background:#332d20;color:#ffe4a3;overflow:hidden;font:700 9px system-ui}
+#gantt .pm-marker i{display:inline-block;flex:0 0 6px;width:6px;height:6px;margin:1px;transform:rotate(45deg);background:#ffd480}
+#gantt .pm-marker span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#gantt .pm-marker:focus-visible{outline:2px solid #fff6d9;outline-offset:-2px}
+button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
+</style>
 </head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
@@ -5805,7 +5830,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V230 · GitHub collaboration</h3>
+<h3 id="ghTitle">V232 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5880,6 +5905,15 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
     <p id="tmError" role="status"></p>
     <div class="tm-actions"><button type="button" id="tmDelete" class="btn danger" hidden>Delete</button><button type="button" id="tmCancel" class="btn">Cancel</button><button type="submit" id="tmSaveBtn" class="btn primary">Save marker</button></div>
   </form>
+</dialog>
+<dialog id="pmDialog" aria-labelledby="pmTitle">
+<h2 id="pmTitle">Add milestone</h2><p id="pmSubtitle"></p>
+<form id="pmForm" novalidate>
+<label>Name<input type="text" id="pmName" maxlength="80" placeholder="e.g. Client review"></label>
+<label>Date (Mon–Fri)<input type="date" id="pmDate"></label>
+<p id="pmError" role="status"></p>
+<div class="pm-actions"><button type="button" class="btn danger" id="pmDelete" hidden>Delete</button><button type="button" class="btn" id="pmClose">Close</button><button type="submit" class="btn primary" id="pmSave">Save milestone</button></div>
+</form>
 </dialog>
 <dialog id="covDialog" aria-labelledby="covTitle">
  <div class="cov-head"><div><h2 id="covTitle">Project Coverage</h2><p id="covSub"></p></div><button type="button" class="btn" id="covClose">Close</button></div>
@@ -5993,7 +6027,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V230</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V232</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -9262,6 +9296,27 @@ function peopleContextBookingHtml(a,lane,start,rangeEnd,pxPerDay,hits){
     <span>↳ ${esc(name)} · ${fmt(a.fte)}</span>
   </div>`;
 }
+// A next-project marker references an existing booking; never an editable copy.
+function nextGroupedPeopleBooking(source,visible,contextIds){
+  const primary=source.filter(a=>Number(a.fte)>0);
+  if(!primary.length)return null;
+  const groupProject=primary[0].projectId;
+  const anchor=primary.reduce((end,a)=>a.end>end?a.end:end,'');
+  return visible.filter(a=>Number(a.fte)>0&&a.projectId!==groupProject&&a.start>anchor&&!contextIds.has(a.id)&&assignmentMatchesPlannerFilter(a))
+    .sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)||String(a.id).localeCompare(String(b.id)))[0]||null;
+}
+function peopleNextBookingHtml(a,lane,start,rangeEnd,pxPerDay,hits){
+  const from=a.start<start?start:a.start,to=a.end>rangeEnd?rangeEnd:a.end;
+  const {left,width}=timelineBarGeometry(start,from,to,pxPerDay);
+  if(!width)return '';
+  const pr=project(a.projectId),tentative=!!pr&&isTentativeProject(pr);
+  const name=pr?.name||'Project';
+  const title=(tentative?'Next tentative booking: ':'Next booking: ')+name+' · '+a.start+' → '+a.end+' · '+fmt(a.fte)+' FTE · View only'+(hits.length?' · Overlap: '+projectBookingOverlapText(hits):'');
+  return `<div class="bar people-next-project ${tentative?'is-tentative':''} ${hits.length?'project-booking-overlap':''}" data-next-booking="${esc(String(a.id))}"
+    title="${esc(title)}" aria-label="${esc(title)}" style="left:${left}px;top:${5+lane*21}px;width:${width}px;--people-next-color:${peopleProjectPalette(pr).color}">
+    <span>Next${tentative?' (tentative)':''} · ${esc(name)}</span>
+  </div>`;
+}
 function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
   refreshPeopleProjectPalette();
   const peopleCoverage=covIndex();
@@ -9272,7 +9327,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
   const visiblePeople=sortPeopleByDepartmentAndRole(filteredPeople().filter(p=>ghRole==='HOD'||permOwnPerson(p.id)));
   const overlapIndex=projectBookingOverlapIndex(true);
   const visibleHits=a=>(overlapIndex.get(a.id)||[]).filter(h=>overlaps(h.start,h.end,start,rangeEnd));
-  const liveByPerson=new Map(),liveById=new Map();
+  const liveByPerson=new Map(),liveById=new Map(),visibleByPerson=new Map();
   for(const a of state.assignments){
     const pr=project(Number(a.projectId)),live=assignmentCountsForCapacity(a);
     if((!live&&!(pr&&isTentativeProject(pr)))||!overlaps(a.start,a.end,start,rangeEnd))continue;
@@ -9280,6 +9335,8 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     // Only confirmed bookings contribute to existing live/free logic.
     if(live){if(!liveByPerson.has(a.personId))liveByPerson.set(a.personId,[]);liveByPerson.get(a.personId).push(a);}
     liveById.set(a.id,a);
+    if(!visibleByPerson.has(a.personId))visibleByPerson.set(a.personId,[]);
+    visibleByPerson.get(a.personId).push(a);
   }
   const fcInfoByPerson=new Map();
   function renderPersonRow(p, scopedAssignments=null){
@@ -9302,7 +9359,8 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
       }
     }
     const context=[...contextIds].map(id=>({...liveById.get(id),__context:true}));
-    const pas=peopleBookingLanes([...sourceAssignments.map(a=>({...a,__context:false})),...context],start,rangeEnd,pxPerDay);
+    const next=scopedAssignments===null?null:nextGroupedPeopleBooking(sourceAssignments,visibleByPerson.get(p.id)||[],contextIds);
+    const pas=peopleBookingLanes([...sourceAssignments.map(a=>({...a,__context:false})),...context,...(next?[{...next,__context:false,__next:true}]:[])],start,rangeEnd,pxPerDay);
     const hasVisibleAssignments=pas.length>0,hasOverlap=pas.some(a=>visibleHits(a).length>0);
     const hasHiddenBookings=!hasVisibleAssignments&&(liveByPerson.get(p.id)||[]).length>0;
     const showFree=!hasVisibleAssignments&&!hasHiddenBookings;
@@ -9329,7 +9387,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     const maxLoad=computeMaxWeeklyLoad(p,start,weeks);
     const over=maxLoad>1 && counted(p);
     const capacityConflictCount=assignmentCapacityConflicts(p).length;
-    const bars=pas.map(a=>a.__context?peopleContextBookingHtml(a,a.__lane,start,rangeEnd,pxPerDay,visibleHits(a)):barHtml(a,a.__lane,start,rangeEnd,pxPerDay,over,visibleHits(a))).join('');
+    const bars=pas.map(a=>a.__next?peopleNextBookingHtml(a,a.__lane,start,rangeEnd,pxPerDay,visibleHits(a)):a.__context?peopleContextBookingHtml(a,a.__lane,start,rangeEnd,pxPerDay,visibleHits(a)):barHtml(a,a.__lane,start,rangeEnd,pxPerDay,over,visibleHits(a))).join('');
     const freeLine=inhouseGap?fcGapHtml(fc.gaps,start,rangeEnd,pxPerDay,baseRowH):showFree
       ? freeLineHtml(p,start,rangeEnd,pxPerDay,baseRowH)
       : '';
@@ -10092,6 +10150,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
         </div>
         <div class="project-meta">${episodesForProject(pr.id).length} EP · ${pr.start} → ${pr.end}</div>
         ${sqpProjectInfo(pr)}
+        ${pmCanEdit(pr,'Project')?`<button type="button" class="btn pm-add" data-pm-add="${pr.id}">+ Milestone</button>`:''}
         <div class="project-hc-line">
           ${projectHeadcountHtml(pr)}
         </div>
@@ -10102,9 +10161,9 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
             : 'Project and department plan: Actual / Plan · EP: booked artists'}</div>
         </details>
       </div>
-      <div class="project-summary-stack" data-project-drop="${pr.id}">
+      <div class="project-summary-stack" data-project-drop="${pr.id}" data-pm-lane="${pr.id}" data-pm-scope="Project" data-pm-start="${start}" data-pm-weeks="${weeks}">
         <div class="project-summary-timeline">${projectSummary}</div>
-        <div class="project-parent-timeline" style="pointer-events:none">${projectBar}</div>
+        <div class="project-parent-timeline">${projectBar}</div>${pmStrip(pr,'Project',start,rangeEnd,pxPerDay)}
       </div>
     </div>
     ${deptMarkup}
@@ -10971,7 +11030,7 @@ function ensureMacroPlan(pr){
   }
   pr.macroPlan160=result;
 }
-// V230: vendor allocation is a reversible overlay, never a macro-plan write.
+// V232: vendor allocation is a reversible overlay, never a macro-plan write.
 function basePlanDay(pr,dept,date){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
   return {total:Number(p.target[date])||0,os:Number(p.os[date])||0,names:[]};
@@ -11073,7 +11132,7 @@ function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew,onPair){
       const ws=addDays(start,i*7);
       return `<div class="macro-bid-week${daily?' bid-daily':''}">${Array.from({length:daily?5:1},(_,j)=>projectDeptBidCell(pr,dept,addDays(ws,j),crew,daily,onPair)).join('')}</div>`;
     }).join('');
-    return `<div class="macro-dept-plan-row ${dept.toLowerCase()} ${s.start?'':'no-plan'}" data-dept-plan="${dept}" data-plan-start="${s.start}" data-plan-end="${s.end}"><div class="macro-dept-plan-label" title="${esc(macroPlanDateTitle(s))}"><b>${label} · Actual / Plan</b><span>${esc(short)}</span></div><div class="macro-dept-bid-stack"><div class="macro-bid-grid">${cells}</div><div class="timeline macro-dept-plan-track">${bars}</div></div></div>`;
+    return `<div class="macro-dept-plan-row ${dept.toLowerCase()} ${s.start?'':'no-plan'}" data-dept-plan="${dept}" data-plan-start="${s.start}" data-plan-end="${s.end}"><div class="macro-dept-plan-label" title="${esc(macroPlanDateTitle(s))}"><b>${label} · Actual / Plan</b><span>${esc(short)}</span></div><div class="macro-dept-bid-stack" data-pm-lane="${pr.id}" data-pm-scope="${dept}" data-pm-start="${start}" data-pm-weeks="${weeks}"><div class="macro-bid-grid">${cells}</div><div class="timeline macro-dept-plan-track">${bars}</div>${pmStrip(pr,dept,start,rangeEnd,pxPerDay)}</div></div>`;
   }).join('');
 }
 function planBounds(pr){
@@ -13114,7 +13173,7 @@ $('#gantt').addEventListener('dblclick',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && leaveModal.classList.contains('show')) closeLeaveModal();
 });
-// V230: read-only risk review. Daily Heat Map figures and confirmed bookings
+// V232: read-only risk review. Daily Heat Map figures and confirmed bookings
 // are shared with existing views; never write staffing, booking or contract values.
 const riskTabs=[
   {key:'shortage',title:'Headcount shortage',hint:'Project / department gaps',color:'danger'},
@@ -13230,7 +13289,7 @@ $('#riskRefresh').addEventListener('click',riskRender);
 for(const id of ['#riskStart','#riskRange','#riskDepartment'])$(id).addEventListener('change',riskRender);
 $('#riskCards').addEventListener('click',e=>{const b=e.target.closest('[data-risk-tab]');if(b&&riskTabs.some(t=>t.key===b.dataset.riskTab)){riskTab=b.dataset.riskTab;riskRenderList();}});
 $('#riskDetails').addEventListener('click',e=>{const b=e.target.closest('[data-risk-index]');if(b)riskNavigate(riskData?.[riskTab]?.[Number(b.dataset.riskIndex)],riskTab);});
-// V230: add a next booking to the same artist, never move the original.
+// V232: add a next booking to the same artist, never move the original.
 let fcSourceId=null,fcOptions=[];
 // Read-only suggestions. Use unique booked heads and the effective department
 // plan (including vendor relief), not EP plan totals or visible filters.
@@ -13779,7 +13838,7 @@ $('#duplicateEpisodeBtn').addEventListener('click',duplicateSelectedEpisode);
 $('#copyEpisodeCrewBtn').addEventListener('click',copySelectedEpisodeCrew);
 $('#pasteEpisodeCrewBtn').addEventListener('click',pasteEpisodeCrew);
 $('#gantt').addEventListener('click',e=>{
-  if(covClick(e))return;
+  if(covClick(e)||e.target.closest('[data-next-booking]'))return;
   if(currentView==='availability') return;
   const bar=e.target.closest('.bar[data-assignment-id]');
   if(bar && !e.target.closest('.assignment-edit-btn') && !e.target.closest('.resize-handle')){
@@ -17076,6 +17135,7 @@ function merge_(base,draft,latest,role){
       if(l){const pr=projects.get(String(l.projectId));if(!pr||pr.status==='archived'||!validRange_(l)||Number(l.fte)<0||!Number.isFinite(Number(l.fte)))deny(p);}
       return;
     }
+    if(root==='projects'&&field==='projectViewMilestones'&&sub===dept&&p.length===4&&projects.has(id)&&!isArchivedProject(projects.get(id))&&pmValidList(l))return;
     if(root==='projects'&&field==='squadConfirmations'&&sub===dept&&p.length===5&&projects.has(id)&&owner(p[4])&&[b,l,r].every(v=>v===undefined||v===true))return;
     if(root==='projects'&&field==='squadRoster'&&sub===dept&&p.length===4&&projects.has(id)&&ownRoster(r)&&ownRoster(l))return;
     if(root==='episodes'&&p.length===2&&b===undefined&&r===undefined&&l&&projects.has(String(l.projectId))&&l['use'+dept]===true&&l['use'+(dept==='Layout'?'Animation':'Layout')]===false&&Number(l.layoutTarget||0)===0&&Number(l.animationTarget||0)===0&&Object.keys(l.layoutStaffing||{}).length===0&&Object.keys(l.animationStaffing||{}).length===0&&Object.values(l.osPlan||{}).every(x=>Object.keys(x||{}).length===0)&&validRange_(l))return;
@@ -17113,6 +17173,7 @@ function merge_(base,draft,latest,role){
       const groups=x=>{const g={};for(const a of x||[]){if(!a||!['Layout','Animation'].includes(a.department))throw Error('Invalid weekly squad department.');(g[a.department]??=[]).push(a);}return g;};
       const B=groups(b),L=groups(l),R=groups(r);return ['Layout','Animation'].flatMap(d=>leaf(B[d]||[],L[d]||[],R[d]||[],p.concat(d)));
     }
+    if(p[0]==='projects'&&p[2]==='projectViewMilestones'&&p.length===4)return leaf(b,l,r,p);
     if(p[0]==='projects'&&p[2]==='projectCoverage'&&p.length===5)return leaf(b,l,r,p);
     if(p[0]==='projects'&&p[2]==='squadRoster'&&p.length===4||p[0]==='squadPlan'&&p.length===3&&['projectDrafts','formations','episodes'].includes(p[1]))return leaf(b,l,r,p);
     return mergeObj(b,l,r,p);
@@ -17493,7 +17554,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V230 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V232 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -18141,6 +18202,116 @@ $('#gantt').addEventListener('click',e=>{
   sc.scrollTop+=tr.top-vr.top-top-14;
   $('#gantt .pv-fill-highlight')?.classList.remove('pv-fill-highlight');
   target.classList.add('pv-fill-highlight');
+});
+
+
+const pmScopes=['Project','Layout','Animation'];
+let pmEdit=null;
+function pmValidList(rows){
+ return Array.isArray(rows)&&rows.length<=500&&rows.every(x=>x&&typeof x.name==='string'&&!!x.name.trim()&&x.name.length<=80&&tmDate(x.date)&&isWorkingDay(x.date))&&new Set(rows.map(x=>x.date)).size===rows.length;
+}
+function pmList(pr,scope){
+ const source=pr?.projectViewMilestones?.[scope];
+ if(!pmValidList(source))return [];
+ return source.slice().sort((a,b)=>a.date.localeCompare(b.date));
+}
+function pmReadable(scope){return pmScopes.includes(scope)&&(['Project','HOD'].includes(scope)||ghRole==='HOD'||ghRole===scope);}
+function pmCanEdit(pr,scope){
+ return !!pr&&!isArchivedProject(pr)&&!scenario&&pmScopes.includes(scope)&&(ghRole==='HOD'||ghRole===scope);
+}
+function pmWrite(pr,scope,rows){
+ if(!pmCanEdit(pr,scope))return 'This milestone row is read-only.';
+ if(!pmValidList(rows))return 'Invalid milestone list.';
+ const old=pr.projectViewMilestones,previous=lastSavedSnapshot,undo=undoStack.slice();
+ pr.projectViewMilestones={...old,[scope]:rows};
+ try{if(!save())return 'Could not save milestone.';}
+ catch(e){
+  if(old===undefined)delete pr.projectViewMilestones;else pr.projectViewMilestones=old;
+  lastSavedSnapshot=previous;undoStack=undo;updateUndoUI();return 'Could not save to local storage.';
+ }
+ return '';
+}
+function pmSet(pr,scope,original,date,name){
+ if(!pmCanEdit(pr,scope))return 'This milestone row is read-only.';
+ name=String(name||'').trim();
+ if(!name||name.length>80)return 'Enter a name, up to 80 characters.';
+ if(!tmDate(date)||date<pr.start||date>pr.end||!isWorkingDay(date))return 'Choose a weekday within the project dates.';
+ const rows=pmList(pr,scope);
+ if(rows.some(m=>m.date===date&&m.date!==original))return 'There is already a milestone on that day in this row.';
+ return pmWrite(pr,scope,[...rows.filter(m=>m.date!==original),{date,name}].sort((a,b)=>a.date.localeCompare(b.date)));
+}
+function pmStrip(pr,scope,start,end,px){
+ if(!pmReadable(scope))return '';
+ const rows=pmList(pr,scope).filter(m=>m.date>=start&&m.date<=end);
+ if(!rows.length)return '';
+ const w=timelineWidthPx(start,end,px);
+ return `<div class="pm-strip" aria-label="${scope} milestones">${rows.map((m,i)=>{
+   const x=timelineLeftPx(start,m.date,px),edge=rows[i+1]?timelineLeftPx(start,rows[i+1].date,px):w;
+   return `<button type="button" class="pm-marker" data-pm-project="${pr.id}" data-pm-scope="${scope}" data-pm-date="${m.date}"
+   style="left:${x}px;max-width:${Math.max(1,Math.min(230,edge-x-1))}px" title="${esc(m.date+' · '+m.name)}" aria-label="${esc(scope+' milestone: '+m.name+' · '+m.date)}"><i></i><span>${esc(m.name)}</span></button>`;
+ }).join('')}</div>`;
+}
+function pmPointerDate(start,weeks,x,width){
+ if(!tmDate(start)||!(width>0)||!(weeks>0)||!Number.isFinite(x))return null;
+ const days=weeks*5,idx=Math.max(0,Math.min(days-1,Math.floor(x*days/width)));
+ return addWorkingDays(start,idx);
+}
+function pmOpen(pr,scope,date){
+ if(!pr||!pmReadable(scope)||!tmDate(date)||!hmInlineClose(true))return;
+ const marker=pmList(pr,scope).find(x=>x.date===date),canEdit=pmCanEdit(pr,scope);
+ if(!marker&&!canEdit)return;
+ pmEdit={id:pr.id,scope,original:marker?.date||''};
+ $('#pmTitle').textContent=marker?(canEdit?'Edit milestone':'Milestone'):'Add milestone';
+ $('#pmSubtitle').textContent=pr.name+' · '+scope+' · '+pr.start+' → '+pr.end;
+ const name=$('#pmName'),when=$('#pmDate');
+ name.value=marker?.name||'';name.disabled=when.disabled=!canEdit;
+ when.min=pr.start;when.max=pr.end;when.value=date;
+ $('#pmError').textContent='';
+ $('#pmSave').hidden=!canEdit;$('#pmDelete').hidden=!canEdit||!marker;
+ $('#pmDialog').showModal();
+ if(canEdit)name.focus();
+}
+$('#pmClose').addEventListener('click',()=>$('#pmDialog').close());
+$('#pmDialog').addEventListener('close',()=>{pmEdit=null;});
+$('#pmForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!pmEdit)return;
+ const {id,scope,original}=pmEdit,pr=project(id);
+ const err=pmSet(pr,scope,original,$('#pmDate').value,$('#pmName').value);
+ if(err){$('#pmError').textContent=err;return;}
+ $('#pmDialog').close();render();
+});
+$('#pmDelete').addEventListener('click',()=>{
+ if(!pmEdit?.original)return;
+ const {id,scope,original}=pmEdit,pr=project(id);
+ if(!pmCanEdit(pr,scope)||!confirm('Delete this milestone?'))return;
+ const err=pmWrite(pr,scope,pmList(pr,scope).filter(x=>x.date!==original));
+ if(err){$('#pmError').textContent=err;return;}
+ $('#pmDialog').close();render();
+});
+$('#gantt').addEventListener('contextmenu',e=>{
+ if(currentView!=='project'||e.target.closest('button,.resize-handle,.project-resize-handle'))return;
+ const lane=e.target.closest('[data-pm-lane]');if(!lane)return;
+ const {pmLane:id,pmScope:scope,pmStart:start,pmWeeks:weeks}=lane.dataset,pr=project(Number(id));
+ if(!pmCanEdit(pr,scope))return;
+ const rect=lane.getBoundingClientRect(),date=pmPointerDate(start,Number(weeks),e.clientX-rect.left,rect.width);
+ if(!date||date<pr.start||date>pr.end)return;
+ e.preventDefault();e.stopPropagation();pmOpen(pr,scope,date);
+});
+$('#gantt').addEventListener('click',e=>{
+ if(currentView!=='project')return;
+ const marker=e.target.closest('[data-pm-project]');
+ if(marker){
+  const {pmProject:id,pmScope:scope,pmDate:date}=marker.dataset;
+  pmOpen(project(Number(id)),scope,date);return;
+ }
+ const add=e.target.closest('[data-pm-add]');
+ if(!add)return;
+ const pr=project(Number(add.dataset.pmAdd));
+ if(!pmCanEdit(pr,'Project'))return;
+ let d=$('#startWeek').value||pr.start;
+ if(d<pr.start||d>pr.end)d=pr.start;
+ while(!isWorkingDay(d))d=addDays(d,1);
+ if(d<=pr.end)pmOpen(pr,'Project',d);
 });
 
 
