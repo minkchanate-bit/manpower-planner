@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V227 · OS Manager</title>
+<title>Weekly Gantt Manpower Planner V230 · Project staffing gaps</title>
 
 <style>
 :root{
@@ -5569,7 +5569,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 }
 #gantt.timeline-live .day-head-grid{width:var(--weekw);grid-template-columns:repeat(5,minmax(0,1fr))}
 #gantt.timeline-live .ep-department-track > .ep-department-bar{position:absolute}
-/* V227: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
+/* V230: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
    Prevent padding/min-width from extending a bar beyond its date range. */
 #gantt.timeline-live :is(.bar,.project-bar,.episode-bar,.ep-department-bar,.employment-bar,.contract-bar,.leave-bar,.macro-dept-plan-bar,.fc-gap){
   min-width:0!important;box-sizing:border-box!important;
@@ -5664,7 +5664,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .bar.tentative-booking{outline:1px dashed #f1cf83;outline-offset:-1px;opacity:.72}
 .bar.tentative-booking:hover,.bar.tentative-booking.copy-selected{opacity:1}
-/* V227 — People View only: red dashed warnings in both grouping modes.
+/* V230 — People View only: red dashed warnings in both grouping modes.
    Tentative conflicts are visual only. Keep role colors and bar hit targets. */
 #gantt .people-booking-row .bar.project-booking-overlap{
   outline:2px dashed rgba(255,101,112,.90)!important;
@@ -5676,8 +5676,8 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   box-shadow:0 0 0 1px rgba(125,181,255,.85),inset 0 0 0 1px rgba(255,116,126,.30)!important;
 }
 #gantt .people-booking-row .bar.people-context-bar{
-  background:rgba(125,42,53,.25)!important;
-  color:#ffc0c7!important;
+  background:var(--people-context-fill,rgba(125,42,53,.25))!important;
+  color:#f1f5fa!important;
   border-color:rgba(255,101,112,.40)!important;
   outline:1.5px dashed rgba(255,101,112,.88)!important;
   outline-offset:-1px!important;
@@ -5758,6 +5758,46 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 }
 
 </style>
+<style>
+#covDialog{box-sizing:border-box;width:min(850px,95vw);max-height:89vh;overflow:auto;background:#151e29;color:#e6edf6;border:1px solid #42556c;border-radius:10px;padding:16px}
+#covDialog::backdrop{background:#070b10b8}
+#covDialog .cov-head,#covDialog li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#covDialog h2,#covDialog h3{margin:0}
+#covSub,#covStatus,.cov-note,#covBody small{display:block;color:#b1c2d7;font-size:12px;margin:4px 0}
+#covDialog .btn{font-size:12px;padding:6px 9px}
+#covStatus{min-height:16px;margin-top:10px}
+#covStatus[data-error=true],.cov-gap,#covBody .cov-gap{color:#f4bd77}
+.cov-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cov-role{background:#1b2836;border:1px solid #31465c;border-radius:8px;padding:10px;min-width:0}
+.cov-role h3{font-size:14px}
+.cov-now{margin:7px 0;overflow-wrap:anywhere}
+.cov-form{display:grid;grid-template-columns:1fr minmax(130px,1fr);align-items:end;gap:7px;margin:8px 0 10px}
+.cov-form label{min-width:0;font-size:11px;color:#b7c7d9}
+.cov-form input,.cov-form select{width:100%;min-width:0;padding:6px 4px;background:#121d2a;color:#e5effc;border:1px solid #455c74;border-radius:4px}
+.cov-form button{grid-column:1/-1;justify-self:start}
+#covBody ul{list-style:none;padding:0;margin:8px 0}
+#covBody li{border-top:1px solid #304456;padding:7px 0;overflow-wrap:anywhere}
+#covBody summary{cursor:pointer;color:#bcd2eb;font-size:12px}
+#gantt .cov-card{display:flex;align-items:center;flex-wrap:wrap;gap:4px;text-align:left;font-size:10px;padding:4px 6px;background:#192e2d;border-color:#456058;color:#e5f4ed}
+.cov-card span{font-weight:750}.cov-card small{font-size:10px}
+#gantt .cov-person{font-size:9px;padding:1px 4px;min-height:0;margin-inline:4px;vertical-align:middle}
+@media(max-width:650px){.cov-grid{grid-template-columns:1fr}#covDialog{padding:10px}}
+</style>
+<style>
+#gantt .people-booking-row .bar.people-project-color{
+  background-color:var(--people-project-fill);color:var(--people-project-text);
+}
+</style>
+<style>
+.project-summary-row .pv-fill-line{margin:3px 0;display:block}
+.pv-fill-badge{display:inline-block;max-width:100%;padding:2px 5px;border-radius:4px;font-size:9px;font-weight:700;line-height:1.2;text-align:left;overflow-wrap:anywhere}
+button.pv-fill-badge{background:#3a2622;color:#ffd0a5;border:1px solid #98644a;cursor:pointer}
+button.pv-fill-badge.tentative{background:#302b39;border-color:#766389;color:#e8cef8}
+button.pv-fill-badge:hover{filter:brightness(1.22)}
+button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
+.pv-fill-badge.no-bid{color:#a9bacd;background:#273341;border:1px solid #425264}
+#gantt .macro-bid-cell.pv-fill-highlight{outline:2px solid #ffd29d;outline-offset:-2px}
+</style>
 </head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
@@ -5765,7 +5805,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V227 · GitHub collaboration</h3>
+<h3 id="ghTitle">V230 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5840,6 +5880,10 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
     <p id="tmError" role="status"></p>
     <div class="tm-actions"><button type="button" id="tmDelete" class="btn danger" hidden>Delete</button><button type="button" id="tmCancel" class="btn">Cancel</button><button type="submit" id="tmSaveBtn" class="btn primary">Save marker</button></div>
   </form>
+</dialog>
+<dialog id="covDialog" aria-labelledby="covTitle">
+ <div class="cov-head"><div><h2 id="covTitle">Project Coverage</h2><p id="covSub"></p></div><button type="button" class="btn" id="covClose">Close</button></div>
+ <div id="covBody"></div><div id="covStatus" role="status" aria-live="polite"></div>
 </dialog>
 <dialog id="osManager" aria-labelledby="osManagerTitle">
  <header class="osm-head"><div><h2 id="osManagerTitle">OS Manager</h2><span>Freelance contracts & bookings</span></div><div class="osm-actions"><button id="osmAdd" type="button" class="btn">+ Add freelance</button><button id="osmClose" type="button" class="btn">Close</button></div></header>
@@ -5949,7 +5993,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V227</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V230</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -7482,6 +7526,41 @@ function ensureGeneralEpisode(projectId){
 function projectColor(pr){
   return pr?.color || '#5d6b7d';
 }
+const peopleAutoProjectColors=['#639aec','#50ba8d','#d99558','#a98be8','#dcae53','#4db3c4','#e68aa3','#9dbd58','#c69869','#7294bf','#cf876f','#75b9a9','#ba91c6','#e0c786','#a0a2ec','#d795ba','#8ec169','#79b4ee','#e0a3b4','#b8a3ea'];
+let peopleAutoProjectMap=new Map();
+function normalizePeopleProjectColor(input){
+  const v=String(input||'').trim().toLowerCase();
+  if(/^#[0-9a-f]{3}$/.test(v))return '#'+[...v.slice(1)].map(c=>c+c).join('');
+  return /^#[0-9a-f]{6}$/.test(v)?v:'#5d6b7d';
+}
+function refreshPeopleProjectPalette(){
+  peopleAutoProjectMap=new Map();
+  const projects=state.projects.filter(pr=>!isArchivedProject(pr)).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id),'en',{numeric:true}));
+  const reserved=new Set(projects.map(pr=>normalizePeopleProjectColor(pr.color)));
+  const free=peopleAutoProjectColors.filter(c=>!reserved.has(c));
+  const choices=free.length?free:peopleAutoProjectColors;
+  let i=0;
+  for(const pr of projects)if(normalizePeopleProjectColor(pr.color)==='#5d6b7d'){
+    const shade=choices[i%choices.length];
+    const repeat=Math.floor(i/choices.length);
+    const t=Math.min(.55,Math.ceil(repeat/2)*.16),base=repeat%2?255:17;
+    const alt=repeat?'#'+[1,3,5].map(k=>Math.round(parseInt(shade.slice(k,k+2),16)*(1-t)+base*t).toString(16).padStart(2,'0')).join(''):shade;
+    peopleAutoProjectMap.set(pr.id,alt);i++;
+  }
+}
+function peopleProjectPalette(pr){
+  const input=peopleAutoProjectMap.get(pr?.id)||normalizePeopleProjectColor(pr?.color);
+  const color=input;
+  const linear=c=>{const x=parseInt(c,16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;};
+  const luminance=.2126*linear(color.slice(1,3))+.7152*linear(color.slice(3,5))+.0722*linear(color.slice(5,7));
+  return {color,text:luminance>.179?'#000':'#fff'};
+}
+function peopleRoleBadge(p){
+  const pos=artistPosition(p);
+  if(!isFreelance(p)||!pos)return artistRoleBadge(p);
+  const cls=roleClass(pos);
+  return `<span class="role-badge ${cls}"><i class="role-dot ${cls}"></i>${esc(artistRoleLabel(p))}</span>`;
+}
 function roleSlug(role){
   return String(role||'')
     .trim()
@@ -8989,6 +9068,8 @@ function barHtml(a, lane, start, rangeEnd, pxPerDay, over, bookingHits=[]){
   const p=person(a.personId);
   const artistRoleClass=roleClass(p?.role||'');
   const legacyRoleClass=p?.role==='Outsource'?'outsource':p?.role==='Head of'?'head':'';
+  const palette=currentView==='people'?peopleProjectPalette(pr):null;
+  const projectStyle=palette?`;--people-project-fill:${palette.color};--people-project-text:${palette.text}`:'';
   const overClass=over?'overbar':'';
   const overlapClass=bookingHits.length?'project-booking-overlap':'';
   const tentativeBooking=!!pr&&isTentativeProject(pr);
@@ -8997,9 +9078,9 @@ function barHtml(a, lane, start, rangeEnd, pxPerDay, over, bookingHits=[]){
   const canEdit=permCanEditAssignment(a);
   const capacityConflict=!!p && !personCapacityCovers(p,a.start,a.end);
   const capacityConflictClass=capacityConflict?'capacity-window-conflict'+(currentView==='project'?' project-capacity-warning':''):'';
-  return `<div class="bar ${tentativeBooking?'tentative-booking':''} ${legacyRoleClass} ${artistRoleClass} ${overClass} ${overlapClass} ${selectedClass} ${capacityConflictClass} ${canEdit?'':'perm-readonly'} ${currentView==='people'&&canEdit?'project-transfer-ready':''}" data-assignment-id="${a.id}" data-perm-editable="${canEdit?'1':'0'}"
+  return `<div class="bar ${palette?'people-project-color':''} ${tentativeBooking?'tentative-booking':''} ${legacyRoleClass} ${artistRoleClass} ${overClass} ${overlapClass} ${selectedClass} ${capacityConflictClass} ${canEdit?'':'perm-readonly'} ${currentView==='people'&&canEdit?'project-transfer-ready':''}" data-assignment-id="${a.id}" data-perm-editable="${canEdit?'1':'0'}"
     title="${tentativeBooking?'Tentative booking · Not counted in live capacity | ':''}${isOSPlaceholder(p)?'Contract dates pending | ':''}${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} | ${a.start} → ${a.end} | ${fmt(a.fte)} FTE${otHours?` | OT ${fmt(otHours)}h (not counted in working hours)`:''}${capacityConflict?` | ⚠ Outside ${esc(capacityWindowReason(p))}`:''}${bookingHits.length?` | ⚠ Overlaps: ${esc(projectBookingOverlapText(bookingHits))}`:''}${currentView==='people'&&p&&canEdit&&Number(a.fte)>0?' | Right-click: Book Next Project':''}"
-    style="left:${left}px;top:${5+lane*21}px;width:${width}px">
+    style="left:${left}px;top:${5+lane*21}px;width:${width}px${projectStyle}">
     ${canEdit?'<span class="resize-handle left" data-resize-side="start" aria-label="Resize assignment start"></span>':''}
     <span class="bar-main-label"><span class="pv-bar-short">${tentativeBooking?'~ ':''}${fmt(a.fte)} FTE</span><span class="pv-bar-full">${tentativeBooking?'~ ':''}${esc(pr?.name||'Unknown')} · ${esc(episode(a.episodeId)?.name||'General')} · ${fmt(a.fte)}${Number(a.fte)===0?' FTE':''}</span></span>
     ${otHours?`<span class="ot-badge" title="OT is not counted in FTE / working hours / capacity">OT ${fmt(otHours)}h</span>`:''}
@@ -9143,9 +9224,10 @@ function renderPeopleProjectDock(){
     targets.innerHTML='';
     return;
   }
+  refreshPeopleProjectPalette();
   targets.innerHTML=state.projects.filter(isAssignableProject).map(pr=>`
     <div class="project-drop-chip" data-people-project-drop="${pr.id}" title="Move assignment to ${esc(pr.name)}">
-      <span style="width:8px;height:8px;border-radius:50%;background:${esc(projectColor(pr))};display:inline-block"></span>
+      <span style="width:8px;height:8px;border-radius:50%;background:${peopleProjectPalette(pr).color};display:inline-block"></span>
       ${esc(pr.name)}
     </div>
   `).join('') || '<span class="note" style="margin:0">ยังไม่มี Project</span>';
@@ -9170,16 +9252,19 @@ function peopleContextBookingHtml(a,lane,start,rangeEnd,pxPerDay,hits){
   const {left,width}=timelineBarGeometry(start,cs,ce,pxPerDay);
   if(!width)return '';
   const tentative=isTentativeProject(project(a.projectId));
+  const {color}=peopleProjectPalette(project(a.projectId));
   const name=(tentative?'~ ':'')+(project(a.projectId)?.name||'Project')+' · '+(episode(a.episodeId)?.name||'General');
   // Context copies are intentionally display-only. The original booking stays
   // editable in its own project group / By Artist mode.
   return `<div class="bar people-context-bar project-booking-overlap" data-context-booking="${a.id}"
     title="${tentative?'Tentative · potential overlap · ':''}Other project booking (view only) · ${esc(name)} · ${a.start} → ${a.end} · ${fmt(a.fte)} FTE | Overlap: ${esc(projectBookingOverlapText(hits))}"
-    style="left:${left}px;top:${5+lane*21}px;width:${width}px">
+    style="left:${left}px;top:${5+lane*21}px;width:${width}px;--people-context-fill:${color}45">
     <span>↳ ${esc(name)} · ${fmt(a.fte)}</span>
   </div>`;
 }
 function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
+  refreshPeopleProjectPalette();
+  const peopleCoverage=covIndex();
   const weekHeaders=Array.from({length:weeks},(_,i)=>{
     const ws=addDays(start,i*7);
     return weekHeaderHtml(ws);
@@ -9263,9 +9348,9 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
       data-copy-person-id="${p.id}"
       style="min-height:${rowH}px;--cx-lane-height:${rowH}px">
       <div class="person-info" data-copy-person-id="${p.id}">
-        <div class="person-name">${esc(p.name)}</div>
+        <div class="person-name">${esc(p.name)}${covPeopleBtn(p,peopleCoverage.get(p.id)||[],todayStr)}</div>
         <div class="person-role">
-          ${artistRoleBadge(p)}
+          ${peopleRoleBadge(p)}
           ${departmentBadge(personDepartment(p))}
         </div>
         <div class="person-load">
@@ -9305,7 +9390,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
       ).join('');
       return `<div class="people-project-group-header">
         <div class="people-project-group-label">
-          <span class="people-project-group-dot" style="background:${esc(projectColor(pr))}"></span>
+          <span class="people-project-group-dot" style="background:${peopleProjectPalette(pr).color}"></span>
           <strong>${esc(pr.name)}</strong>
           <span class="people-project-group-count">${people.length} people</span>
         </div>
@@ -9974,6 +10059,9 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
         epChildren='<div class="ep-empty">ยังไม่มี Episode</div>';
       }
     }
+    const fillPairs=[],fillDepts=departmentsToShow(),fillDaily=dayDetailMode();
+    const deptMarkup=macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,bookedCrew,(pair,dept,date)=>fillPairs.push({actual:pair.total.actual,plan:pair.total.plan,dept,date}));
+    const fill=projectFillBadge(pr,fillPairs,start,rangeEnd,fillDepts,fillDaily);
     return `<div class="project-summary-row" data-project-drop="${pr.id}">
       <div class="project-info" data-project-drop="${pr.id}">
         <div class="project-title-line">
@@ -9983,6 +10071,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
           <div class="project-name" title="${esc(pr.name)}">${esc(pr.name)}</div>
           <span class="project-status-badge ${projectStatus(pr)}">${projectStatusLabel(pr).toUpperCase()}</span>
         </div>
+        ${fill?`<div class="pv-fill-line">${fill}</div>`:''}
         <div class="pv-project-brief"><span>${episodesForProject(pr.id).length} EP</span> ${conflictBadge(overlapByProject.get(pr.id))}</div>
         <details class="project-info-details" data-project-details="${pr.id}" ${!projectCompact||projectInfoOpen.has(String(pr.id))?'open':''}>
           <summary>${cxOn?'Details':'Details &amp; actions'}</summary>
@@ -10018,7 +10107,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
         <div class="project-parent-timeline" style="pointer-events:none">${projectBar}</div>
       </div>
     </div>
-    ${macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,bookedCrew)}
+    ${deptMarkup}
     ${epChildren}
     <div class="project-divider"></div>`;
   }).join('');
@@ -10882,7 +10971,7 @@ function ensureMacroPlan(pr){
   }
   pr.macroPlan160=result;
 }
-// V227: vendor allocation is a reversible overlay, never a macro-plan write.
+// V230: vendor allocation is a reversible overlay, never a macro-plan write.
 function basePlanDay(pr,dept,date){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
   return {total:Number(p.target[date])||0,os:Number(p.os[date])||0,names:[]};
@@ -10963,12 +11052,13 @@ function projectDeptBidData(pr,dept,start,crew,daily=false){
   const tip=label+' · '+start+(daily?'':' → '+end)+' · Actual / Plan: '+describe(total)+'\nIn-house '+describe(internal)+' · OS '+describe(os)+(ids.size?'\n'+crewNames(ids):'')+(issues?'\n'+issues:'');
   return {total,internal,os,over,tip,issues};
 }
-function projectDeptBidCell(pr,dept,start,crew,daily){
+function projectDeptBidCell(pr,dept,start,crew,daily,onPair){
   const pair=projectDeptBidData(pr,dept,start,crew,daily),{actual,plan}=pair.total;
+  onPair?.(pair,dept,start);
   const status=hmPairStatus(actual,plan),splitOver=pair.over&&status!=='over';
-  return `<div class="macro-bid-cell bid-${status}${pair.over?' bid-over':''}" title="${esc(pair.tip)}" aria-label="${esc(pair.tip)}"><b>${actual||plan?actual+' / '+plan:'–'}</b>${splitOver?'<span class="macro-bid-mark">!</span>':''}${pair.issues?'<span class="macro-capacity-mark" aria-hidden="true">⚠</span>':''}</div>`;
+  return `<div class="macro-bid-cell bid-${status}${pair.over?' bid-over':''}" data-fill-target-project="${esc(String(pr.id))}" data-fill-target-dept="${dept}" data-fill-target-date="${start}" title="${esc(pair.tip)}" aria-label="${esc(pair.tip)}"><b>${actual||plan?actual+' / '+plan:'–'}</b>${splitOver?'<span class="macro-bid-mark">!</span>':''}${pair.issues?'<span class="macro-capacity-mark" aria-hidden="true">⚠</span>':''}</div>`;
 }
-function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew){
+function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew,onPair){
   return departmentsToShow().map(dept=>{
     const s=macroDepartmentSchedule(pr,dept),label=dept==='Animation'?'Anim':dept;
     const bars=s.ranges.filter(r=>overlaps(r.start,r.end,start,rangeEnd)).map(r=>{
@@ -10981,7 +11071,7 @@ function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew){
     const daily=dayDetailMode();
     const cells=Array.from({length:weeks},(_,i)=>{
       const ws=addDays(start,i*7);
-      return `<div class="macro-bid-week${daily?' bid-daily':''}">${Array.from({length:daily?5:1},(_,j)=>projectDeptBidCell(pr,dept,addDays(ws,j),crew,daily)).join('')}</div>`;
+      return `<div class="macro-bid-week${daily?' bid-daily':''}">${Array.from({length:daily?5:1},(_,j)=>projectDeptBidCell(pr,dept,addDays(ws,j),crew,daily,onPair)).join('')}</div>`;
     }).join('');
     return `<div class="macro-dept-plan-row ${dept.toLowerCase()} ${s.start?'':'no-plan'}" data-dept-plan="${dept}" data-plan-start="${s.start}" data-plan-end="${s.end}"><div class="macro-dept-plan-label" title="${esc(macroPlanDateTitle(s))}"><b>${label} · Actual / Plan</b><span>${esc(short)}</span></div><div class="macro-dept-bid-stack"><div class="macro-bid-grid">${cells}</div><div class="timeline macro-dept-plan-track">${bars}</div></div></div>`;
   }).join('');
@@ -13024,7 +13114,7 @@ $('#gantt').addEventListener('dblclick',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && leaveModal.classList.contains('show')) closeLeaveModal();
 });
-// V227: read-only risk review. Daily Heat Map figures and confirmed bookings
+// V230: read-only risk review. Daily Heat Map figures and confirmed bookings
 // are shared with existing views; never write staffing, booking or contract values.
 const riskTabs=[
   {key:'shortage',title:'Headcount shortage',hint:'Project / department gaps',color:'danger'},
@@ -13140,7 +13230,7 @@ $('#riskRefresh').addEventListener('click',riskRender);
 for(const id of ['#riskStart','#riskRange','#riskDepartment'])$(id).addEventListener('change',riskRender);
 $('#riskCards').addEventListener('click',e=>{const b=e.target.closest('[data-risk-tab]');if(b&&riskTabs.some(t=>t.key===b.dataset.riskTab)){riskTab=b.dataset.riskTab;riskRenderList();}});
 $('#riskDetails').addEventListener('click',e=>{const b=e.target.closest('[data-risk-index]');if(b)riskNavigate(riskData?.[riskTab]?.[Number(b.dataset.riskIndex)],riskTab);});
-// V227: add a next booking to the same artist, never move the original.
+// V230: add a next booking to the same artist, never move the original.
 let fcSourceId=null,fcOptions=[];
 // Read-only suggestions. Use unique booked heads and the effective department
 // plan (including vendor relief), not EP plan totals or visible filters.
@@ -13689,6 +13779,7 @@ $('#duplicateEpisodeBtn').addEventListener('click',duplicateSelectedEpisode);
 $('#copyEpisodeCrewBtn').addEventListener('click',copySelectedEpisodeCrew);
 $('#pasteEpisodeCrewBtn').addEventListener('click',pasteEpisodeCrew);
 $('#gantt').addEventListener('click',e=>{
+  if(covClick(e))return;
   if(currentView==='availability') return;
   const bar=e.target.closest('.bar[data-assignment-id]');
   if(bar && !e.target.closest('.assignment-edit-btn') && !e.target.closest('.resize-handle')){
@@ -16258,7 +16349,7 @@ function squadBuildDuplicateIndex(projects,stats){
 }
 function squadDuplicateText(p){const d=squadDuplicateIndex.get(String(p.id));return d?`Duplicate · ${d.count} slots · ${[...d.projects].join(', ')}`:'';}
 function squadCard(p,fte,kind,detail='',entry=null,sourcePr=null){const editable=kind!=='bench',warn=kind==='draft'&&!!squadValidation(entry),duplicate=squadDuplicateText(p);return `<div class="sq-player ${kind} ${warn?'sq-warning':''} ${duplicate?'sq-duplicate':''} ${squadSelected===p.id&&(kind==='bench'?squadSelectedSource===null&&squadSelectedEntry===null:kind==='actual'?squadSelectedSource===sourcePr:squadSelectedEntry===entry?.id)?'selected':''}" draggable="true" data-sq-person="${p.id}" ${entry?`data-sq-entry="${entry.id}"`:''} ${sourcePr!=null?`data-sq-source="${sourcePr}"`:''} style="--sq-role:${squadColors[artistPosition(p)||p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+artistRoleLabel(p)+' · '+detail+(duplicate?' · '+duplicate:''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}</div><div class="sq-player-meta">${esc(artistRoleLabel(p))} · ${squadFmt(fte)} FTE</div><div class="sq-player-detail">${esc(detail)}</div>${duplicate?`<div class="sq-duplicate-label" title="${esc(duplicate)}">DUPLICATE · ${squadDuplicateIndex.get(String(p.id)).count} slots</div>`:''}${editable?`<label class="sq-card-fte">FTE <input draggable="false" type="number" min="0.01" max="1" step="any" value="${squadFmt(fte)}" data-sq-fte-card="1" title="Edit weekly FTE in draft"></label><button type="button" class="sq-remove" data-sq-remove-card="1" title="Remove from this week's draft">×</button>`:''}</div>`;}
-function squadProjectHtml(pr){const s=squadStats(pr),key=squadKey(pr),formation=squadStore().formations[key]||{},eps=squadEpisodes(pr),selected=squadEp(pr);const sum=s.booked+s.planned,hasTarget=s.target>0;const gap=s.target-sum;const roles=squadRoles.filter(r=>r!=='Head of'||s.actual.some(x=>x.p.role===r)||s.draft.some(x=>person(x.personId)?.role===r)||Number(formation[r])>0);return `<article class="sq-project" data-sq-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${squadFmt(sum)}</b> / ${hasTarget?squadFmt(s.target):'—'} FTE</div><div class="sq-progress"><i style="width:${hasTarget&&s.target>0?Math.min(100,sum/s.target*100):0}%;background:${gap<-.001?'#e5a965':'#6dc5a5'}"></i></div><div class="sq-sub">Plan ${hasTarget?squadFmt(s.target):'—'} · retained ${squadFmt(s.booked)} · draft +${squadFmt(s.planned)} · OS plan ${squadFmt(s.os)}${hasTarget?` · ${gap>=0?'Gap':'Over'} ${squadFmt(Math.abs(gap))}`:''}</div><label class="sq-ep">Destination EP <select data-sq-ep="${pr.id}"><option value="">${eps.length?'Auto / choose EP':'Auto-create EP on confirm'}</option>${eps.map(ep=>`<option value="${ep.id}" ${selected?.id===ep.id?'selected':''}>${esc(ep.name)}</option>`).join('')}</select></label><div class="sq-actions"><button class="btn" data-sq-place="${pr.id}" ${!squadSelected?'disabled':''}>+ Place selected</button><button class="btn" data-sq-copy="${pr.id}">${cxDense()?"Copy":"Copy formation"}</button><button class="btn" data-sq-paste="${pr.id}" ${!squadFormationClipboard?'disabled':''}>Paste</button></div></header><div class="sq-pitch">${roles.map(role=>{const booked=s.actual.filter(x=>x.p.role===role),draft=s.draft.filter(x=>person(x.personId)?.role===role),filled=new Set([...booked.map(x=>x.p.id),...draft.map(x=>x.personId)]).size,goal=Math.max(0,Number(formation[role]||0)),empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label title="Desired number of people, not FTE">Slots <input type="number" min="0" max="999" step="1" data-sq-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${booked.map(x=>squadCard(x.p,x.fte,'actual',[...x.eps].join(', '),null,pr.id)).join('')}${draft.map(x=>{const p=person(x.personId);return p?squadCard(p,x.fte,'draft',squadValidation(x)||'Draft · '+(episode(x.episodeId)?.name||'Auto EP'),x):'';}).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!filled&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
+function squadProjectHtml(pr){const s=squadStats(pr),key=squadKey(pr),formation=squadStore().formations[key]||{},eps=squadEpisodes(pr),selected=squadEp(pr);const sum=s.booked+s.planned,hasTarget=s.target>0;const gap=s.target-sum;const roles=squadRoles.filter(r=>r!=='Head of'||s.actual.some(x=>x.p.role===r)||s.draft.some(x=>person(x.personId)?.role===r)||Number(formation[r])>0);return `<article class="sq-project" data-sq-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${covCard(pr,squadDept)}${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${squadFmt(sum)}</b> / ${hasTarget?squadFmt(s.target):'—'} FTE</div><div class="sq-progress"><i style="width:${hasTarget&&s.target>0?Math.min(100,sum/s.target*100):0}%;background:${gap<-.001?'#e5a965':'#6dc5a5'}"></i></div><div class="sq-sub">Plan ${hasTarget?squadFmt(s.target):'—'} · retained ${squadFmt(s.booked)} · draft +${squadFmt(s.planned)} · OS plan ${squadFmt(s.os)}${hasTarget?` · ${gap>=0?'Gap':'Over'} ${squadFmt(Math.abs(gap))}`:''}</div><label class="sq-ep">Destination EP <select data-sq-ep="${pr.id}"><option value="">${eps.length?'Auto / choose EP':'Auto-create EP on confirm'}</option>${eps.map(ep=>`<option value="${ep.id}" ${selected?.id===ep.id?'selected':''}>${esc(ep.name)}</option>`).join('')}</select></label><div class="sq-actions"><button class="btn" data-sq-place="${pr.id}" ${!squadSelected?'disabled':''}>+ Place selected</button><button class="btn" data-sq-copy="${pr.id}">${cxDense()?"Copy":"Copy formation"}</button><button class="btn" data-sq-paste="${pr.id}" ${!squadFormationClipboard?'disabled':''}>Paste</button></div></header><div class="sq-pitch">${roles.map(role=>{const booked=s.actual.filter(x=>x.p.role===role),draft=s.draft.filter(x=>person(x.personId)?.role===role),filled=new Set([...booked.map(x=>x.p.id),...draft.map(x=>x.personId)]).size,goal=Math.max(0,Number(formation[role]||0)),empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label title="Desired number of people, not FTE">Slots <input type="number" min="0" max="999" step="1" data-sq-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${booked.map(x=>squadCard(x.p,x.fte,'actual',[...x.eps].join(', '),null,pr.id)).join('')}${draft.map(x=>{const p=person(x.personId);return p?squadCard(p,x.fte,'draft',squadValidation(x)||'Draft · '+(episode(x.episodeId)?.name||'Auto EP'),x):'';}).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!filled&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
 let squadFormationClipboard=null;
 let compactSquadOverviewOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.matches?.(".sq-overview-disclosure"))compactSquadOverviewOpen=e.target.open;},true);
@@ -16470,7 +16561,7 @@ function sqpSlotId(plan){let id='slot-'+uid();while(plan.members.some(m=>m.id===
 function sqpMove(prId,pid,source=null,slot=null){const dest=project(Number(prId)),p=person(Number(pid));if(!dest||isArchivedProject(dest)||!p||personDepartment(p)!==squadDept)return;if(source!==null){const src=project(Number(source));if(!src||src.id===dest.id)return;const m=sqpMembers(src).find(x=>x.id===slot&&x.personId===p.id);if(!m)return;sqpExcludeSlot(src,slot);}const d=sqpEdit(dest);d.excluded=d.excluded.filter(id=>id!==p.id);d.members.push({id:sqpSlotId(d),personId:p.id});sqpSelected=null;sqpNotice=`${p.name} → ${dest.name} · draft · Confirm Squad to update Project View`;render();}
 function sqpRemove(prId,slot){const pr=project(Number(prId));if(!pr||!sqpMembers(pr).some(m=>m.id===slot))return;sqpExcludeSlot(pr,slot);sqpSelected=null;sqpNotice='Removal staged · Confirm Squad to update Project View.';render();}
 function sqpCard(p,pr,m,idx,actual,kind){const d=idx.get(p.id),conflicts=pr?d?.conflicts.get(pr.id)||[]:[],dup=kind!=='bench'&&conflicts.length>0,selected=sqpSelected?.p===p.id&&sqpSelected?.source===(pr?.id??null)&&sqpSelected?.slot===(m?.id??null);const pending=pr&&!actual?sqpPendingReason(pr,p):'';const detail=pending?'Pending booking · '+pending:isOSPlaceholder(p)&&!actual?'Contract dates pending · booking allowed':kind==='bench'?(d?.count?`In ${d.count} squad slot(s)`:'Not in any squad'):(actual?`Booked · ${[...actual.episodes].join(', ')}`:'Roster only · no booking');return `<div class="sq-player ${kind} ${dup?'sq-duplicate':''} ${selected?'selected':''}" draggable="true" data-sqp-person="${p.id}" ${pr?`data-sqp-source="${pr.id}" data-sqp-slot="${esc(m.id)}"`:''} style="--sq-role:${squadColors[artistPosition(p)||p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+artistRoleLabel(p)+' · '+detail+(pr?' · Date basis: '+sqpArtistRanges(pr,p.id,squadDept).basis:'')+(dup?' · Conflict: '+conflicts.join('; '):''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}${isFreelance(p)?'<small class="sq-os-position"> · '+esc(artistPosition(p)||'OS ?')+'</small>':''}${isOSPlaceholder(p)||pending?'<small class="sq-placeholder-badge"> · '+(isOSPlaceholder(p)?'Contract TBD':'TBD')+'</small>':''}</div><div class="sq-player-meta">${esc(artistRoleLabel(p))}</div><div class="sq-player-detail">${esc(detail)}</div>${dup?`<div class="sq-duplicate-label">OVERLAP / DUPLICATE</div>`:''}${pr?'<button type="button" class="sq-remove" data-sqp-remove="1" title="Remove from planned roster">×</button>':''}</div>`;}
-function sqpProjectHtml(pr,idx){const plan=sqpPlan(pr),members=sqpMembers(pr),actual=sqpActual(pr),map=new Map(actual.map(x=>[x.personId,x])),unique=new Set(members.map(x=>x.personId)),dirty=Object.hasOwn(sqpStore(),sqpKey(pr)),status=sqpProjectStatus(pr),removed=sqpRemovedBookings(pr,members),missing=actual.filter(x=>!unique.has(x.personId));const roles=squadRoles.filter(r=>r!=='Head of'||members.some(x=>person(x.personId)?.role===r)||Number(plan.goals?.[r])>0);return `<article class="sq-project" data-sqp-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${unique.size}</b> named artists <span class="sq-project-confirm-status ${status.toLowerCase()}">${status==='Confirmed'?'✓ ':''}${status}</span></div><div class="sq-sub">Peak plan ${squadFmt(sqpPeak(pr))} FTE · OS peak ${squadFmt(sqpPeak(pr,true))} FTE · ${actual.length} ${isTentativeProject(pr)?'tentative booked':'booked'}${members.some(m=>!map.has(m.personId))?' · '+new Set(members.filter(m=>!map.has(m.personId)).map(m=>m.personId)).size+' unbooked':''}</div>${missing.length?`<div class="sq-sub" style="color:#efbe75">Outside roster: ${missing.length} booked artist(s): ${esc(missing.map(x=>person(x.personId)?.name).join(', '))}</div>`:''}<div class="sq-actions"><button class="btn primary sq-confirm-project" data-sqp-confirm-project="${pr.id}" ${status==='Confirmed'||(!unique.size&&!dirty&&!removed.length)?'disabled':''} title="Confirm this department squad independently of project status; tentative bookings stay tentative">${status==='Confirmed'?'✓ Confirmed':status==='Modified'?'Confirm changes':'Confirm Squad'}${removed.length?' · −'+new Set(removed.map(a=>a.personId)).size:''}</button><button class="btn" data-sqp-place="${pr.id}" ${sqpSelected?'':'disabled'}>+ Place selected</button><button class="btn" data-sqp-copy="${pr.id}">${cxDense()?"Copy":"Copy formation"}</button><button class="btn" data-sqp-paste="${pr.id}" ${sqpClipboard?'':'disabled'}>Paste</button><button class="btn" data-sqp-pull="${pr.id}">${cxDense()?"Use bookings":"Use actual roster"}</button></div></header><div class="sq-pitch">${roles.map(role=>{const rows=members.filter(m=>person(m.personId)?.role===role),goal=Math.max(0,Number(plan.goals?.[role]||0)),filled=new Set(rows.map(m=>m.personId)).size,empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label>Slots <input type="number" min="0" max="999" step="1" data-sqp-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${rows.map(m=>sqpCard(person(m.personId),pr,m,idx,map.get(m.personId),dirty?'draft':'actual')).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!rows.length&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
+function sqpProjectHtml(pr,idx){const plan=sqpPlan(pr),members=sqpMembers(pr),actual=sqpActual(pr),map=new Map(actual.map(x=>[x.personId,x])),unique=new Set(members.map(x=>x.personId)),dirty=Object.hasOwn(sqpStore(),sqpKey(pr)),status=sqpProjectStatus(pr),removed=sqpRemovedBookings(pr,members),missing=actual.filter(x=>!unique.has(x.personId));const roles=squadRoles.filter(r=>r!=='Head of'||members.some(x=>person(x.personId)?.role===r)||Number(plan.goals?.[r])>0);return `<article class="sq-project" data-sqp-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${covCard(pr,squadDept)}${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${unique.size}</b> named artists <span class="sq-project-confirm-status ${status.toLowerCase()}">${status==='Confirmed'?'✓ ':''}${status}</span></div><div class="sq-sub">Peak plan ${squadFmt(sqpPeak(pr))} FTE · OS peak ${squadFmt(sqpPeak(pr,true))} FTE · ${actual.length} ${isTentativeProject(pr)?'tentative booked':'booked'}${members.some(m=>!map.has(m.personId))?' · '+new Set(members.filter(m=>!map.has(m.personId)).map(m=>m.personId)).size+' unbooked':''}</div>${missing.length?`<div class="sq-sub" style="color:#efbe75">Outside roster: ${missing.length} booked artist(s): ${esc(missing.map(x=>person(x.personId)?.name).join(', '))}</div>`:''}<div class="sq-actions"><button class="btn primary sq-confirm-project" data-sqp-confirm-project="${pr.id}" ${status==='Confirmed'||(!unique.size&&!dirty&&!removed.length)?'disabled':''} title="Confirm this department squad independently of project status; tentative bookings stay tentative">${status==='Confirmed'?'✓ Confirmed':status==='Modified'?'Confirm changes':'Confirm Squad'}${removed.length?' · −'+new Set(removed.map(a=>a.personId)).size:''}</button><button class="btn" data-sqp-place="${pr.id}" ${sqpSelected?'':'disabled'}>+ Place selected</button><button class="btn" data-sqp-copy="${pr.id}">${cxDense()?"Copy":"Copy formation"}</button><button class="btn" data-sqp-paste="${pr.id}" ${sqpClipboard?'':'disabled'}>Paste</button><button class="btn" data-sqp-pull="${pr.id}">${cxDense()?"Use bookings":"Use actual roster"}</button></div></header><div class="sq-pitch">${roles.map(role=>{const rows=members.filter(m=>person(m.personId)?.role===role),goal=Math.max(0,Number(plan.goals?.[role]||0)),filled=new Set(rows.map(m=>m.personId)).size,empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label>Slots <input type="number" min="0" max="999" step="1" data-sqp-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${rows.map(m=>sqpCard(person(m.personId),pr,m,idx,map.get(m.personId),dirty?'draft':'actual')).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!rows.length&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
 function sqpSummary(){const ps=squadProjects(),idx=sqpIndex(ps);return [['Projects',ps.length,'whole project · '+squadDept],['Named artists',idx.size,'unique across squads'],['Roster conflicts',[...idx.values()].filter(x=>x.conflicts.size>0).length,'overlapping artist work dates or duplicate slots'],['Draft projects',sqpDirty().length,'review roster or allocation'],['Unassigned pool',squadPeople().filter(p=>!idx.has(p.id)).length,'no squad membership']];}
 function renderSqp(){const ps=squadProjects();if(squadFocus!=='all'&&!ps.some(p=>String(p.id)===squadFocus))squadFocus='all';const idx=sqpIndex(ps),duplicates=[...idx.values()].filter(x=>x.conflicts.size>0).length,dirty=sqpDirty(),bench=squadPeople().filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));return `<div class="sq-workspace sqp-name-only"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>PROJECT FORMATION · NO WEEK REQUIRED</span></div><button class="btn" data-sqp-scope="weekly">${cxDense()?"Weekly bookings":"Weekly bookings (optional)"}</button><label>Department <select id="sqpDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqpFocus"><option value="all">All squads</option>${ps.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><button class="btn" data-sqp-reset ${dirty.length?'':'disabled'}>Clear draft</button>${squadFocus==='all'?`<button class="btn primary" data-sqp-confirm-board ${sqpBulkCandidates().length?'':'disabled'} title="Confirm all pending squads in this department, including tentative projects; confirmed squads are not changed">Confirm All Squads (${sqpBulkCandidates().length})</button>`:''}</div><div class="sq-note ${sqpNotice?'cx-notice':''}">${esc(sqpNotice||(cxDense()?'':'Arrange artists · Confirm Squad on each project to publish.'))}<span>Whole project</span></div><div class="sq-duplicate-summary" ${duplicates?'':'hidden'}>⚠ ${duplicates} artist(s) with roster conflicts · red frames only on overlapping artist work dates or duplicate slots in the same project. Hover for dates and source (booking / department plan).</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${ps.map(p=>{const m=sqpMembers(p);return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sqp-focus="${p.id}"><b>${esc(p.name)}</b><span>${new Set(m.map(x=>x.personId)).size} named · peak ${squadFmt(sqpPeak(p))} FTE</span><small>${squadRoles.map(r=>{const n=new Set(m.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sqp-bench="1"><h3>Artist pool <span>${bench.length}</span></h3><label>Search <input id="sqpQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqpRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>sqpCard(p,null,null,idx,null,'bench')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${ps.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(p=>sqpProjectHtml(p,idx)).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
 // v130: reviewable project roster → dated allocation. No mutation during preview.
@@ -17022,6 +17113,7 @@ function merge_(base,draft,latest,role){
       const groups=x=>{const g={};for(const a of x||[]){if(!a||!['Layout','Animation'].includes(a.department))throw Error('Invalid weekly squad department.');(g[a.department]??=[]).push(a);}return g;};
       const B=groups(b),L=groups(l),R=groups(r);return ['Layout','Animation'].flatMap(d=>leaf(B[d]||[],L[d]||[],R[d]||[],p.concat(d)));
     }
+    if(p[0]==='projects'&&p[2]==='projectCoverage'&&p.length===5)return leaf(b,l,r,p);
     if(p[0]==='projects'&&p[2]==='squadRoster'&&p.length===4||p[0]==='squadPlan'&&p.length===3&&['projectDrafts','formations','episodes'].includes(p[1]))return leaf(b,l,r,p);
     return mergeObj(b,l,r,p);
   }
@@ -17401,7 +17493,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V227 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V230 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -17850,6 +17942,205 @@ $('#osmDetail').addEventListener('submit',e=>{
   const f=e.target,err=osmSaveContract(osmSelected,f.elements.start.value,f.elements.end.value);
   if(err){osmStatus(err,true);return;}
   renderArtistPool();render();osmRender();osmStatus('Contract saved locally. Existing booking dates were not changed.');
+});
+
+
+// Coverage is project metadata, never an assignment.
+const covRoles=['Supervisor','Lead'],covDepts=['Layout','Animation'];
+let covContext=null;
+function covAllowed(dept){return covDepts.includes(dept)&&(ghRole==='HOD'||ghRole===dept);}
+function covEditable(pr,dept){return !!pr&&!isArchivedProject(pr)&&covAllowed(dept)&&ghRole==='HOD'&&!scenario;}
+function covWindow(pr){return tmDate(pr?.start)&&tmDate(pr?.end)&&pr.start<=pr.end?{start:pr.start,end:pr.end}:null;}
+function covEvents(pr,dept,role){
+ const src=pr?.projectCoverage?.[dept]?.[role];
+ if(!Array.isArray(src))return [];
+ const map=new Map();
+ for(const item of src)if(item&&(item.from===''||tmDate(item.from))&&(item.personId===null||Number.isSafeInteger(item.personId)))map.set(item.from,item.personId);
+ return [...map].sort((a,b)=>a[0].localeCompare(b[0])).map(([from,personId])=>({from,personId}));
+}
+function covSegments(pr,dept,role){
+ const w=covWindow(pr);if(!w)return [];
+ let cursor=w.start,pid=null,src=null;const out=[];
+ for(const row of covEvents(pr,dept,role)){
+  const d=row.from||w.start;
+  if(d>w.end)break;
+  if(d>cursor)out.push({start:cursor,end:addDays(d,-1),personId:pid,source:src});
+  if(d>=w.start)cursor=d;
+  pid=row.personId;src=row.from;
+ }
+ out.push({start:cursor,end:w.end,personId:pid,source:src});
+ return out;
+}
+function covOwnerName(id){
+ return id===null?'Unassigned':(person(id)?.name||'Artist no longer in pool');
+}
+function covAt(pr,dept,role,d){
+ return covSegments(pr,dept,role).find(x=>x.start<=d&&d<=x.end)||{personId:null};
+}
+function covEligible(p,dept,role){
+ return !!p&&personDepartment(p)===dept&&artistPosition(p)===role;
+}
+function covCard(pr,dept){
+ const w=covWindow(pr);
+ if(!w||!covAllowed(dept)||(!episodesForProject(pr.id).some(ep=>episodeUsesDepartment(ep,dept))&&!pr.projectCoverage?.[dept]))return '';
+ const t=today(),d=t<w.start?w.start:t>w.end?w.end:t;
+ const owners=covRoles.map(role=>covAt(pr,dept,role,d));
+ const prefix=t>w.end?'Final coverage':t<w.start?'At project start':'Coverage';
+ return `<button type="button" class="btn cov-card" data-cov-project="${esc(String(pr.id))}" data-cov-dept="${dept}" title="${prefix} · Manage supervisors, leads and handoffs">
+   <span>${prefix}</span> ${owners.map((x,i)=>`<small class="${x.personId===null?'cov-gap':''}">${i===0?'Sup':'Lead'}: ${esc(covOwnerName(x.personId))}</small>`).join('')}
+ </button>`;
+}
+function covIndex(ps=state.projects){
+ const map=new Map();
+ for(const pr of ps)if(!isArchivedProject(pr))for(const dept of covDepts)if(covAllowed(dept))for(const role of covRoles)
+ for(const seg of covSegments(pr,dept,role))if(seg.personId!==null){
+   const list=map.get(seg.personId)||[];list.push({...seg,pr,dept,role});map.set(seg.personId,list);
+ }
+ return map;
+}
+function covOverlap(items,entry){
+ return items.some(x=>x.pr.id!==entry.pr.id&&overlaps(x.start,x.end,entry.start,entry.end));
+}
+function covPeopleBtn(p,items,t){
+ if(!permOwnPerson(p.id)||(!items.length&&!covRoles.includes(artistPosition(p))))return '';
+ const count=new Set(items.filter(x=>x.start<=t&&t<=x.end).map(x=>x.pr.id)).size;
+ return `<button type="button" class="btn cov-person" data-cov-person="${esc(String(p.id))}">Coverage${count?' · '+count:''}</button>`;
+}
+function covWrite(pr,dept,role,rows){
+ if(!covEditable(pr,dept)||!covRoles.includes(role))return 'Only HOD can edit coverage outside Scenario mode.';
+ const old=pr.projectCoverage,oldSave=lastSavedSnapshot,oldUndo=undoStack.slice();
+ pr.projectCoverage={...old,[dept]:{...old?.[dept],[role]:rows}};
+ try{if(!save())return 'Could not save coverage.';}
+ catch(e){if(old===undefined)delete pr.projectCoverage;else pr.projectCoverage=old;lastSavedSnapshot=oldSave;undoStack=oldUndo;updateUndoUI();return 'Could not save to local storage.';}
+ return '';
+}
+function covSet(pr,dept,role,from,pid){
+ const w=covWindow(pr),p=pid===null?null:person(pid);
+ if(!w||!tmDate(from)||from<w.start||from>w.end)return 'Effective date must be inside the project dates.';
+ if(pid!==null&&!covEligible(p,dept,role))return 'Select a matching artist in this department.';
+ const day=from===w.start?'':from;
+ const rows=covEvents(pr,dept,role).filter(x=>x.from!==day&&x.from!==from);
+ rows.push({from:day,personId:pid});rows.sort((a,b)=>a.from.localeCompare(b.from));
+ return covWrite(pr,dept,role,rows);
+}
+function covStatus(text='',error=false){
+ const el=$('#covStatus');el.textContent=text;el.dataset.error=String(error);
+}
+function covRoleMarkup(pr,dept,role,idx){
+ const canEdit=covEditable(pr,dept),w=covWindow(pr),events=covEvents(pr,dept,role);
+ const t=today(),next=t<w.start?w.start:t>w.end?w.end:t;
+ const day=events.length?next:w.start;
+ const segments=covSegments(pr,dept,role);
+ const current=covAt(pr,dept,role,next),nextChange=segments.find(x=>x.start>next);
+ const candidates=sortPeopleByDepartmentAndRole(state.people.filter(p=>covEligible(p,dept,role)));
+ const timeline=segments.map(x=>{
+   const overlap=x.personId!==null&&covOverlap(idx.get(x.personId)||[],{...x,pr});
+   const stale=x.personId!==null&&!covEligible(person(x.personId),dept,role);
+   return `<li><div><strong class="${x.personId===null?'cov-gap':''}">${esc(covOwnerName(x.personId))}</strong>
+   ${overlap?'<small class="cov-gap"> · Covers another project in this period</small>':''}${stale?'<small class="cov-gap"> · Check position / department</small>':''}
+   <small>${x.start} → ${x.end}</small></div>
+   ${canEdit&&x.source!==null&&x.start>t?`<button type="button" class="btn" data-cov-remove="${esc(x.source)}" data-cov-role="${role}">Remove change</button>`:''}</li>`;
+ }).join('');
+ return `<section class="cov-role"><h3>Primary ${role}</h3>
+ <div class="cov-now"><strong>${esc(covOwnerName(current.personId))}</strong><small>${nextChange?'Next: '+esc(covOwnerName(nextChange.personId))+' · '+nextChange.start:''}</small></div>
+ ${canEdit?`<form class="cov-form" data-cov-role="${role}" novalidate>
+ <label>${events.length?'New owner':'Owner'}<select name="owner"><option value="">Select artist</option>${candidates.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}<option value="none">Unassigned</option></select></label>
+ <label>Effective date<input type="date" name="date" min="${w.start}" max="${w.end}" value="${day}"></label>
+ <button type="submit" class="btn primary">${events.length?'Save handoff':'Set owner'}</button>
+ </form>`:''}
+ <details ${segments.length>1?'open':''}><summary>Coverage timeline</summary><ul>${timeline}</ul></details></section>`;
+}
+function covRender(){
+ const ctx=covContext,body=$('#covBody');if(!ctx)return;
+ const idx=covIndex();
+ if(ctx.kind==='person'){
+   const p=person(ctx.id);if(!p||!permOwnPerson(p.id)){body.textContent='Artist not available.';return;}
+   $('#covTitle').textContent=p.name+' · Project Coverage';
+   $('#covSub').textContent=personDepartment(p)+' · '+artistRoleLabel(p);
+   const items=(idx.get(p.id)||[]).slice().sort((a,b)=>a.start.localeCompare(b.start));
+   body.innerHTML=items.length?`<ul class="cov-person-list">${items.map(x=>`<li><div><strong>${esc(x.pr.name)} · ${x.role}</strong><small>${x.dept} · ${x.start} → ${x.end}${covOverlap(items,x)?' · Overlapping coverage':''}</small></div>
+      <button type="button" class="btn" data-cov-project="${esc(String(x.pr.id))}" data-cov-dept="${x.dept}">View project</button></li>`).join('')}</ul>`:'<p>No project coverage assigned.</p>';
+   return;
+ }
+ const pr=project(ctx.id),dept=ctx.dept,w=covWindow(pr);
+ if(!w||!covAllowed(dept)){body.textContent='Project coverage not available.';return;}
+ $('#covTitle').textContent=pr.name+' · Project Coverage';
+ $('#covSub').textContent=dept+' · '+w.start+' → '+w.end;
+ body.innerHTML=(covEditable(pr,dept)?'':'<p class="cov-note">Read-only · HOD can edit coverage outside Scenario mode.</p>')+`<div class="cov-grid">${covRoles.map(role=>covRoleMarkup(pr,dept,role,idx)).join('')}</div>`;
+}
+function covOpen(ctx){
+ if(!hmInlineClose(true))return;
+ covContext=ctx;covStatus();covRender();
+ if(!$('#covDialog').open)$('#covDialog').showModal();
+}
+function covClick(e){
+ const b=e.target.closest('button[data-cov-project],button[data-cov-person]');if(!b)return false;
+ if(b.dataset.covProject!==undefined){
+   const id=Number(b.dataset.covProject),dept=b.dataset.covDept;
+   if(project(id)&&covAllowed(dept))covOpen({kind:'project',id,dept});
+ }else{
+   const id=Number(b.dataset.covPerson);if(person(id)&&permOwnPerson(id))covOpen({kind:'person',id});
+ }
+ return true;
+}
+$('#covClose').addEventListener('click',()=>$('#covDialog').close());
+$('#covBody').addEventListener('click',e=>{
+ if(covClick(e))return;
+ const target=e.target.closest('[data-cov-remove]'),ctx=covContext;
+ if(!target||ctx?.kind!=='project')return;
+ const pr=project(ctx.id),role=target.dataset.covRole,from=target.dataset.covRemove;
+ if(!covEditable(pr,ctx.dept)||!covRoles.includes(role)||!(from>today())||!covEvents(pr,ctx.dept,role).some(x=>x.from===from))return;
+ if(!confirm('Remove the change on '+from+'? The previous owner continues until the next handoff.'))return;
+ const err=covWrite(pr,ctx.dept,role,covEvents(pr,ctx.dept,role).filter(x=>x.from!==from));
+ if(err){covStatus(err,true);return;}
+ render();covRender();covStatus('Scheduled change removed.');
+});
+$('#covBody').addEventListener('submit',e=>{
+ const form=e.target,ctx=covContext;if(!form.matches('.cov-form')||ctx?.kind!=='project')return;e.preventDefault();
+ const pr=project(ctx.id),role=form.dataset.covRole,raw=form.elements.owner.value,d=form.elements.date.value;
+ if(!raw){covStatus('Choose an owner or select Unassigned.',true);return;}
+ const err=covSet(pr,ctx.dept,role,d,raw==='none'?null:Number(raw));
+ if(err){covStatus(err,true);return;}
+ render();covRender();covStatus('Coverage saved locally. Bookings unchanged.');
+});
+
+
+// Read the same Actual / Plan pairs shown in the department rows.
+function projectFillIssue(pr,items,start,end,depts,daily){
+  if(isArchivedProject(pr)||!overlaps(pr.start,pr.end,start,end))return null;
+  const gaps=items.filter(x=>x.plan>x.actual).sort((a,b)=>a.date.localeCompare(b.date)||depts.indexOf(a.dept)-depts.indexOf(b.dept));
+  if(gaps.length){
+    const first=gaps[0],day=first.date,periods=new Set(gaps.map(x=>x.date)).size;
+    const details=items.filter(x=>x.date===day).map(x=>(x.dept==='Animation'?'Anim':'Layout')+' '+x.actual+'/'+x.plan+(x.plan>x.actual?' (short '+(x.plan-x.actual)+')':''));
+    const tentative=isTentativeProject(pr);
+    return {kind:tentative?'tentative':'short',first,periods,tip:(daily?'Day ':'Week of ')+day+' · '+details.join(' · ')+' · '+periods+' '+(daily?'day(s)':'week(s)')+' with gaps in view. Jump to first gap.'};
+  }
+  // A vendor-covered bid is not a missing bid.
+  const hasBase=depts.some(d=>Object.entries(pr.macroPlan160?.[d]?.target||{}).some(([date,n])=>date>=start&&date<=end&&Number(n)>0&&isWorkingDay(date)));
+  return hasBase||items.some(x=>x.plan>0)?null:{kind:'no-bid'};
+}
+function projectFillBadge(pr,items,start,end,depts,daily){
+  const issue=projectFillIssue(pr,items,start,end,depts,daily);
+  if(!issue)return '';
+  if(issue.kind==='no-bid')return '<span class="pv-fill-badge no-bid" title="No HC bid in the current date range and department filter">No bid in range</span>';
+  const {dept,date,actual,plan}=issue.first;
+  const label=(issue.kind==='tentative'?'Tentative gap':'Underfilled')+' · '+(dept==='Animation'?'Anim':'Layout')+' −'+(plan-actual);
+  return `<button type="button" class="pv-fill-badge ${issue.kind}" data-fill-project="${esc(String(pr.id))}" data-fill-dept="${dept}" data-fill-date="${date}" title="${esc(issue.tip)}" aria-label="${esc(label+'. '+issue.tip)}">${esc(label)} ↗</button>`;
+}
+$('#gantt').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-fill-project]');
+  if(currentView!=='project'||!b)return;
+  const {fillProject:id,fillDept:dept,fillDate:date}=b.dataset;
+  const sc=$('#ganttScroll');
+  const target=[...$('#gantt').querySelectorAll('[data-fill-target-date]')].find(el=>el.dataset.fillTargetProject===id&&el.dataset.fillTargetDept===dept&&el.dataset.fillTargetDate===date);
+  if(!sc||!target)return;
+  const vr=sc.getBoundingClientRect(),tr=target.getBoundingClientRect();
+  const left=target.closest('.macro-dept-plan-row')?.querySelector('.macro-dept-plan-label')?.offsetWidth||0;
+  const top=$('#gantt .week-header')?.offsetHeight||0;
+  sc.scrollLeft+=tr.left-vr.left-(sc.clientWidth+left-tr.width)/2;
+  sc.scrollTop+=tr.top-vr.top-top-14;
+  $('#gantt .pv-fill-highlight')?.classList.remove('pv-fill-highlight');
+  target.classList.add('pv-fill-highlight');
 });
 
 
