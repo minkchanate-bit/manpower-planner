@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner v219 – Bid-Aware Suggestions</title>
+<title>Weekly Gantt Manpower Planner V227 · OS Manager</title>
 
 <style>
 :root{
@@ -5569,7 +5569,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 }
 #gantt.timeline-live .day-head-grid{width:var(--weekw);grid-template-columns:repeat(5,minmax(0,1fr))}
 #gantt.timeline-live .ep-department-track > .ep-department-bar{position:absolute}
-/* V219: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
+/* V227: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
    Prevent padding/min-width from extending a bar beyond its date range. */
 #gantt.timeline-live :is(.bar,.project-bar,.episode-bar,.ep-department-bar,.employment-bar,.contract-bar,.leave-bar,.macro-dept-plan-bar,.fc-gap){
   min-width:0!important;box-sizing:border-box!important;
@@ -5664,7 +5664,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .bar.tentative-booking{outline:1px dashed #f1cf83;outline-offset:-1px;opacity:.72}
 .bar.tentative-booking:hover,.bar.tentative-booking.copy-selected{opacity:1}
-/* V219 — People View only: red dashed warnings in both grouping modes.
+/* V227 — People View only: red dashed warnings in both grouping modes.
    Tentative conflicts are visual only. Keep role colors and bar hit targets. */
 #gantt .people-booking-row .bar.project-booking-overlap{
   outline:2px dashed rgba(255,101,112,.90)!important;
@@ -5707,6 +5707,57 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .macro-capacity-mark{color:#f4c76b;font-size:10px;margin-left:3px;line-height:1;flex:none}
 </style>
+<style>
+#gantt.squad-mode .sq-player{background-color:color-mix(in srgb,var(--sq-role) 17%,#192622)}
+#gantt.squad-mode .sq-player-name{color:var(--sq-role)}
+</style>
+<style>
+#osmOpen{white-space:nowrap}
+#osManager{width:min(1100px,95vw);max-height:92dvh;overflow:auto;padding:0;background:#141c26;color:#e6edf6;border:1px solid #354554;border-radius:12px;box-shadow:0 20px 80px #0009}
+#osManager::backdrop{background:#080d16c4}
+#osManager [hidden]{display:none!important}
+#osManager :is(input,select,button){color-scheme:dark}
+#osManager :is(input,select,button,summary):focus-visible{outline:2px solid #8dbdff;outline-offset:2px}
+.osm-head,.osm-tools{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid #2f3d4e;flex-wrap:wrap}
+.osm-head{justify-content:space-between;background:#1a2431}
+.osm-head h2{margin:0 0 3px;font-size:20px}
+.osm-head span,.osm-count,.osm-muted,#osmStatus{color:#a9b9ce;font-size:12px}
+.osm-tools{padding-block:10px;align-items:end}
+.osm-tools label:first-child{flex:1;min-width:165px}
+#osManager label{font-size:11px;font-weight:650;color:#abbfd6}
+#osManager :is(input,select){border:1px solid #3b4b61;border-radius:6px;background:#121a25;padding:6px 8px;min-height:32px;font-size:13px;box-sizing:border-box;color:#e0eaf7}
+.osm-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#osManager .btn{padding:6px 10px;font-size:12px;font-weight:650}
+.osm-body{display:grid;grid-template-columns:minmax(195px,26%) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:380px}
+.osm-count{grid-column:1;margin:0;padding:9px 10px 0 16px}
+.osm-roster{grid-column:1;padding:8px;max-height:57vh;overflow:auto}
+.osm-person{display:grid;gap:4px;margin:0 0 5px;padding:8px 9px;background:#1c2734;border:1px solid #2f4054;border-radius:7px;text-align:left;width:100%;color:#eff5fd;font:inherit;font-size:13px}
+.osm-person:hover,.osm-person[aria-pressed=true]{background:#23364b;border-color:#698fbd}
+.osm-person small{color:#adc2da;font-size:11px;overflow-wrap:anywhere}
+.osm-tag{display:inline-block;font-size:11px;color:#f7cf89;background:#3a3020;border:1px solid #654f30;padding:2px 5px;border-radius:4px}
+.osm-detail{grid-column:2;grid-row:1/3;border-left:1px solid #2d3c4f;min-width:0;padding:14px 16px}
+.osm-detail h3{margin:0;font-size:16px}
+.osm-detail h4{margin:0;font-size:13px}
+.osm-subhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:9px}
+.osm-contract{padding:10px 12px;margin:12px 0 16px;background:#1c2633;border:1px solid #354456;border-radius:7px}
+.osm-dates{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:8px 0}
+.osm-dates label{flex:1;max-width:190px;min-width:126px}
+.osm-scroll{overflow-x:auto}
+.osm-bookings{width:100%;border-collapse:collapse;text-align:left;font-size:12px}
+.osm-bookings :is(th,td){padding:7px 6px;border-bottom:1px solid #2c3a4c;vertical-align:middle}
+.osm-bookings th{color:#b1c4dc;font-size:11px}
+.osm-bookings td:nth-child(2){min-width:132px}
+.osm-bookings small{display:block;color:#aebfd3;overflow-wrap:anywhere}
+#osmStatus{min-height:18px;padding:6px 16px;border-top:1px solid #2f3d4e}
+#osmStatus[data-error=true]{color:#ffb0ae}
+@media(max-width:620px){
+ .osm-head,.osm-tools{padding:9px 10px;gap:8px}
+ .osm-body{display:block}
+ .osm-roster{max-height:24vh}
+ .osm-detail{border-left:0;border-top:1px solid #2d3c4f;padding:10px}
+}
+
+</style>
 </head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
@@ -5714,7 +5765,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V219 · GitHub collaboration</h3>
+<h3 id="ghTitle">V227 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -5790,13 +5841,28 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
     <div class="tm-actions"><button type="button" id="tmDelete" class="btn danger" hidden>Delete</button><button type="button" id="tmCancel" class="btn">Cancel</button><button type="submit" id="tmSaveBtn" class="btn primary">Save marker</button></div>
   </form>
 </dialog>
+<dialog id="osManager" aria-labelledby="osManagerTitle">
+ <header class="osm-head"><div><h2 id="osManagerTitle">OS Manager</h2><span>Freelance contracts & bookings</span></div><div class="osm-actions"><button id="osmAdd" type="button" class="btn">+ Add freelance</button><button id="osmClose" type="button" class="btn">Close</button></div></header>
+ <div class="osm-tools">
+  <label>Search<input id="osmSearch" type="search" placeholder="Name or position"></label>
+  <label>Department<select id="osmDept"><option value="all">All departments</option><option>Animation</option><option>Layout</option></select></label>
+  <label>Review<select id="osmFilter"><option value="all">All freelancers</option><option value="outside">Upcoming outside contract</option><option value="tbd">Contract dates pending</option><option value="soon">Ends within 30 days</option><option value="expired">Contract ended</option><option value="unbooked">No upcoming bookings</option></select></label>
+ </div>
+ <div class="osm-body">
+  <p class="osm-count" id="osmCount" aria-live="polite"></p>
+  <div class="osm-roster" id="osmRoster" aria-label="Freelancers"></div>
+  <section class="osm-detail" id="osmDetail" aria-label="Selected freelancer"></section>
+ </div>
+ <div id="osmStatus" role="status" aria-live="polite"></div>
+</dialog>
+
 <div class="app">
   <div id="cxFile" class="cx-popup" role="group" aria-label="File" hidden>
     <button id="cxImport" type="button" class="btn">Import JSON</button>
   </div>
   <div id="cxNew" class="cx-popup" role="group" aria-label="Manage projects and people" hidden></div>
   <div id="cxMore" class="cx-popup" role="group" aria-label="View options" hidden>
-    <div id="cxPlanMore"></div><div id="cxStats"></div>
+    <div id="osmMore"></div><div id="cxPlanMore"></div><div id="cxStats"></div>
     <div id="cxTree"></div>
     <div id="cxHeatZoom"></div><div id="cxNormalZoom"></div>
     <div id="cxFit"><button type="button" class="btn" id="cxRunning">Running projects</button></div>
@@ -5879,10 +5945,11 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
         <span class="cx-only" id="cxUndo"></span>
         <button type="button" class="btn cx-only cx-trigger " data-cx-panel="cxFile" aria-expanded="false" aria-controls="cxFile">File</button><button type="button" class="btn cx-only cx-trigger primary" id="cxNewBtn" data-cx-panel="cxNew" aria-expanded="false" aria-controls="cxNew">+ New</button>
         <span class="cx-only" id="cxAdd"></span>
+        <button class="btn" type="button" id="osmOpen">OS Manager</button>
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V219</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V227</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6611,7 +6678,7 @@ function cxArrange(){
   btn.title=cxOn?'Show the full workspace controls without changing view density':'Use compact workspace controls without changing view density';
   if(cxOn){
     for(const [el,slot] of [
-      ['#undoBtn','#cxUndo'],['#fullscreenBtn','#cxScreen'],['.sidebar-toolbar','#cxFile'],
+      ['#osmOpen','#osmMore'],['#undoBtn','#cxUndo'],['#fullscreenBtn','#cxScreen'],['.sidebar-toolbar','#cxFile'],
       ['.compact-manage','#cxNew'],['#hmNewProject','#cxAdd'],['#scenarioBar','#cxScenario'],
       ['#startWeek','#cxStart'],['#weeksCount','#cxWeeks'],['#currentWeekBtn','#cxToday'],
       ['#departmentSwitch','#cxDept'],['#projectDensityTools','#cxDepth'],['#peopleGroupProjectBtn','#cxGroup'],
@@ -7845,11 +7912,13 @@ function personContract(p){
 function contractLabel(p){
   const c=personContract(p);
   if(!c) return '';
+  if(isOSOpenEnded(p))return c.start+' → Open-ended';
   return c.valid ? `${c.start} → ${c.end}` : (!c.start||!c.end?`${c.start||'TBD'} → ${c.end||'TBD'} · Contract pending`:'Invalid contract dates');
 }
 // Missing contract dates are not a booking restriction. Any known date
 // continues to constrain planning; reversed complete dates are invalid.
-function isOSPlaceholder(p){return isFreelance(p)&&(!p.contractStart||!p.contractEnd);}
+function isOSOpenEnded(p){return isFreelance(p)&&tmDate(p.contractStart)&&!p.contractEnd;}
+function isOSPlaceholder(p){return isFreelance(p)&&!isOSOpenEnded(p)&&(!p.contractStart||!p.contractEnd);}
 function contractDatesOrdered(c){return !!c&&(!c.start||!c.end||c.start<=c.end);}
 function personContractActiveOnDate(p,dateStr){
   if(!isFreelance(p)) return true;
@@ -7953,6 +8022,13 @@ function capacityBoundedRange(p,minDate,maxDate){
   if(!contract.valid) return contract;
   return employmentBoundedRange(p,contract.start,contract.end);
 }
+// Contract dates still determine availability and warnings, not permission to book OS.
+function personBookingCovers(p,start,end){
+  return isFreelance(p)?!!(start&&end&&start<=end):personCapacityCovers(p,start,end);
+}
+function bookingBoundedRange(p,start,end){
+  return isFreelance(p)?{start,end,valid:!!(start&&end&&start<=end)}:capacityBoundedRange(p,start,end);
+}
 function capacityWindowReason(p){
   if(isFreelance(p)) return `Contract ${contractLabel(p)}`;
   return `${employmentStatusLabel(p)} · ${employmentLabel(p)}`;
@@ -8010,7 +8086,7 @@ function renderArtistPool(){
         <input class="artist-name" data-edit-artist-name="${p.id}" value="${esc(p.name)}" maxlength="250" aria-label="Artist name" title="Edit artist name">
         <div class="artist-role">${artistRoleBadge(p)} ${departmentBadge(personDepartment(p))} <span>${activeAssignments} assignment${activeAssignments===1?'':'s'}</span></div>
         ${freelance
-          ? `<div class="artist-contract-summary ${contract?.valid?'':'missing'}">Contract · ${esc(contractLabel(p))}</div>`
+          ? `<div class="artist-contract-summary ${contract?.valid||isOSOpenEnded(p)?'':'missing'}">Contract · ${esc(contractLabel(p))}</div>`
           : `<div class="artist-employment-summary status-${employment?.status||'active'} ${employment?.valid?'':'missing'}">${esc(employmentStatusLabel(p))} · ${esc(employmentLabel(p))}</div>`}
         ${capacityConflicts.length
           ? `<div class="artist-capacity-warning">⚠ ${capacityConflicts.length} assignment${capacityConflicts.length===1?'':'s'} outside ${freelance?'contract':'employment'} window</div>`
@@ -8999,6 +9075,11 @@ function fcContinuity(p,extra=null){
   if(!valid)return {suggested,contract:null,gaps:[],days:0,booked:0,pct:null,gapDays:0};
   return {suggested,contract:c,...fcUsage(bookings,c.start,c.end)};
 }
+function fcOpenOSContinuity(p,start,end){
+  const visibleStart=p.contractStart>start?p.contractStart:start;
+  const bookings=fcBookings(p);
+  return {openEnded:true,contract:{start:p.contractStart,end},...(visibleStart<=end?fcUsage(bookings,visibleStart,end):{gaps:[],days:0,booked:0,pct:null,gapDays:0})};
+}
 function fcInhouseContinuity(p,start,end){
   const range=employmentBoundedRange(p,start,end);
   return range.valid?fcUsage(fcBookings(p),range.start,range.end):{gaps:[],days:0,booked:0,pct:null,gapDays:0};
@@ -9023,8 +9104,8 @@ function contractBarHtml(p,start,rangeEnd,pxPerDay,topPx,info=fcContinuity(p)){
   const clippedStart=c.start<start?start:c.start,clippedEnd=c.end>rangeEnd?rangeEnd:c.end;
   const {left,width}=timelineBarGeometry(start,clippedStart,clippedEnd,pxPerDay);
   if(!width)return '';
-  const title=suggested?'Suggested contract only (not saved): '+fcSuggestedText(info):'Contract '+c.start+' → '+c.end+' · Confirmed booked FTE-days '+fmt(info.booked)+' / '+info.days+' · '+info.gapDays+' unbooked working days · Suggested from all bookings: '+fcSuggestedText(info);
-  const label=suggested?'SUGGESTED · '+c.start+' → '+c.end:'CONTRACT'+(info.pct!==null?' · '+info.pct+'% booked':'');
+  const title=info.openEnded?'Open-ended contract · from '+c.start+' · Utilisation within visible range':suggested?'Suggested contract only (not saved): '+fcSuggestedText(info):'Contract '+c.start+' → '+c.end+' · Confirmed booked FTE-days '+fmt(info.booked)+' / '+info.days+' · '+info.gapDays+' unbooked working days · Suggested from all bookings: '+fcSuggestedText(info);
+  const label=info.openEnded?'OPEN-ENDED CONTRACT':suggested?'SUGGESTED · '+c.start+' → '+c.end:'CONTRACT'+(info.pct!==null?' · '+info.pct+'% booked':'');
   return `<div class="contract-bar ${suggested?'fc-suggested':'fc-actual'}" title="${esc(title)}" style="left:${left}px;top:${topPx}px;width:${width}px"><span>${esc(label)}</span></div>`+fcGapHtml(info.gaps,start,rangeEnd,pxPerDay,topPx);
 }
 function fcGapHtml(gaps,start,rangeEnd,pxPerDay,topPx){
@@ -9147,7 +9228,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     const visibleLeaves=leavesForPerson(p.id)
       .filter(l=>overlaps(l.start,l.end,start,rangeEnd));
     const freelance=isFreelance(p);
-    if(!fcInfoByPerson.has(p.id))fcInfoByPerson.set(p.id,freelance?fcContinuity(p):fcInhouseContinuity(p,start,rangeEnd));
+    if(!fcInfoByPerson.has(p.id))fcInfoByPerson.set(p.id,freelance?(isOSOpenEnded(p)?fcOpenOSContinuity(p,start,rangeEnd):fcContinuity(p)):fcInhouseContinuity(p,start,rangeEnd));
     const fc=fcInfoByPerson.get(p.id),contractSpan=fc?.contract||fc?.suggested;
     const visibleContract=!!contractSpan&&overlaps(contractSpan.start,contractSpan.end,start,rangeEnd);
     const employment=personEmployment(p);
@@ -9191,7 +9272,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
           ${over?'⚠ Max '+fmt(maxLoad)+' FTE':'Max '+fmt(maxLoad)+' FTE'}
           ${showFree?'<span class="person-free-inline"> · FREE</span>':hasHiddenBookings?'<span class="people-hidden-booking" title="Booking exists outside the current filters"> · Booked (filtered)</span>':''}
           ${isFreelance(p)
-            ? `<span class="person-contract-inline" title="Suggested: ${esc(fcSuggestedText(fc))}"> · Contract ${esc(contractLabel(p))}</span>${fc?.pct!==null&&fc?.pct!==undefined?`<span class="fc-util${fc.gapDays?' has-gap':''}" title="All projects · Confirmed booked FTE-days / contract working days"> · ${fc.pct}% booked · ${fc.gapDays}d gap</span>`:fc?.suggested?`<span class="fc-util" title="${esc(fcSuggestedText(fc))}"> · Suggested</span>`:''}`
+            ? `<span class="person-contract-inline" title="${fc?.openEnded?'Utilisation within visible date range':'Suggested: '+esc(fcSuggestedText(fc))}"> · Contract ${esc(contractLabel(p))}</span>${fc?.pct!==null&&fc?.pct!==undefined?`<span class="fc-util${fc.gapDays?' has-gap':''}" title="All projects · Confirmed booked FTE-days / contract working days"> · ${fc.pct}% booked · ${fc.gapDays}d gap</span>`:fc?.suggested?`<span class="fc-util" title="${esc(fcSuggestedText(fc))}"> · Suggested</span>`:''}`
             : `<span class="person-employment-inline status-${employment?.status||'active'}"> · ${esc(employmentStatusLabel(p))}${employment?.status!=='active'?` · Last ${esc(employment?.lastWorkingDay||'required')}`:''}</span>${fc.pct!==null?`<span class="fc-util${fc.gapDays?' has-gap':''}" title="All projects · Confirmed booked FTE-days / active working days in current timeline"> · Range ${fc.pct}% booked · ${fc.gapDays}d gap</span>`:''}`}
           ${capacityConflictCount?`<span class="person-capacity-conflict"> · ⚠ ${capacityConflictCount} beyond window</span>`:''}
         </div>
@@ -10191,7 +10272,7 @@ function hmBookingError(p,ep,dates,fte){
   if(!dates.start||!dates.end||dates.end<dates.start||!hmWorkingDates(dates.start,dates.end).length)return 'Choose a valid working-date range (max 5 years)';
   if(!bounds||dates.start<bounds.start||dates.end>bounds.end)return `Outside EP / Dept: ${bounds?.start||''} → ${bounds?.end||''}`;
   if(!p||personDepartment(p)!==ctx.department||(ctx.os?!isFreelance(p):!counted(p)))return 'Wrong department / artist type';
-  if(!personCapacityCovers(p,dates.start,dates.end))return 'Outside employment / contract';
+  if(!personBookingCovers(p,dates.start,dates.end))return 'Outside saved employment window';
   const days=hmWorkingDates(dates.start,dates.end);
   for(const d of days){
     if(leaveForPersonOnDate(p.id,d))return `On leave ${dateLabel(d)}`;
@@ -10201,7 +10282,7 @@ function hmBookingError(p,ep,dates,fte){
   return '';
 }
 function hmOsPlanned(ep,dept,d){return Math.max(0,Number(ep.osPlan?.[dept]?.[d])||0);}
-function hmOsBooked(ep,dept,d){return state.assignments.reduce((sum,a)=>{const p=person(a.personId);return sum+(a.episodeId===ep.id&&a.start<=d&&a.end>=d&&p&&isFreelance(p)&&personDepartment(p)===dept&&assignmentCountsForCapacity(a)&&personCapacityActiveOnDate(p,d)&&!leaveForPersonOnDate(p.id,d)?Number(a.fte||0):0);},0);}
+function hmOsBooked(ep,dept,d){return state.assignments.reduce((sum,a)=>{const p=person(a.personId);return sum+(a.episodeId===ep.id&&a.start<=d&&a.end>=d&&p&&isFreelance(p)&&personDepartment(p)===dept&&assignmentCountsForCapacity(a)&&personBookingCovers(p,d,d)&&!leaveForPersonOnDate(p.id,d)?Number(a.fte||0):0);},0);}
 function hmOsRefreshInput(){const ep=hmEditEp(),ctx=heatmapEditContext,d=hmEditDates();if(!ep||!ctx?.os)return;const days=hmWorkingDates(d.start,d.end),vals=days.map(day=>hmOsPlanned(ep,ctx.department,day));$('#hmOsPlanFte').value=vals.length&&vals.every(v=>v===vals[0])?String(vals[0]):'';}
 function hmEditMetrics(){
   const ctx=heatmapEditContext,ep=hmEditEp(),bounds=hmEditBounds(ep),dates=hmEditDates();
@@ -10209,7 +10290,7 @@ function hmEditMetrics(){
   const days=hmWorkingDates(lo,hi);let target=0,assigned=0;
   if(ep&&ctx)for(const d of days){
     const ws=monday(d);target+=epDepartmentWeekTarget(ep,ctx.department,ws,addDays(ws,4));
-    for(const a of state.assignments){const p=person(a.personId);if(a.episodeId===ep.id&&p&&(counted(p)||isFreelance(p))&&personDepartment(p)===ctx.department&&a.start<=d&&a.end>=d&&assignmentCountsForCapacity(a)&&personCapacityActiveOnDate(p,d)&&!leaveForPersonOnDate(p.id,d))assigned+=Number(a.fte||0);}
+    for(const a of state.assignments){const p=person(a.personId);if(a.episodeId===ep.id&&p&&(counted(p)||isFreelance(p))&&personDepartment(p)===ctx.department&&a.start<=d&&a.end>=d&&assignmentCountsForCapacity(a)&&personBookingCovers(p,d,d)&&!leaveForPersonOnDate(p.id,d))assigned+=Number(a.fte||0);}
   }
   const n=days.length||1;target/=n;assigned/=n;
   $('#hmEditMetrics').innerHTML=[['Target',target],['Assigned (incl. OS)',assigned],['Gap · target − actual',target-assigned]].map(([l,v])=>`<div><span>${l}</span><strong>${days.length?hmNum(v):'—'}</strong></div>`).join('');
@@ -10801,7 +10882,7 @@ function ensureMacroPlan(pr){
   }
   pr.macroPlan160=result;
 }
-// V219: vendor allocation is a reversible overlay, never a macro-plan write.
+// V227: vendor allocation is a reversible overlay, never a macro-plan write.
 function basePlanDay(pr,dept,date){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
   return {total:Number(p.target[date])||0,os:Number(p.os[date])||0,names:[]};
@@ -11861,7 +11942,7 @@ function pasteEpisodeCrew(){
       skipped.push(`${p.name}: mapped ${start} → ${end} outside ${dest.name}`);
       continue;
     }
-    if(!personCapacityCovers(p,start,end)){
+    if(!personBookingCovers(p,start,end)){
       skipped.push(`${p.name}: outside ${capacityWindowReason(p)}`);
       continue;
     }
@@ -11970,7 +12051,7 @@ function pasteCopiedAssignment(){
     alert(`${dest.episode.name} ไม่ได้เปิดใช้ ${department} สำหรับ ${dest.person.name}`);
     return false;
   }
-  if(!personCapacityCovers(dest.person,assignmentClipboard.start,assignmentClipboard.end)){
+  if(!personBookingCovers(dest.person,assignmentClipboard.start,assignmentClipboard.end)){
     alert(
       `Paste ไม่ได้: ${dest.person.name} อยู่นอกช่วง ${capacityWindowReason(dest.person)}
 `+
@@ -12551,7 +12632,7 @@ $('#saveEditAssignmentBtn').addEventListener('click',()=>{
     $('#editAssignmentMsg').textContent='End date ต้องไม่ก่อน Start date';
     return;
   }
-  if(currentView!=='project'&&!personCapacityCovers(p,start,end)){
+  if(currentView!=='project'&&!personBookingCovers(p,start,end)){
     $('#editAssignmentMsg').textContent=
       `Assignment อยู่นอกช่วง ${p.name}: ${capacityWindowReason(p)}`;
     return;
@@ -12943,7 +13024,7 @@ $('#gantt').addEventListener('dblclick',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && leaveModal.classList.contains('show')) closeLeaveModal();
 });
-// V219: read-only risk review. Daily Heat Map figures and confirmed bookings
+// V227: read-only risk review. Daily Heat Map figures and confirmed bookings
 // are shared with existing views; never write staffing, booking or contract values.
 const riskTabs=[
   {key:'shortage',title:'Headcount shortage',hint:'Project / department gaps',color:'danger'},
@@ -13059,7 +13140,7 @@ $('#riskRefresh').addEventListener('click',riskRender);
 for(const id of ['#riskStart','#riskRange','#riskDepartment'])$(id).addEventListener('change',riskRender);
 $('#riskCards').addEventListener('click',e=>{const b=e.target.closest('[data-risk-tab]');if(b&&riskTabs.some(t=>t.key===b.dataset.riskTab)){riskTab=b.dataset.riskTab;riskRenderList();}});
 $('#riskDetails').addEventListener('click',e=>{const b=e.target.closest('[data-risk-index]');if(b)riskNavigate(riskData?.[riskTab]?.[Number(b.dataset.riskIndex)],riskTab);});
-// V219: add a next booking to the same artist, never move the original.
+// V227: add a next booking to the same artist, never move the original.
 let fcSourceId=null,fcOptions=[];
 // Read-only suggestions. Use unique booked heads and the effective department
 // plan (including vendor relief), not EP plan totals or visible filters.
@@ -13121,7 +13202,7 @@ function fcNextSources(a,p){
         const span=epDepartmentSpan(ep,dept)||ep;
         const start=[after,pr.start,ep.start,span.start].sort().at(-1),end=[pr.end,ep.end,span.end].sort()[0];
         if(start>end||!workingDaysInclusive(start,end))return null;
-        const range=capacityBoundedRange(p,start,end);
+        const range=bookingBoundedRange(p,start,end);
         let firstFree=null, firstGap=null,freeRun=null,gapRun=null;
         if(range.valid)for(let d=range.start;d<=range.end;d=addDays(d,1)){
           if(!isWorkingDay(d))continue;
@@ -13200,7 +13281,7 @@ function fcValidate(sel,start,end,fte){
   if(!isAssignableProject(project(sel.item.pr.id)))return 'Tentative project: preview only. Confirm the project in Heat Map before booking.';
   if(!tmDate(start)||!tmDate(end)||start>end||!workingDaysInclusive(start,end)||start<sel.next.start||end>sel.next.end)return 'Choose working dates within '+sel.next.start+' → '+sel.next.end+'.';
   if(!Number.isFinite(fte)||fte<=0||fte>1)return 'FTE must be greater than 0 and at most 1.';
-  if(!personCapacityCovers(sel.p,start,end))return isFreelance(sel.p)?'Outside saved contract. Update the contract in Artist Pool first; no dates are changed automatically.':'Outside saved employment window. Update employment dates in Artist Pool first; no dates are changed automatically.';
+  if(!personBookingCovers(sel.p,start,end))return 'Outside saved employment window. Update employment dates in Artist Pool first; no dates are changed automatically.';
   if(state.assignments.some(a=>a.personId===sel.p.id&&a.projectId===sel.item.pr.id&&a.episodeId===sel.next.ep.id&&a.start===start&&a.end===end&&Number(a.fte)>0))return 'This booking already exists.';
   return '';
 }
@@ -13217,7 +13298,8 @@ function fcReview(){
 
   $('#fcSuggestion').textContent=sel?.p&&!isFreelance(sel.p)?'Employment: '+employmentLabel(sel.p)+' · Existing booking and employment dates stay unchanged.':'Suggested contract (not saved): '+(sel?.p?fcSuggestedText(fcContinuity(sel.p,extra)):'—');
   const overlap=sel?.p&&extra&&fcBookings(sel.p).some(a=>a.id!==sel.a.id&&overlaps(a.start,a.end,start,end)&&sqpWorkRange(a.start>start?a.start:start,a.end<end?a.end:end));
-  $('#fcError').textContent=err||(overlap?'Warning: overlapping booking exists. Review dates before saving.':'');
+  const outside=sel?.p&&extra&&isFreelance(sel.p)&&!personContractCovers(sel.p,start,end);
+  $('#fcError').textContent=err||[overlap?'Warning: overlapping booking exists.':null,outside?'Outside saved contract · booking allowed; contract dates unchanged.':null].filter(Boolean).join(' ');
   $('#fcSave').disabled=!!err;
 }
 function fcOpen(a){
@@ -13511,7 +13593,7 @@ $('#assignPopupSubmit').addEventListener('click',()=>{
     return;
   }
   if(selectedPeople.some(p=>!permOwnPerson(p.id)))return permDeny('Other department artist is read-only.');
-  const capacityBlocked=selectedPeople.filter(p=>!personCapacityCovers(p,start,end));
+  const capacityBlocked=selectedPeople.filter(p=>!personBookingCovers(p,start,end));
   if(capacityBlocked.length){
     const details=capacityBlocked.map(p=>`${p.name} (${capacityWindowReason(p)})`).join(', ');
     $('#assignPopupStatus').textContent=`อยู่นอกช่วงที่ทำงานได้: ${details}`;
@@ -15480,7 +15562,7 @@ function assignmentParentBounds(a){
     // Use the Episode as the editable boundary so an inferred Department span
     // can never self-lock the Artist assignment in its current dates.
     if(currentView==='people'){
-      const bounded=capacityBoundedRange(p,ep.start,ep.end);
+      const bounded=bookingBoundedRange(p,ep.start,ep.end);
       if(!bounded.valid) return {start:a.start,end:a.end};
       return {start:bounded.start,end:bounded.end};
     }
@@ -15489,11 +15571,11 @@ function assignmentParentBounds(a){
     const span=epDepartmentSpan(ep,personDepartment(p));
     const minDate=span?.start || ep.start;
     const maxDate=span?.end || ep.end;
-    const bounded=capacityBoundedRange(p,minDate,maxDate);
+    const bounded=bookingBoundedRange(p,minDate,maxDate);
     if(!bounded.valid) return {start:a.start,end:a.end};
     return {start:bounded.start,end:bounded.end};
   }
-  const bounded=capacityBoundedRange(p,pr.start,pr.end);
+  const bounded=bookingBoundedRange(p,pr.start,pr.end);
   if(!bounded.valid) return {start:a.start,end:a.end};
   return {start:bounded.start,end:bounded.end};
 }
@@ -16140,7 +16222,7 @@ document.addEventListener('click',e=>{if(hmMoveEnabled&&currentView==='heatmap'&
 // v125 — Free Formation Planning. Live bookings untouched until explicit review.
 let squadWeek=monday(today()),squadDept='Animation',squadFocus='all',squadFte=1,squadSelected=null,squadQuery='',squadRole='all',squadNotice='',squadDrag=null,squadSelectedSource=null,squadSelectedEntry=null;
 const squadRoles=['Head of','Supervisor','Lead','Senior','Mid','Junior','Outsource'];
-const squadColors={'Head of':'#c4a7e7',Supervisor:'#e8c77a',Lead:'#91b7ed',Senior:'#7fd4ab',Mid:'#8fc9cb',Junior:'#b3bdc7',Outsource:'#d0a0d7'};
+const squadColors={'Head of':'#c4a7e7',Supervisor:'#c8a5fb',Lead:'#ffb46a',Senior:'#80dfb5',Mid:'#8fc9ff',Junior:'#f6df79',Outsource:'#f098ca'};
 function squadStore(){const s=state.squadPlan;if(!s||typeof s!=='object'||Array.isArray(s))state.squadPlan={entries:[],formations:{},episodes:{}};const x=state.squadPlan;if(!Array.isArray(x.entries))x.entries=[];if(!x.formations||typeof x.formations!=='object')x.formations={};if(!x.episodes||typeof x.episodes!=='object')x.episodes={};if(!Array.isArray(x.removals))x.removals=[];return x;}
 function squadDays(){return Array.from({length:5},(_,i)=>addDays(squadWeek,i));}
 function squadEnd(){return addDays(squadWeek,4);}
@@ -16175,7 +16257,7 @@ function squadBuildDuplicateIndex(projects,stats){
  return new Map([...index].filter(([,x])=>x.count>1));
 }
 function squadDuplicateText(p){const d=squadDuplicateIndex.get(String(p.id));return d?`Duplicate · ${d.count} slots · ${[...d.projects].join(', ')}`:'';}
-function squadCard(p,fte,kind,detail='',entry=null,sourcePr=null){const editable=kind!=='bench',warn=kind==='draft'&&!!squadValidation(entry),duplicate=squadDuplicateText(p);return `<div class="sq-player ${kind} ${warn?'sq-warning':''} ${duplicate?'sq-duplicate':''} ${squadSelected===p.id&&(kind==='bench'?squadSelectedSource===null&&squadSelectedEntry===null:kind==='actual'?squadSelectedSource===sourcePr:squadSelectedEntry===entry?.id)?'selected':''}" draggable="true" data-sq-person="${p.id}" ${entry?`data-sq-entry="${entry.id}"`:''} ${sourcePr!=null?`data-sq-source="${sourcePr}"`:''} style="--sq-role:${squadColors[p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+artistRoleLabel(p)+' · '+detail+(duplicate?' · '+duplicate:''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}</div><div class="sq-player-meta">${esc(artistRoleLabel(p))} · ${squadFmt(fte)} FTE</div><div class="sq-player-detail">${esc(detail)}</div>${duplicate?`<div class="sq-duplicate-label" title="${esc(duplicate)}">DUPLICATE · ${squadDuplicateIndex.get(String(p.id)).count} slots</div>`:''}${editable?`<label class="sq-card-fte">FTE <input draggable="false" type="number" min="0.01" max="1" step="any" value="${squadFmt(fte)}" data-sq-fte-card="1" title="Edit weekly FTE in draft"></label><button type="button" class="sq-remove" data-sq-remove-card="1" title="Remove from this week's draft">×</button>`:''}</div>`;}
+function squadCard(p,fte,kind,detail='',entry=null,sourcePr=null){const editable=kind!=='bench',warn=kind==='draft'&&!!squadValidation(entry),duplicate=squadDuplicateText(p);return `<div class="sq-player ${kind} ${warn?'sq-warning':''} ${duplicate?'sq-duplicate':''} ${squadSelected===p.id&&(kind==='bench'?squadSelectedSource===null&&squadSelectedEntry===null:kind==='actual'?squadSelectedSource===sourcePr:squadSelectedEntry===entry?.id)?'selected':''}" draggable="true" data-sq-person="${p.id}" ${entry?`data-sq-entry="${entry.id}"`:''} ${sourcePr!=null?`data-sq-source="${sourcePr}"`:''} style="--sq-role:${squadColors[artistPosition(p)||p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+artistRoleLabel(p)+' · '+detail+(duplicate?' · '+duplicate:''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}</div><div class="sq-player-meta">${esc(artistRoleLabel(p))} · ${squadFmt(fte)} FTE</div><div class="sq-player-detail">${esc(detail)}</div>${duplicate?`<div class="sq-duplicate-label" title="${esc(duplicate)}">DUPLICATE · ${squadDuplicateIndex.get(String(p.id)).count} slots</div>`:''}${editable?`<label class="sq-card-fte">FTE <input draggable="false" type="number" min="0.01" max="1" step="any" value="${squadFmt(fte)}" data-sq-fte-card="1" title="Edit weekly FTE in draft"></label><button type="button" class="sq-remove" data-sq-remove-card="1" title="Remove from this week's draft">×</button>`:''}</div>`;}
 function squadProjectHtml(pr){const s=squadStats(pr),key=squadKey(pr),formation=squadStore().formations[key]||{},eps=squadEpisodes(pr),selected=squadEp(pr);const sum=s.booked+s.planned,hasTarget=s.target>0;const gap=s.target-sum;const roles=squadRoles.filter(r=>r!=='Head of'||s.actual.some(x=>x.p.role===r)||s.draft.some(x=>person(x.personId)?.role===r)||Number(formation[r])>0);return `<article class="sq-project" data-sq-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${squadFmt(sum)}</b> / ${hasTarget?squadFmt(s.target):'—'} FTE</div><div class="sq-progress"><i style="width:${hasTarget&&s.target>0?Math.min(100,sum/s.target*100):0}%;background:${gap<-.001?'#e5a965':'#6dc5a5'}"></i></div><div class="sq-sub">Plan ${hasTarget?squadFmt(s.target):'—'} · retained ${squadFmt(s.booked)} · draft +${squadFmt(s.planned)} · OS plan ${squadFmt(s.os)}${hasTarget?` · ${gap>=0?'Gap':'Over'} ${squadFmt(Math.abs(gap))}`:''}</div><label class="sq-ep">Destination EP <select data-sq-ep="${pr.id}"><option value="">${eps.length?'Auto / choose EP':'Auto-create EP on confirm'}</option>${eps.map(ep=>`<option value="${ep.id}" ${selected?.id===ep.id?'selected':''}>${esc(ep.name)}</option>`).join('')}</select></label><div class="sq-actions"><button class="btn" data-sq-place="${pr.id}" ${!squadSelected?'disabled':''}>+ Place selected</button><button class="btn" data-sq-copy="${pr.id}">${cxDense()?"Copy":"Copy formation"}</button><button class="btn" data-sq-paste="${pr.id}" ${!squadFormationClipboard?'disabled':''}>Paste</button></div></header><div class="sq-pitch">${roles.map(role=>{const booked=s.actual.filter(x=>x.p.role===role),draft=s.draft.filter(x=>person(x.personId)?.role===role),filled=new Set([...booked.map(x=>x.p.id),...draft.map(x=>x.personId)]).size,goal=Math.max(0,Number(formation[role]||0)),empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label title="Desired number of people, not FTE">Slots <input type="number" min="0" max="999" step="1" data-sq-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${booked.map(x=>squadCard(x.p,x.fte,'actual',[...x.eps].join(', '),null,pr.id)).join('')}${draft.map(x=>{const p=person(x.personId);return p?squadCard(p,x.fte,'draft',squadValidation(x)||'Draft · '+(episode(x.episodeId)?.name||'Auto EP'),x):'';}).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!filled&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
 let squadFormationClipboard=null;
 let compactSquadOverviewOpen=false;
@@ -16267,7 +16349,7 @@ function sqpAllocationWindow(pr,p,firstOnly=false){
  if(!ranges.length)return {reason:'No positive department plan in Heat Map'};
  const days=new Set();
  for(const r of ranges)for(let d=r.start;d<=r.end;d=addDays(d,1)){
-   if(d>=pr.start&&d<=pr.end&&isWorkingDay(d)&&personCapacityActiveOnDate(p,d)&&!leaveForPersonOnDate(p.id,d)){
+   if(d>=pr.start&&d<=pr.end&&isWorkingDay(d)&&personBookingCovers(p,d,d)&&!leaveForPersonOnDate(p.id,d)){
      days.add(d);if(firstOnly)return {ranges,days,reason:''};
    }
  }
@@ -16387,7 +16469,7 @@ function sqpPeak(pr,os=false){return planPeak(pr,squadDept,os);}
 function sqpSlotId(plan){let id='slot-'+uid();while(plan.members.some(m=>m.id===id))id+='x';return id;}
 function sqpMove(prId,pid,source=null,slot=null){const dest=project(Number(prId)),p=person(Number(pid));if(!dest||isArchivedProject(dest)||!p||personDepartment(p)!==squadDept)return;if(source!==null){const src=project(Number(source));if(!src||src.id===dest.id)return;const m=sqpMembers(src).find(x=>x.id===slot&&x.personId===p.id);if(!m)return;sqpExcludeSlot(src,slot);}const d=sqpEdit(dest);d.excluded=d.excluded.filter(id=>id!==p.id);d.members.push({id:sqpSlotId(d),personId:p.id});sqpSelected=null;sqpNotice=`${p.name} → ${dest.name} · draft · Confirm Squad to update Project View`;render();}
 function sqpRemove(prId,slot){const pr=project(Number(prId));if(!pr||!sqpMembers(pr).some(m=>m.id===slot))return;sqpExcludeSlot(pr,slot);sqpSelected=null;sqpNotice='Removal staged · Confirm Squad to update Project View.';render();}
-function sqpCard(p,pr,m,idx,actual,kind){const d=idx.get(p.id),conflicts=pr?d?.conflicts.get(pr.id)||[]:[],dup=kind!=='bench'&&conflicts.length>0,selected=sqpSelected?.p===p.id&&sqpSelected?.source===(pr?.id??null)&&sqpSelected?.slot===(m?.id??null);const pending=pr&&!actual?sqpPendingReason(pr,p):'';const detail=pending?'Pending booking · '+pending:isOSPlaceholder(p)&&!actual?'Contract dates pending · booking allowed':kind==='bench'?(d?.count?`In ${d.count} squad slot(s)`:'Not in any squad'):(actual?`Booked · ${[...actual.episodes].join(', ')}`:'Roster only · no booking');return `<div class="sq-player ${kind} ${dup?'sq-duplicate':''} ${selected?'selected':''}" draggable="true" data-sqp-person="${p.id}" ${pr?`data-sqp-source="${pr.id}" data-sqp-slot="${esc(m.id)}"`:''} style="--sq-role:${squadColors[p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+artistRoleLabel(p)+' · '+detail+(pr?' · Date basis: '+sqpArtistRanges(pr,p.id,squadDept).basis:'')+(dup?' · Conflict: '+conflicts.join('; '):''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}${isFreelance(p)?'<small class="sq-os-position"> · '+esc(artistPosition(p)||'OS ?')+'</small>':''}${isOSPlaceholder(p)||pending?'<small class="sq-placeholder-badge"> · '+(isOSPlaceholder(p)?'Contract TBD':'TBD')+'</small>':''}</div><div class="sq-player-meta">${esc(artistRoleLabel(p))}</div><div class="sq-player-detail">${esc(detail)}</div>${dup?`<div class="sq-duplicate-label">OVERLAP / DUPLICATE</div>`:''}${pr?'<button type="button" class="sq-remove" data-sqp-remove="1" title="Remove from planned roster">×</button>':''}</div>`;}
+function sqpCard(p,pr,m,idx,actual,kind){const d=idx.get(p.id),conflicts=pr?d?.conflicts.get(pr.id)||[]:[],dup=kind!=='bench'&&conflicts.length>0,selected=sqpSelected?.p===p.id&&sqpSelected?.source===(pr?.id??null)&&sqpSelected?.slot===(m?.id??null);const pending=pr&&!actual?sqpPendingReason(pr,p):'';const detail=pending?'Pending booking · '+pending:isOSPlaceholder(p)&&!actual?'Contract dates pending · booking allowed':kind==='bench'?(d?.count?`In ${d.count} squad slot(s)`:'Not in any squad'):(actual?`Booked · ${[...actual.episodes].join(', ')}`:'Roster only · no booking');return `<div class="sq-player ${kind} ${dup?'sq-duplicate':''} ${selected?'selected':''}" draggable="true" data-sqp-person="${p.id}" ${pr?`data-sqp-source="${pr.id}" data-sqp-slot="${esc(m.id)}"`:''} style="--sq-role:${squadColors[artistPosition(p)||p.role]||'#9ba8b3'}" title="${esc(p.name+' · '+artistRoleLabel(p)+' · '+detail+(pr?' · Date basis: '+sqpArtistRanges(pr,p.id,squadDept).basis:'')+(dup?' · Conflict: '+conflicts.join('; '):''))}"><div class="sq-avatar">${esc(String(p.name||'?').trim().slice(0,2).toUpperCase())}</div><div class="sq-player-name">${esc(p.name)}${isFreelance(p)?'<small class="sq-os-position"> · '+esc(artistPosition(p)||'OS ?')+'</small>':''}${isOSPlaceholder(p)||pending?'<small class="sq-placeholder-badge"> · '+(isOSPlaceholder(p)?'Contract TBD':'TBD')+'</small>':''}</div><div class="sq-player-meta">${esc(artistRoleLabel(p))}</div><div class="sq-player-detail">${esc(detail)}</div>${dup?`<div class="sq-duplicate-label">OVERLAP / DUPLICATE</div>`:''}${pr?'<button type="button" class="sq-remove" data-sqp-remove="1" title="Remove from planned roster">×</button>':''}</div>`;}
 function sqpProjectHtml(pr,idx){const plan=sqpPlan(pr),members=sqpMembers(pr),actual=sqpActual(pr),map=new Map(actual.map(x=>[x.personId,x])),unique=new Set(members.map(x=>x.personId)),dirty=Object.hasOwn(sqpStore(),sqpKey(pr)),status=sqpProjectStatus(pr),removed=sqpRemovedBookings(pr,members),missing=actual.filter(x=>!unique.has(x.personId));const roles=squadRoles.filter(r=>r!=='Head of'||members.some(x=>person(x.personId)?.role===r)||Number(plan.goals?.[r])>0);return `<article class="sq-project" data-sqp-drop="${pr.id}"><header class="sq-project-head"><div><strong>${esc(pr.name)}</strong><span class="sq-status">${esc(projectStatusLabel(pr))}</span></div>${squadPlanDatesHtml(pr,squadDept)}<div class="sq-hc"><b>${unique.size}</b> named artists <span class="sq-project-confirm-status ${status.toLowerCase()}">${status==='Confirmed'?'✓ ':''}${status}</span></div><div class="sq-sub">Peak plan ${squadFmt(sqpPeak(pr))} FTE · OS peak ${squadFmt(sqpPeak(pr,true))} FTE · ${actual.length} ${isTentativeProject(pr)?'tentative booked':'booked'}${members.some(m=>!map.has(m.personId))?' · '+new Set(members.filter(m=>!map.has(m.personId)).map(m=>m.personId)).size+' unbooked':''}</div>${missing.length?`<div class="sq-sub" style="color:#efbe75">Outside roster: ${missing.length} booked artist(s): ${esc(missing.map(x=>person(x.personId)?.name).join(', '))}</div>`:''}<div class="sq-actions"><button class="btn primary sq-confirm-project" data-sqp-confirm-project="${pr.id}" ${status==='Confirmed'||(!unique.size&&!dirty&&!removed.length)?'disabled':''} title="Confirm this department squad independently of project status; tentative bookings stay tentative">${status==='Confirmed'?'✓ Confirmed':status==='Modified'?'Confirm changes':'Confirm Squad'}${removed.length?' · −'+new Set(removed.map(a=>a.personId)).size:''}</button><button class="btn" data-sqp-place="${pr.id}" ${sqpSelected?'':'disabled'}>+ Place selected</button><button class="btn" data-sqp-copy="${pr.id}">${cxDense()?"Copy":"Copy formation"}</button><button class="btn" data-sqp-paste="${pr.id}" ${sqpClipboard?'':'disabled'}>Paste</button><button class="btn" data-sqp-pull="${pr.id}">${cxDense()?"Use bookings":"Use actual roster"}</button></div></header><div class="sq-pitch">${roles.map(role=>{const rows=members.filter(m=>person(m.personId)?.role===role),goal=Math.max(0,Number(plan.goals?.[role]||0)),filled=new Set(rows.map(m=>m.personId)).size,empty=Math.max(0,goal-filled);return `<section class="sq-band"><div class="sq-band-label" style="--sq-role:${squadColors[role]}"><span>${role}</span><span>${filled} named</span><label>Slots <input type="number" min="0" max="999" step="1" data-sqp-goal="${pr.id}|${role}" value="${goal}"></label></div><div class="sq-players">${rows.map(m=>sqpCard(person(m.personId),pr,m,idx,map.get(m.personId),dirty?'draft':'actual')).join('')}${empty?`<div class="sq-vacant"><b>+ ${empty}</b><span>Vacant</span></div>`:''}${!rows.length&&!empty?'<span class="sq-empty">No players</span>':''}</div></section>`;}).join('')}</div></article>`;}
 function sqpSummary(){const ps=squadProjects(),idx=sqpIndex(ps);return [['Projects',ps.length,'whole project · '+squadDept],['Named artists',idx.size,'unique across squads'],['Roster conflicts',[...idx.values()].filter(x=>x.conflicts.size>0).length,'overlapping artist work dates or duplicate slots'],['Draft projects',sqpDirty().length,'review roster or allocation'],['Unassigned pool',squadPeople().filter(p=>!idx.has(p.id)).length,'no squad membership']];}
 function renderSqp(){const ps=squadProjects();if(squadFocus!=='all'&&!ps.some(p=>String(p.id)===squadFocus))squadFocus='all';const idx=sqpIndex(ps),duplicates=[...idx.values()].filter(x=>x.conflicts.size>0).length,dirty=sqpDirty(),bench=squadPeople().filter(p=>(squadRole==='all'||p.role===squadRole)&&p.name.toLowerCase().includes(squadQuery.toLowerCase()));return `<div class="sq-workspace sqp-name-only"><div class="sq-toolbar"><div class="sq-brand"><b>SQUAD BUILDER</b><span>PROJECT FORMATION · NO WEEK REQUIRED</span></div><button class="btn" data-sqp-scope="weekly">${cxDense()?"Weekly bookings":"Weekly bookings (optional)"}</button><label>Department <select id="sqpDept" ${ghRole!=='HOD'?'disabled':''}><option ${squadDept==='Animation'?'selected':''}>Animation</option><option ${squadDept==='Layout'?'selected':''}>Layout</option></select></label><label>Project <select id="sqpFocus"><option value="all">All squads</option>${ps.map(p=>`<option value="${p.id}" ${squadFocus===String(p.id)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><button class="btn" data-sqp-reset ${dirty.length?'':'disabled'}>Clear draft</button>${squadFocus==='all'?`<button class="btn primary" data-sqp-confirm-board ${sqpBulkCandidates().length?'':'disabled'} title="Confirm all pending squads in this department, including tentative projects; confirmed squads are not changed">Confirm All Squads (${sqpBulkCandidates().length})</button>`:''}</div><div class="sq-note ${sqpNotice?'cx-notice':''}">${esc(sqpNotice||(cxDense()?'':'Arrange artists · Confirm Squad on each project to publish.'))}<span>Whole project</span></div><div class="sq-duplicate-summary" ${duplicates?'':'hidden'}>⚠ ${duplicates} artist(s) with roster conflicts · red frames only on overlapping artist work dates or duplicate slots in the same project. Hover for dates and source (booking / department plan).</div><details class="sq-overview-disclosure" ${compactSquadOverviewOpen?"open":""}><summary>Project overview</summary><div class="sq-overview">${ps.map(p=>{const m=sqpMembers(p);return `<button class="sq-mini ${squadFocus===String(p.id)?'active':''}" data-sqp-focus="${p.id}"><b>${esc(p.name)}</b><span>${new Set(m.map(x=>x.personId)).size} named · peak ${squadFmt(sqpPeak(p))} FTE</span><small>${squadRoles.map(r=>{const n=new Set(m.filter(x=>person(x.personId)?.role===r).map(x=>x.personId)).size;return n?`${r==='Supervisor'?'Sup':r==='Outsource'?'OS':r==='Head of'?'HOD':r.slice(0,2)} ${n}`:'';}).filter(Boolean).join(' · ')||'No team yet'}</small></button>`;}).join('')||'<span>No projects. Add a project in Heat Map first.</span>'}</div></details><div class="sq-body"><aside class="sq-bench" data-sqp-bench="1"><h3>Artist pool <span>${bench.length}</span></h3><label>Search <input id="sqpQuery" value="${esc(squadQuery)}" placeholder="Artist name"></label><label>Role <select id="sqpRole"><option value="all">All levels</option>${squadRoles.map(r=>`<option ${squadRole===r?'selected':''}>${r}</option>`).join('')}</select></label><div class="sq-bench-list">${bench.map(p=>sqpCard(p,null,null,idx,null,'bench')).join('')||'<div class="sq-empty">No matching artists.</div>'}</div></aside><div class="sq-board ${squadFocus!=='all'?'single':''}">${ps.filter(p=>squadFocus==='all'||String(p.id)===squadFocus).map(p=>sqpProjectHtml(p,idx)).join('')||'<div class="sq-empty">No squads. Add a project first.</div>'}</div></div></div>`;}
@@ -17319,7 +17401,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V219 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V227 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -17634,6 +17716,142 @@ async function tdAfterCloudSave(snapshotText,main,sha,message){
   try{const suffix=await tdPublishSaved(snapshotText,main,sha);ghSay(message+suffix);tdLastSyncMessage=suffix?suffix.trim().replace(/^·\s*/,''):'Team sync disabled.';$('#tdCloudInfo').textContent=tdLastSyncMessage;$('#tdOpen').textContent='Team';$('#tdOpen').title=tdLastSyncMessage;}
   catch(e){const msg='Main saved · Team sync failed: '+e.message;ghSay(msg);tdLastSyncMessage=msg;$('#tdCloudInfo').textContent=msg;$('#tdOpen').textContent='Team !';$('#tdOpen').title=msg;}
 }
+
+// OS Manager reads the current plan; it does not maintain a second roster.
+let osmSelected=null,osmShowHistory=false;
+function osmFind(id){
+  return state.people.find(p=>String(p.id)===String(id)&&isFreelance(p)&&permOwnPerson(p.id));
+}
+function osmBookings(p){
+  return fcBookings(p).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
+}
+function osmRecord(p,day=today()){
+  const bookings=osmBookings(p),upcoming=bookings.filter(a=>a.end>=day),c=personContract(p);
+  const outside=upcoming.filter(a=>!personContractCovers(p,a.start,a.end)).length;
+  const open=isOSOpenEnded(p),tbd=isOSPlaceholder(p);
+  const expired=!!c.end&&!tbd&&c.valid&&c.end<day;
+  const soon=!!c.end&&!tbd&&c.valid&&!expired&&c.end<=addDays(day,30);
+  const status=open?(c.start>day?'Open-ended · starts later':'Open-ended'):tbd?'Dates pending':!c.valid?'Invalid dates':expired?'Ended':soon?'Ends soon':c.start>day?'Starts later':'Active';
+  return {p,c,status,bookings,upcoming,outside,tbd,expired,soon};
+}
+function osmMatches(row,mode){
+  return ({outside:row.outside>0,tbd:row.tbd,soon:row.soon,expired:row.expired,unbooked:!row.upcoming.length})[mode]??true;
+}
+function osmStatus(msg='',error=false){
+  const node=$('#osmStatus');node.textContent=msg;node.dataset.error=String(error);
+}
+function osmDefaultBooking(p){
+  const dept=personDepartment(p);
+  const eligible=pr=>episodesForProject(pr.id).filter(ep=>episodeUsesDepartment(ep,dept));
+  const projects=projectsChronological().filter(pr=>isAssignableProject(pr)&&eligible(pr).length);
+  const pr=projects.find(pr=>pr.end>=today())||projects[0];
+  if(!pr)return null;
+  const eps=eligible(pr);
+  return {pr,ep:eps.find(ep=>ep.end>=today())||eps[0]};
+}
+function osmDetailMarkup(row){
+  const {p,c,status,bookings,upcoming}=row,editable=ghRole==='HOD'&&!scenario;
+  const onScreen=osmShowHistory?bookings:upcoming;
+  const neutral=['Active','Starts later','Open-ended','Open-ended · starts later'].includes(status);
+  const dateSpan=upcoming.length?upcoming.map(a=>a.start).sort()[0]+' → '+upcoming.map(a=>a.end).sort().at(-1):'';
+  return `<div class="osm-subhead"><div><h3>${esc(p.name)}</h3><span class="osm-muted">${esc(personDepartment(p))} · ${esc(artistRoleLabel(p))}</span></div>
+     <button type="button" class="btn primary" id="osmBook" ${osmDefaultBooking(p)?'':'disabled title="Add a confirmed project and an episode enabled for this department first"'}>Book artist</button></div>
+   <form class="osm-contract" id="osmContract" novalidate>
+     <div class="osm-subhead"><h4>Contract</h4><span class="${neutral?'osm-muted':'osm-tag'}">${esc(status)}</span></div>
+     <div class="osm-dates"><label>Start<input type="date" name="start" value="${esc(c.start)}" ${editable?'':'disabled'}></label>
+       <label>End (leave blank for open-ended)<input type="date" name="end" value="${esc(c.end)}" ${editable?'':'disabled'}></label></div>
+     <div class="osm-actions">${editable?`<button class="btn primary" type="submit">Save contract</button><button type="button" id="osmFill" class="btn" ${upcoming.length?'':'disabled'}>Use upcoming booking dates</button>`:'<span class="osm-muted">Contract dates can be edited by HOD outside Scenario mode.</span>'}</div>
+     ${dateSpan?`<p class="osm-muted">Upcoming booking span: ${esc(dateSpan)}</p>`:''}
+   </form>
+   <div class="osm-subhead"><h4>Bookings · ${onScreen.length}</h4>
+     <label>Show <select id="osmHistory"><option value="upcoming" ${osmShowHistory?'':'selected'}>Current &amp; upcoming</option><option value="all" ${osmShowHistory?'selected':''}>All bookings</option></select></label></div>
+   ${onScreen.length?`<div class="osm-scroll"><table class="osm-bookings"><thead><tr><th>Project / EP</th><th>Booking dates</th><th>FTE</th><th>Status</th><th></th></tr></thead><tbody>
+   ${onScreen.map(a=>{
+     const pr=project(a.projectId),outside=!personContractCovers(p,a.start,a.end),tentative=isTentativeProject(pr);
+     return `<tr><td><strong>${esc(pr.name)}</strong><small>${esc(episode(a.episodeId)?.name||'General')}</small></td><td>${esc(a.start)} → ${esc(a.end)}</td><td>${fmt(a.fte)}</td><td>${tentative?'<small>Tentative</small>':''}${outside?'<span class="osm-tag">Outside contract</span>':row.tbd?'<small>Dates pending</small>':tentative?'':'<small>Covered</small>'}</td><td><button type="button" class="btn" data-osm-edit="${esc(String(a.id))}">Edit</button></td></tr>`;
+   }).join('')}</tbody></table></div>`:'<p class="osm-muted">No bookings in this view.</p>'}`;
+}
+function osmRender(keepDetail=false){
+  const day=today(),q=$('#osmSearch').value.trim().toLowerCase(),scope=$('#osmDept'),mode=$('#osmFilter').value;
+  scope.disabled=ghRole!=='HOD';
+  if(scope.disabled)scope.value=ghRole;
+  $('#osmAdd').hidden=ghRole!=='HOD'||!!scenario;
+  const all=sortPeopleByDepartmentAndRole(state.people.filter(p=>isFreelance(p)&&permOwnPerson(p.id)));
+  const rows=all.filter(p=>(scope.value==='all'||personDepartment(p)===scope.value)&&(!q||(p.name+' '+artistRoleLabel(p)).toLowerCase().includes(q))).map(p=>osmRecord(p,day)).filter(row=>osmMatches(row,mode));
+  const selected=rows.find(r=>String(r.p.id)===osmSelected)||rows[0];
+  const next=selected?String(selected.p.id):null;
+  $('#osmCount').textContent=rows.length+' / '+all.length+' freelancers';
+  $('#osmRoster').innerHTML=rows.map(({p,c,status,outside})=>`<button type="button" class="osm-person" data-osm-person="${esc(String(p.id))}" aria-pressed="${String(p.id)===next}">
+    <strong>${esc(p.name)}</strong><small>${esc(personDepartment(p))} · ${esc(artistRoleLabel(p))}</small>
+    <small>${esc(c.start||'TBD')} → ${esc(c.end||(isOSOpenEnded(p)?'No end':'TBD'))} · ${esc(status)}</small>
+    ${outside?`<span class="osm-tag">${outside} outside contract</span>`:''}</button>`).join('');
+  if(!keepDetail||next!==osmSelected)$('#osmDetail').innerHTML=selected?osmDetailMarkup(selected):'<p class="osm-muted">No freelancers match these filters.</p>';
+  osmSelected=next;
+}
+function osmSaveContract(id,start,end){
+  const p=osmFind(id);
+  if(!p||ghRole!=='HOD'||scenario)return 'Only HOD can edit contracts outside Scenario mode.';
+  if((start&&!tmDate(start))||(end&&!tmDate(end))||(start&&end&&end<start))return 'Enter valid dates. End must not be before start.';
+  const prev={start:p.contractStart,end:p.contractEnd,snapshot:lastSavedSnapshot,undo:undoStack.slice()};
+  p.contractStart=start;p.contractEnd=end;
+  try{if(!save())return 'Could not save contract.';}
+  catch(e){
+    p.contractStart=prev.start;p.contractEnd=prev.end;lastSavedSnapshot=prev.snapshot;undoStack=prev.undo;updateUndoUI();
+    return 'Could not write this contract change to local storage.';
+  }
+  return '';
+}
+$('#osmOpen').addEventListener('click',()=>{
+  if(!hmInlineClose(true))return;
+  if(!$('#osManager').open){if(ghRole==='HOD'&&$('#osmDept').disabled)$('#osmDept').value='all';osmStatus();osmRender();$('#osManager').showModal();}
+});
+$('#osmClose').addEventListener('click',()=>$('#osManager').close());
+$('#osmAdd').addEventListener('click',()=>{
+  if(ghRole!=='HOD'||scenario)return;
+  $('#osManager').close();openArtistPool();
+  $('#personType').value='os';syncPersonCapacityFields();
+});
+$('#osmSearch').addEventListener('input',()=>osmRender(true));
+$('#osmDept').addEventListener('change',()=>osmRender(true));
+$('#osmFilter').addEventListener('change',()=>osmRender(true));
+$('#osmRoster').addEventListener('click',e=>{
+  const b=e.target.closest('[data-osm-person]');if(!b||!osmFind(b.dataset.osmPerson))return;
+  osmSelected=b.dataset.osmPerson;osmStatus();osmRender();
+  $('#osmRoster [aria-pressed="true"]')?.focus({preventScroll:true});
+});
+$('#osmDetail').addEventListener('change',e=>{
+  if(e.target.id!=='osmHistory')return;
+  const f=$('#osmContract'),draft=[f.elements.start.value,f.elements.end.value];
+  osmShowHistory=e.target.value==='all';osmRender();
+  const next=$('#osmContract');if(next){next.elements.start.value=draft[0];next.elements.end.value=draft[1];}
+  $('#osmHistory')?.focus();
+});
+$('#osmDetail').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const p=osmFind(osmSelected);if(!p)return;
+  if(t.id==='osmFill'&&ghRole==='HOD'&&!scenario){
+    const ranges=osmRecord(p).upcoming;if(!ranges.length)return;
+    const form=$('#osmContract');form.elements.start.value=ranges.map(a=>a.start).sort()[0];form.elements.end.value=ranges.map(a=>a.end).sort().at(-1);
+    osmStatus('Dates filled in. Save contract to apply.');return;
+  }
+  if(t.id==='osmBook'){
+    const pick=osmDefaultBooking(p);if(!pick)return;
+    assignPickerState.projectId=pick.pr.id;assignPickerState.episodeId=pick.ep.id;
+    assignPickerState.personIds=[p.id];assignPickerState.lastPersonId=p.id;assignPickerState.otHours=0;
+    $('#osManager').close();openAssignModal();return;
+  }
+  if(t.dataset.osmEdit){
+    const a=osmBookings(p).find(a=>String(a.id)===t.dataset.osmEdit);
+    if(a&&permCanEditAssignment(a)){$('#osManager').close();openEditAssignment(a.id);}
+  }
+});
+$('#osmDetail').addEventListener('submit',e=>{
+  if(e.target.id!=='osmContract')return;e.preventDefault();
+  const f=e.target,err=osmSaveContract(osmSelected,f.elements.start.value,f.elements.end.value);
+  if(err){osmStatus(err,true);return;}
+  renderArtistPool();render();osmRender();osmStatus('Contract saved locally. Existing booking dates were not changed.');
+});
+
 
 ghFillConfig();ghRoleUI();ghControls();
 initialDates();
