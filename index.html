@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V232 · Project milestones</title>
+<title>Weekly Gantt Manpower Planner V233 · Dedicated artist matrix</title>
 
 <style>
 :root{
@@ -5569,7 +5569,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 }
 #gantt.timeline-live .day-head-grid{width:var(--weekw);grid-template-columns:repeat(5,minmax(0,1fr))}
 #gantt.timeline-live .ep-department-track > .ep-department-bar{position:absolute}
-/* V232: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
+/* V233: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
    Prevent padding/min-width from extending a bar beyond its date range. */
 #gantt.timeline-live :is(.bar,.project-bar,.episode-bar,.ep-department-bar,.employment-bar,.contract-bar,.leave-bar,.macro-dept-plan-bar,.fc-gap){
   min-width:0!important;box-sizing:border-box!important;
@@ -5664,7 +5664,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .bar.tentative-booking{outline:1px dashed #f1cf83;outline-offset:-1px;opacity:.72}
 .bar.tentative-booking:hover,.bar.tentative-booking.copy-selected{opacity:1}
-/* V232 — People View only: red dashed warnings in both grouping modes.
+/* V233 — People View only: red dashed warnings in both grouping modes.
    Tentative conflicts are visual only. Keep role colors and bar hit targets. */
 #gantt .people-booking-row .bar.project-booking-overlap{
   outline:2px dashed rgba(255,101,112,.90)!important;
@@ -5823,6 +5823,33 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
 #gantt .pm-marker:focus-visible{outline:2px solid #fff6d9;outline-offset:-2px}
 button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
 </style>
+<style>
+#pdmToolbar[hidden]{display:none!important}
+#pdmToolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:7px 10px;border-bottom:1px solid var(--border);background:#18222e}
+#pdmToolbar strong{font-size:12px;color:#e0ecf8}
+#pdmToolbar .pdm-actions{display:flex;gap:5px;flex-wrap:wrap}
+#pdmToolbar button{font-size:11px;padding:4px 7px}
+#gantt.project-dedicated-mode{min-width:100%;width:100%}
+.pdm-table{width:100%;table-layout:fixed;border-collapse:collapse;color:#e9f1f8;background:#111923;font-size:10px}
+.pdm-table .pdm-name-col{width:165px}
+.pdm-table th,.pdm-table td{border:1px solid #354554;padding:3px 2px;text-align:center}
+.pdm-table thead th{background:#243141;color:#dfecfc;font-weight:650}
+.pdm-table thead small{display:block;font-size:8px;color:#a9bdd4}
+.pdm-table .pdm-label{text-align:left;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pdm-table tbody .pdm-label{background:#1b2533}
+.pdm-table .pdm-bound{border-left:2px solid #667e96}
+.pdm-table .pdm-group th{text-align:left;padding:5px 6px;color:#f0fbff}
+.pdm-group.layoutGroup{background:#325745}.pdm-group.animGroup{background:#30596b}
+.pdm-cell.layoutFree{background:#1d3028}.pdm-cell.layoutBooked{background:#2f5847}
+.pdm-cell.animFree{background:#1b2e37}.pdm-cell.animBooked{background:#305467}
+.pdm-cell.outside{background:#11151b;color:#aab7c4}
+.pdm-cell.leave{background:#403624;color:#ffdda6}
+.pdm-cell.over{background:#542f37;color:#ffd6dd}
+.pdm-cell span{display:block;overflow-wrap:anywhere;line-height:1.15}
+.pdm-empty{padding:14px}
+
+
+</style>
 </head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
@@ -5830,7 +5857,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V232 · GitHub collaboration</h3>
+<h3 id="ghTitle">V233 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6027,7 +6054,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V232</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V233</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6189,6 +6216,10 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
             <span class="hm-risk-legend">Plan HC only. Hover for booked artists and gap. Red frame = bookings exceed plan. Edit Total or OS here only. In-house = Total − OS. Move Profile shifts plan, not bookings. Project Scope changes both the visible projects and the Balance: Confirmed Only excludes tentative projects; Forecast includes them. Balance always includes planned OS coverage, not guaranteed contract capacity. Hover a balance cell for demand and distinct bookings. Markers: select + Marker then drag a Total row, or Shift-drag. Click a marker name to edit; drag its center or edges in Weekly view. Book Vendor: Full or Partial reduces effective demand over the selected dates without deleting base Plan or artist bookings. Click HC to edit the original Plan. Legacy vendor markers remain notes until edited and saved.</span>
           </details>
           <span class="hm-action-status" id="hmActionStatus" role="status"></span>
+        </div>
+        <div id="pdmToolbar" hidden>
+          <strong>Dedicated Artist · Weekly Matrix</strong>
+          <div class="pdm-actions"><button type="button" class="btn" id="pdmCsv">Export CSV</button><button type="button" class="btn" id="pdmXlsx">Export Excel</button><button type="button" class="btn" id="pdmGantt">Back to Gantt</button></div>
         </div>
         <div id="ganttScroll" class="gantt-scroll">
           <div id="gantt" class="gantt"></div>
@@ -6807,7 +6838,7 @@ function cxZoomSync(){
   const hv=currentView==='heatmap',percent=hv?hmZoomPercent:Math.round(zoomPercent);
   for(const el of document.querySelectorAll('[data-cx-zoom]')){
     const d=Number(el.dataset.cxZoom);
-    if(!d)el.textContent=percent+'%';
+    if(!d)el.textContent=projectMatrixActive()?'20% · Matrix':percent+'%';
     else el.disabled=d>0?percent>=200:percent<=(hv?40:20);
   }
 }
@@ -6823,8 +6854,8 @@ function cxSync(){
   hide('#cxLive',!live);hide('#cxNewBtn',h);hide('#cxAdd',!h);
   hide('#cxPlanMore',!h||scenario);hide('#cxHeatMore',!h);
   hide('#cxNormalZoom',!live);hide('#cxHeatZoom',!h);
-  hide('#cxStats',h);hide('#cxTree',!p);hide('#cxGroup',!people);hide('#cxTransfer',!people);
-  hide('#cxDepth',!p);hide('#cxRunning',!live);hide('#cxLegend',!live);hide('#cxSelection',!p&&!people);
+  hide('#cxStats',h);hide('#cxTree',!p||projectMatrixActive());hide('#cxGroup',!people);hide('#cxTransfer',!people);
+  hide('#cxDepth',!p||projectMatrixActive());hide('#cxRunning',!live);hide('#cxLegend',!live);hide('#cxSelection',(!p&&!people)||projectMatrixActive());
   hide('#cxHelp',h);hide('#cxToast',!h);
   $('#cxScale').value=hmScale;
   const num=projectFilterIds.size+episodeFilterIds.size+artistFilterIds.size;
@@ -7041,7 +7072,7 @@ function timelineGeometry(weeks){
 }
 function syncTimelineGeometry(weeks){
   const g=timelineGeometry(weeks),gantt=$('#gantt');
-  const heat=currentView==='heatmap',squad=currentView==='squad',live=!heat&&!squad;
+  const heat=currentView==='heatmap',squad=currentView==='squad',live=!heat&&!squad&&!projectMatrixActive();
   for(const el of [document.documentElement,gantt]){
     if(!el)continue;
     el.style.setProperty('--weeks',String(g.weeks));
@@ -7081,7 +7112,7 @@ function settleTimelineGeometry(weeks){
 function applyZoom(pct){
   zoomPercent=Math.max(20,Math.min(200,Number(pct)||100));
   $('#zoomRange').value=String(Math.round(zoomPercent));
-  $('#zoomReadout').textContent=dayDetailMode()?`${Math.round(zoomPercent)}% · Day`:`${Math.round(zoomPercent)}%`;
+  $('#zoomReadout').textContent=projectMatrixActive()?'20% · Matrix':dayDetailMode()?`${Math.round(zoomPercent)}% · Day`:`${Math.round(zoomPercent)}%`;
   render();
 }
 function fitAll(){
@@ -9780,7 +9811,7 @@ function applyProjectDepth(depth){
 }
 function syncProjectDensity(){
   const tools=$('#projectDensityTools');
-  tools.hidden=currentView!=='project';
+  tools.hidden=currentView!=='project'||projectMatrixActive();
   $('#projectDepth').value=projectDepth;
   document.querySelector('.pv-week-legend').hidden=false;
   $('#gantt').classList.toggle('project-compact',currentView==='project'&&projectCompact);
@@ -11030,7 +11061,7 @@ function ensureMacroPlan(pr){
   }
   pr.macroPlan160=result;
 }
-// V232: vendor allocation is a reversible overlay, never a macro-plan write.
+// V233: vendor allocation is a reversible overlay, never a macro-plan write.
 function basePlanDay(pr,dept,date){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
   return {total:Number(p.target[date])||0,os:Number(p.os[date])||0,names:[]};
@@ -11554,7 +11585,9 @@ function render(){
   renderPlannerFilters();
   renderPeopleProjectDock();
   const collapseToolbar=$('.collapse-toolbar');
-  if(collapseToolbar) collapseToolbar.style.display=currentView==='project'?'flex':'none';
+  const dedicated=projectMatrixActive();
+  $('#pdmToolbar').hidden=!dedicated;
+  if(collapseToolbar) collapseToolbar.style.display=currentView==='project'&&!dedicated?'flex':'none';
   if(currentView==='heatmap')$('#weeksCount').value=String(hmWeekCount);
   let start=monday((currentView==='heatmap'&&hmAnchorDate)||$('#startWeek').value||today());
   $('#startWeek').value=start;
@@ -11702,6 +11735,11 @@ function render(){
     $('#ganttTitle').textContent='Squad Builder · Team Formation';
     $('#ganttDescription').textContent='Build the project roster by department. Review booking changes before confirming.';
     $('#gantt').innerHTML=renderSquad();
+  }else if(dedicated){
+    $('#viewSubtitle').textContent='One row per artist · one column per week';
+    $('#ganttTitle').textContent='Dedicated Artist';
+    $('#ganttDescription').textContent='Weekly bookings in the current range and filters. ~ indicates a tentative project.';
+    $('#gantt').innerHTML=renderProjectDedicatedMatrix(exportWeekStarts());
   }else if(currentView==='project'){
     $('#viewSubtitle').textContent='EP schedules & artist bookings';
     $('#ganttTitle').textContent='Project Weekly Gantt';
@@ -11730,11 +11768,12 @@ function render(){
   $('#gantt').classList.toggle('compact',zoomPercent<=65 && currentView!=='heatmap');
   $('#gantt').classList.toggle('day-detail',dayDetailMode() && currentView!=='heatmap');
   $('#gantt').classList.toggle('heatmap-mode',currentView==='heatmap');
+  $('#gantt').classList.toggle('project-dedicated-mode',dedicated);
   tmSync();
   $('#gantt').classList.toggle('squad-mode',squadMode);
   syncProjectDensity();
   const todayDate=today();
-  if(currentView!=='heatmap'&&!squadMode){
+  if(currentView!=='heatmap'&&!squadMode&&!dedicated){
     renderGlobalTodayIndicator(start,rangeEnd,todayStr,pxPerDay);
   }else{
     $('#gantt').querySelectorAll('.global-today-line').forEach(el=>el.remove());
@@ -13173,7 +13212,7 @@ $('#gantt').addEventListener('dblclick',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && leaveModal.classList.contains('show')) closeLeaveModal();
 });
-// V232: read-only risk review. Daily Heat Map figures and confirmed bookings
+// V233: read-only risk review. Daily Heat Map figures and confirmed bookings
 // are shared with existing views; never write staffing, booking or contract values.
 const riskTabs=[
   {key:'shortage',title:'Headcount shortage',hint:'Project / department gaps',color:'danger'},
@@ -13289,7 +13328,7 @@ $('#riskRefresh').addEventListener('click',riskRender);
 for(const id of ['#riskStart','#riskRange','#riskDepartment'])$(id).addEventListener('change',riskRender);
 $('#riskCards').addEventListener('click',e=>{const b=e.target.closest('[data-risk-tab]');if(b&&riskTabs.some(t=>t.key===b.dataset.riskTab)){riskTab=b.dataset.riskTab;riskRenderList();}});
 $('#riskDetails').addEventListener('click',e=>{const b=e.target.closest('[data-risk-index]');if(b)riskNavigate(riskData?.[riskTab]?.[Number(b.dataset.riskIndex)],riskTab);});
-// V232: add a next booking to the same artist, never move the original.
+// V233: add a next booking to the same artist, never move the original.
 let fcSourceId=null,fcOptions=[];
 // Read-only suggestions. Use unique booked heads and the effective department
 // plan (including vendor relief), not EP plan totals or visible filters.
@@ -14048,7 +14087,7 @@ $('#deptAnimationBtn').addEventListener('click',()=>permSetDepartment('Animation
 $('#deptLayoutBtn').addEventListener('click',()=>permSetDepartment('Layout'));
 $('#zoomRange').addEventListener('input',e=>{
   zoomPercent=Math.max(20,Math.min(200,Number(e.target.value)||100));
-  $('#zoomReadout').textContent=dayDetailMode()?`${Math.round(zoomPercent)}% · Day`:`${Math.round(zoomPercent)}%`;
+  $('#zoomReadout').textContent=projectMatrixActive()?'20% · Matrix':dayDetailMode()?`${Math.round(zoomPercent)}% · Day`:`${Math.round(zoomPercent)}%`;
   render();
 });
 $('#thaiHolidayBtn').addEventListener('click',()=>{
@@ -16691,7 +16730,7 @@ $('#gantt').addEventListener('dragleave',e=>{const t=e.target.closest('[data-sqp
 $('#gantt').addEventListener('drop',e=>{const t=e.target.closest('[data-sqp-drop],[data-sqp-bench]');if(currentView!=='squad'||squadScope!=='project'||!sqpDrag||!t)return;e.preventDefault();const d=sqpDrag;sqpDrag=null;document.querySelectorAll('.sq-drop-active').forEach(t=>t.classList.remove('sq-drop-active'));if(t.dataset.sqpBench!==undefined){if(d.source!==null)sqpRemove(d.source,d.slot);}else sqpMove(t.dataset.sqpDrop,d.p,d.source,d.slot);});
 $('#gantt').addEventListener('dragend',()=>{sqpDrag=null;document.querySelectorAll('.sq-drop-active').forEach(t=>t.classList.remove('sq-drop-active'));});
 // v131 — Export a chosen view without switching views or publishing drafts.
-const csvViewNames={current:'Current view',heatmap:'Heat Map',squad:'Squad Builder',project:'Project View',people:'People View',availability:'Availability View',template:'Legacy capacity sheet template'};
+const csvViewNames={current:'Current view',heatmap:'Heat Map',squad:'Squad Builder',project:'Project View',dedicated:'Dedicated Artist Matrix (CSV)',people:'People View',availability:'Availability View',template:'Legacy capacity sheet template'};
 function csvRound(n){return Math.round((Number(n)||0)*100)/100;}
 function csvSafeCell(v){ // Prevent spreadsheet formula execution from artist/project names.
   if(typeof v==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(v))return "'"+v;
@@ -16800,14 +16839,14 @@ function csvSquadRows(){
   return rows;
 }
 // v133 — People timeline matrix (project names only), independent of Gantt day-detail zoom.
-function peopleMatrixModel(){
-  const weeks=exportWeekStarts(),rows=[],months=[];
+function peopleMatrixModel(weeks=exportWeekStarts(),dedicated=false){
+  const rows=[],months=[];
   const monthLabel=d=>parse(d).toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'}).toUpperCase().replace(' ',"'");
   for(let i=0;i<weeks.length;i++){
     const key=weeks[i].slice(0,7),last=months.at(-1);
     if(last&&last.key===key)last.end=i;else months.push({key,start:i,end:i,label:monthLabel(weeks[i])});
   }
-  const people=sortPeopleByDepartmentAndRole(filteredPeople());
+  const people=sortPeopleByDepartmentAndRole(filteredPeople().filter(p=>!dedicated||permOwnPerson(p.id)));
   for(const dept of ['Layout','Animation']){
     const roster=people.filter(p=>personDepartment(p)===dept);if(!roster.length)continue;
     rows.push({name:dept==='Layout'?'Layout':'Animator',kind:dept==='Layout'?'layoutGroup':'animGroup',cells:weeks.map(()=>({text:'',kind:dept==='Layout'?'layoutGroup':'animGroup'}))});
@@ -16822,24 +16861,24 @@ function peopleMatrixModel(){
           for(const type of new Set(dayLeaves.map(l=>l.type||'Leave')))leaveTypes.set(type,(leaveTypes.get(type)||0)+1);
           const active=assignments.filter(a=>a.start<=d&&a.end>=d);let load=0;
           const dayProjects=new Map();
-          for(const a of active){const f=Number(a.fte)||0;const pr=project(a.projectId);if(!pr)continue;const rec=dayProjects.get(pr.id)||{name:pr.name,fte:0,ot:false};rec.fte+=f;rec.ot=rec.ot||Number(a.otHours)>0;dayProjects.set(pr.id,rec);if(assignmentCountsForCapacity(a))load+=f;}
+          for(const a of active){const f=Number(a.fte)||0;const pr=project(a.projectId);if(!pr||dedicated&&!(f>0))continue;const rec=dayProjects.get(pr.id)||{name:dedicated&&isTentativeProject(pr)?'~ '+pr.name:pr.name,fte:0,ot:false};rec.fte+=f;rec.ot=rec.ot||Number(a.otHours)>0;dayProjects.set(pr.id,rec);if(assignmentCountsForCapacity(a))load+=f;}
           if(load>1.00001)over=true;
           for(const [id,r] of dayProjects){const rec=byProject.get(id)||{name:r.name,sum:0,days:0,ot:false};rec.sum+=r.fte;rec.days++;rec.ot=rec.ot||r.ot;byProject.set(id,rec);}
         }
-        const text=[...byProject.values()].map(r=>r.name);
+        const text=[...byProject.values()].map(r=>r.name),projectText=text.join('\n');
         for(const [type,count] of leaveTypes)text.push(`${type} (${count}d)`);
         if(outside)text.push(outside===5?'OUTSIDE EMPLOYMENT / CONTRACT':`Outside employment / contract (${outside}d)`);
         if(over)text.push('OVERBOOKED');
         const kind=outside===5?'outside':over?'over':outside||leaveTypes.size?'leave':byProject.size?(dept==='Layout'?'layoutBooked':'animBooked'):(dept==='Layout'?'layoutFree':'animFree');
-        return {text:text.join('\n'),kind};
+        return dedicated?{text:projectText,detail:text.join('\n'),kind}:{text:text.join('\n'),kind};
       });
-      rows.push({name:p.name+' · '+p.role,kind:'name',cells});
+      rows.push({name:p.name+' · '+(dedicated?artistRoleLabel(p):p.role),kind:'name',cells});
     }
   }
   return {weeks,months,rows};
 }
-function csvPeopleMatrixRows(){
-  const m=peopleMatrixModel(),labels=m.weeks.map((_,i)=>m.months.find(x=>x.start===i)?.label||'');
+function csvPeopleMatrixRows(m=peopleMatrixModel()){
+  const labels=m.weeks.map((_,i)=>m.months.find(x=>x.start===i)?.label||'');
   return [['Shot Creator',...labels],['Week commencing (Mon)',...m.weeks],['Artist / Role',...m.weeks.map(d=>'W'+Math.ceil(Number(d.slice(8,10))/7))],...m.rows.map(r=>[r.name,...r.cells.map(c=>c.text)])];
 }
 // Minimal offline OOXML writer. Only static inline strings; no macros, formulas or external dependencies.
@@ -16858,8 +16897,8 @@ function peopleXlsxZip(files){
   const end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,Object.keys(files).length,true);ev.setUint16(10,Object.keys(files).length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
   return new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-function exportPeopleMatrixXlsx(){
-  const m=peopleMatrixModel(),ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',decl='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',last=peopleXlsxCol(m.weeks.length+1);
+function exportPeopleMatrixXlsx(m=peopleMatrixModel(),variant='people_weekly'){
+  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',decl='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',last=peopleXlsxCol(m.weeks.length+1);
   const palette={header:['414141',1],layoutGroup:['A9C9A0',2],animGroup:['79A7B2',2],name:['FFFFFF',0],layoutFree:['D7E8D1',0],animFree:['A4C4CA',0],layoutBooked:['B9D5AF',0],animBooked:['85B2BD',0],outside:['111111',1],leave:['FBE3AF',0],over:['F5B4B4',2]};
   const keys=Object.keys(palette),style=(kind,monthStart=false)=>1+keys.indexOf(kind)*2+Number(monthStart);
   const fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>',...keys.map(k=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${palette[k][0]}"/><bgColor indexed="64"/></patternFill></fill>`)];
@@ -16881,17 +16920,17 @@ function exportPeopleMatrixXlsx(){
     'xl/workbook.xml':decl+`<workbook xmlns="${ns}" xmlns:r="${office}"><sheets><sheet name="People Timeline" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     'xl/_rels/workbook.xml.rels':decl+`<Relationships xmlns="${rel}"><Relationship Id="rId1" Type="${office}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${office}/styles" Target="styles.xml"/></Relationships>`,
     'xl/styles.xml':styles,'xl/worksheets/sheet1.xml':sheet};
-  const url=URL.createObjectURL(peopleXlsxZip(files)),a=document.createElement('a');a.href=url;a.download=`manpower_people_weekly_${today()}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const url=URL.createObjectURL(peopleXlsxZip(files)),a=document.createElement('a');a.href=url;a.download=`manpower_${variant}_${today()}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 const csvViewBuilders={heatmap:csvHeatmapRows,squad:csvSquadRows,project:csvProjectRows,people:csvPeopleRows,availability:csvAvailabilityRows};
 const csvDialog=document.createElement('dialog');csvDialog.id='csvExportDialog';csvDialog.innerHTML=`<h3>Export CSV</h3><p>Choose the page to export. Export does not change the plan.</p><label for="csvViewSelect">Export page</label><select id="csvViewSelect" style="width:100%;margin:8px 0">${Object.entries(csvViewNames).map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select><div id="csvPeopleFormatWrap" hidden><label for="csvPeopleFormat">People View format</label><select id="csvPeopleFormat" style="width:100%;margin:8px 0"><option value="matrix">Weekly Matrix (CSV · project names)</option><option value="xlsx">Weekly Matrix (Excel · project names)</option><option value="details">Detailed Records (CSV)</option></select></div><p class="note" id="csvExportHint"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" id="csvExportCancel" type="button">Cancel</button><button class="btn primary" id="csvExportConfirm" type="button">Download CSV</button></div>`;document.body.appendChild(csvDialog);
-function csvSelectedView(){const v=$('#csvViewSelect').value;return v==='current'?currentView:v;}
-function csvUpdateHint(){const v=csvSelectedView();const isPeople=v==='people',format=$('#csvPeopleFormat').value;$('#csvPeopleFormatWrap').hidden=!isPeople;$('#csvExportConfirm').textContent=isPeople&&format==='xlsx'?'Download Excel':'Download CSV';const hints={heatmap:'Current range and department. Plan HC only. Includes collapsed rows and OS detail. Resources use Plan.',squad:'Squad Builder: current department, project focus and project/weekly mode. Includes draft roster, role slots, pool and conflict details.',project:'Project View: current timeline and filters; staffing and named bookings. Includes collapsed rows.',people:format==='details'?'Current timeline and filters; detailed artist records, bookings and leave.':'One artist per row; Monday-based weeks grouped by month. Blank = no visible booking; employment/contract gaps and leave are labeled. Project names only; no MH, FTE, or booking-day counts.',availability:'Availability View: current timeline, day/week zoom and department; all artist details and active tentative scenario.',template:'Original weekly capacity template: unique named headcount by project and track.'};$('#csvExportHint').textContent=(csvViewNames[v]||v)+' — '+(hints[v]||'');}
+function csvSelectedView(){const v=$('#csvViewSelect').value;return v==='current'?(projectMatrixActive()?'dedicated':currentView):v;}
+function csvUpdateHint(){const v=csvSelectedView();const isPeople=v==='people',format=$('#csvPeopleFormat').value;$('#csvPeopleFormatWrap').hidden=!isPeople;$('#csvExportConfirm').textContent=isPeople&&format==='xlsx'?'Download Excel':'Download CSV';const hints={dedicated:'One artist per row and Monday-based weeks across columns. Uses the current date range and filters.',heatmap:'Current range and department. Plan HC only. Includes collapsed rows and OS detail. Resources use Plan.',squad:'Squad Builder: current department, project focus and project/weekly mode. Includes draft roster, role slots, pool and conflict details.',project:'Project View: current timeline and filters; staffing and named bookings. Includes collapsed rows.',people:format==='details'?'Current timeline and filters; detailed artist records, bookings and leave.':'One artist per row; Monday-based weeks grouped by month. Blank = no visible booking; employment/contract gaps and leave are labeled. Project names only; no MH, FTE, or booking-day counts.',availability:'Availability View: current timeline, day/week zoom and department; all artist details and active tentative scenario.',template:'Original weekly capacity template: unique named headcount by project and track.'};$('#csvExportHint').textContent=(csvViewNames[v]||v)+' — '+(hints[v]||'');}
 $('#exportCapacityCsvBtn').addEventListener('click',()=>{$('#csvViewSelect').value='current';csvUpdateHint();csvDialog.showModal();});
 $('#csvViewSelect').addEventListener('change',csvUpdateHint);
 $('#csvPeopleFormat').addEventListener('change',csvUpdateHint);
 $('#csvExportCancel').addEventListener('click',()=>csvDialog.close());
-$('#csvExportConfirm').addEventListener('click',()=>{try{const v=csvSelectedView();if(v==='template')exportCapacityCsv();else if(v==='people'&&$('#csvPeopleFormat').value==='xlsx')exportPeopleMatrixXlsx();else if(v==='people'&&$('#csvPeopleFormat').value==='matrix')csvDownloadView('people',csvPeopleMatrixRows(),'weekly');else{if(v==='heatmap'&&currentView==='heatmap'&&!hmInlineClose(true))return;const rows=csvViewBuilders[v]();csvDownloadView(v,rows,v==='heatmap'?hmScale+'_plan':v==='squad'?squadScope+'_'+squadDept.toLowerCase():'');}csvDialog.close();}catch(e){console.error(e);$('#csvExportHint').textContent='Export failed: '+e.message;}});
+$('#csvExportConfirm').addEventListener('click',()=>{try{const v=csvSelectedView();if(v==='template')exportCapacityCsv();else if(v==='dedicated')exportDedicatedMatrix('csv');else if(v==='people'&&$('#csvPeopleFormat').value==='xlsx')exportPeopleMatrixXlsx();else if(v==='people'&&$('#csvPeopleFormat').value==='matrix')csvDownloadView('people',csvPeopleMatrixRows(),'weekly');else{if(v==='heatmap'&&currentView==='heatmap'&&!hmInlineClose(true))return;const rows=csvViewBuilders[v]();csvDownloadView(v,rows,v==='heatmap'?hmScale+'_plan':v==='squad'?squadScope+'_'+squadDept.toLowerCase():'');}csvDialog.close();}catch(e){console.error(e);$('#csvExportHint').textContent='Export failed: '+e.message;}});
 // v161 -- independent, per-project annotations. No plan or booking writes.
 let tmSuppressClick=0;
 let tmShown=cxRead('wg.v161.markers','1')!=='0',tmMode=false,tmGesture=null,tmSelection=null,tmEditing=null;
@@ -17554,7 +17593,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V232 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V233 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -18313,6 +18352,30 @@ $('#gantt').addEventListener('click',e=>{
  while(!isWorkingDay(d))d=addDays(d,1);
  if(d<=pr.end)pmOpen(pr,'Project',d);
 });
+
+
+function projectMatrixActive(){return currentView==='project'&&zoomPercent<=20;}
+function renderProjectDedicatedMatrix(weeks){
+ const m=peopleMatrixModel(weeks,true);
+ if(!m.rows.length)return '<p class="pdm-empty">No artists match the current filters.</p>';
+ const boundaries=new Set(m.months.map(v=>v.start)),weekNum=d=>'W'+Math.ceil(Number(d.slice(8,10))/7);
+ const th=(cl,text,title='')=>`<th scope="col" class="${cl}" title="${esc(title)}">${text}</th>`;
+ const label=d=>String(Number(d.slice(8,10)));
+ return `<table class="pdm-table" aria-label="Dedicated artists by project and week" style="min-width:${165+m.weeks.length*27}px">
+ <colgroup><col class="pdm-name-col">${m.weeks.map(()=>'<col>').join('')}</colgroup>
+ <thead><tr><th class="pdm-label" scope="col" rowspan="2">Artist / Role</th>
+ ${m.months.map(x=>`<th scope="colgroup" colspan="${x.end-x.start+1}" class="pdm-bound">${esc(x.label)}</th>`).join('')}</tr>
+ <tr>${m.weeks.map((d,i)=>th(boundaries.has(i)?'pdm-bound':'',`<span>${label(d)}</span><small>${weekNum(d)}</small>`,'Week commencing '+d)).join('')}</tr></thead>
+ <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr><th scope="row" class="pdm-label" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map((c,i)=>`<td class="pdm-cell ${c.kind}${boundaries.has(i)?' pdm-bound':''}" title="${esc(m.weeks[i]+(c.detail?' · '+c.detail.replace(/\n/g,' · '):''))}">${c.text.split('\n').filter(Boolean).map(n=>`<span>${esc(n)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function exportDedicatedMatrix(format){
+ const model=peopleMatrixModel(exportWeekStarts(),true);
+ if(format==='xlsx')exportPeopleMatrixXlsx(model,'dedicated_artists');
+ else csvDownloadView('project',csvPeopleMatrixRows(model),'dedicated_artists');
+}
+$('#pdmCsv').addEventListener('click',()=>exportDedicatedMatrix('csv'));
+$('#pdmXlsx').addEventListener('click',()=>exportDedicatedMatrix('xlsx'));
+$('#pdmGantt').addEventListener('click',()=>applyZoom(40));
 
 
 ghFillConfig();ghRoleUI();ghControls();
