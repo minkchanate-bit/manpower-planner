@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V233 · Dedicated artist matrix</title>
+<title>Weekly Gantt Manpower Planner V235 · People project group tint</title>
 
 <style>
 :root{
@@ -5569,7 +5569,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 }
 #gantt.timeline-live .day-head-grid{width:var(--weekw);grid-template-columns:repeat(5,minmax(0,1fr))}
 #gantt.timeline-live .ep-department-track > .ep-department-bar{position:absolute}
-/* V233: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
+/* V235: all bars use exact Mon–Fri geometry, including tiny one-day bookings.
    Prevent padding/min-width from extending a bar beyond its date range. */
 #gantt.timeline-live :is(.bar,.project-bar,.episode-bar,.ep-department-bar,.employment-bar,.contract-bar,.leave-bar,.macro-dept-plan-bar,.fc-gap){
   min-width:0!important;box-sizing:border-box!important;
@@ -5664,7 +5664,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 <style>
 .bar.tentative-booking{outline:1px dashed #f1cf83;outline-offset:-1px;opacity:.72}
 .bar.tentative-booking:hover,.bar.tentative-booking.copy-selected{opacity:1}
-/* V233 — People View only: red dashed warnings in both grouping modes.
+/* V235 — People View only: red dashed warnings in both grouping modes.
    Tentative conflicts are visual only. Keep role colors and bar hit targets. */
 #gantt .people-booking-row .bar.project-booking-overlap{
   outline:2px dashed rgba(255,101,112,.90)!important;
@@ -5850,6 +5850,35 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
 
 
 </style>
+<style>
+/* Group border follows the source project; warnings on individual bookings are unaffected. */
+#gantt .people-framed-group>.people-project-group-spacer{position:relative}
+/* Tint the background only, leaving timeline grid images and booking overlays intact. */
+#gantt .people-framed-row > .timeline{
+  background-color:color-mix(in srgb,var(--people-group-color) 7%,#141922);
+}
+#gantt .people-framed-row:not(.copy-target-selected) > .person-info{
+  background-color:color-mix(in srgb,var(--people-group-color) 8%,#171a21);
+}
+#gantt .people-framed-group > .people-project-group-spacer{
+  background-color:color-mix(in srgb,var(--people-group-color) 12%,#121820);
+}
+#gantt .people-framed-group > .people-project-group-label{
+  background-color:color-mix(in srgb,var(--people-group-color) 15%,#1b2330);
+}
+
+#gantt .people-framed-group>.people-project-group-label::before,
+#gantt .people-framed-row>.person-info::before{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:3px;
+  background:var(--people-group-color);opacity:.75;pointer-events:none;
+}
+#gantt .people-framed-group>:is(.people-project-group-label,.people-project-group-spacer)::after,
+#gantt .people-framed-end>:is(.person-info,.timeline)::after{
+  content:"";position:absolute;inset:0 0 auto;height:1px;z-index:5;
+  background:var(--people-group-color);opacity:.55;pointer-events:none;
+}
+#gantt .people-framed-end>:is(.person-info,.timeline)::after{inset:auto 0 0}
+</style>
 </head>
 <body>
 <dialog id="tdPreview" class="td-shell" aria-labelledby="tdPreviewTitle">
@@ -5857,7 +5886,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V233 · GitHub collaboration</h3>
+<h3 id="ghTitle">V235 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6054,7 +6083,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V233</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V235</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -9370,7 +9399,7 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     visibleByPerson.get(a.personId).push(a);
   }
   const fcInfoByPerson=new Map();
-  function renderPersonRow(p, scopedAssignments=null){
+  function renderPersonRow(p, scopedAssignments=null, groupColor=null, lastInGroup=false){
     const sourceAssignments=(scopedAssignments || state.assignments)
       .filter(a=>
         a.personId===p.id &&
@@ -9433,9 +9462,9 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
     const todayLine=todayVisible
       ? `<div class="today-line" style="left:${timelineLeftPx(start,todayStr,pxPerDay)}px"></div>`
       : '';
-    return `<div class="person-row people-booking-row copy-target-row ${selectedTargetPersonId===p.id?'copy-target-selected':''}"
+    return `<div class="person-row people-booking-row copy-target-row ${groupColor?'people-framed-row':''} ${lastInGroup?'people-framed-end':''} ${selectedTargetPersonId===p.id?'copy-target-selected':''}"
       data-copy-person-id="${p.id}"
-      style="min-height:${rowH}px;--cx-lane-height:${rowH}px">
+      style="min-height:${rowH}px;--cx-lane-height:${rowH}px${groupColor?';--people-group-color:'+groupColor:''}">
       <div class="person-info" data-copy-person-id="${p.id}">
         <div class="person-name">${esc(p.name)}${covPeopleBtn(p,peopleCoverage.get(p.id)||[],todayStr)}</div>
         <div class="person-role">
@@ -9471,13 +9500,15 @@ function renderPeopleGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr){
       );
       people.forEach(p=>assignedVisibleIds.add(p.id));
       if(!people.length) return '';
-      const rows=people.map(p=>
+      const color=peopleProjectPalette(pr).color;
+      const rows=people.map((p,i)=>
         renderPersonRow(
           p,
-          projectAssignments.filter(a=>a.personId===p.id)
+          projectAssignments.filter(a=>a.personId===p.id),
+          color,i===people.length-1
         )
       ).join('');
-      return `<div class="people-project-group-header">
+      return `<div class="people-project-group-header people-framed-group" style="--people-group-color:${color}">
         <div class="people-project-group-label">
           <span class="people-project-group-dot" style="background:${peopleProjectPalette(pr).color}"></span>
           <strong>${esc(pr.name)}</strong>
@@ -11061,7 +11092,7 @@ function ensureMacroPlan(pr){
   }
   pr.macroPlan160=result;
 }
-// V233: vendor allocation is a reversible overlay, never a macro-plan write.
+// V235: vendor allocation is a reversible overlay, never a macro-plan write.
 function basePlanDay(pr,dept,date){
   ensureMacroPlan(pr);const p=pr.macroPlan160[dept];
   return {total:Number(p.target[date])||0,os:Number(p.os[date])||0,names:[]};
@@ -13212,7 +13243,7 @@ $('#gantt').addEventListener('dblclick',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && leaveModal.classList.contains('show')) closeLeaveModal();
 });
-// V233: read-only risk review. Daily Heat Map figures and confirmed bookings
+// V235: read-only risk review. Daily Heat Map figures and confirmed bookings
 // are shared with existing views; never write staffing, booking or contract values.
 const riskTabs=[
   {key:'shortage',title:'Headcount shortage',hint:'Project / department gaps',color:'danger'},
@@ -13328,7 +13359,7 @@ $('#riskRefresh').addEventListener('click',riskRender);
 for(const id of ['#riskStart','#riskRange','#riskDepartment'])$(id).addEventListener('change',riskRender);
 $('#riskCards').addEventListener('click',e=>{const b=e.target.closest('[data-risk-tab]');if(b&&riskTabs.some(t=>t.key===b.dataset.riskTab)){riskTab=b.dataset.riskTab;riskRenderList();}});
 $('#riskDetails').addEventListener('click',e=>{const b=e.target.closest('[data-risk-index]');if(b)riskNavigate(riskData?.[riskTab]?.[Number(b.dataset.riskIndex)],riskTab);});
-// V233: add a next booking to the same artist, never move the original.
+// V235: add a next booking to the same artist, never move the original.
 let fcSourceId=null,fcOptions=[];
 // Read-only suggestions. Use unique booked heads and the effective department
 // plan (including vendor relief), not EP plan totals or visible filters.
@@ -17593,7 +17624,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V233 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V235 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
