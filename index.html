@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V235 · People project group tint</title>
+<title>Weekly Gantt Manpower Planner V236 · Dedicated Artist freeze panes</title>
 
 <style>
 :root{
@@ -5830,9 +5830,15 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
 #pdmToolbar .pdm-actions{display:flex;gap:5px;flex-wrap:wrap}
 #pdmToolbar button{font-size:11px;padding:4px 7px}
 #gantt.project-dedicated-mode{min-width:100%;width:100%}
-.pdm-table{width:100%;table-layout:fixed;border-collapse:collapse;color:#e9f1f8;background:#111923;font-size:10px}
+.pdm-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;color:#e9f1f8;background:#111923;font-size:10px}
 .pdm-table .pdm-name-col{width:165px}
-.pdm-table th,.pdm-table td{border:1px solid #354554;padding:3px 2px;text-align:center}
+.pdm-table th,.pdm-table td{border:0;border-right:1px solid #354554;border-bottom:1px solid #354554;padding:3px 2px;text-align:center}
+/* Freeze both date rows as a unit, so their offset follows the actual header height. */
+.pdm-table thead{position:sticky;top:0;z-index:3}
+.pdm-table .pdm-label{position:sticky;left:0;z-index:1;border-right-color:#667e96}
+.pdm-table thead .pdm-label{z-index:2}
+.pdm-table thead tr:first-child th{border-top:1px solid #354554}
+.pdm-table thead tr:last-child th,.pdm-table thead .pdm-label{border-bottom-color:#667e96}
 .pdm-table thead th{background:#243141;color:#dfecfc;font-weight:650}
 .pdm-table thead small{display:block;font-size:8px;color:#a9bdd4}
 .pdm-table .pdm-label{text-align:left;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -5886,7 +5892,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V235 · GitHub collaboration</h3>
+<h3 id="ghTitle">V236 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6083,7 +6089,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V235</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V236</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -17624,7 +17630,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V235 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V236 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
