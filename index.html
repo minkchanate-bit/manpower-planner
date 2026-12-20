@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V240 · Dedicated Artist project colors</title>
+<title>Weekly Gantt Manpower Planner V244 · Undo and redo</title>
 
 <style>
 :root{
@@ -5866,6 +5866,22 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
 }
 .pdm-table .pdm-project-chip{border-radius:2px}
 .pdm-table .pdm-project-chip+.pdm-project-chip{margin-top:2px}
+.pdm-table .pdm-booking{position:relative;display:block;margin:0}
+.pdm-table .pdm-booking+.pdm-booking{margin-top:2px}
+.pdm-table .pdm-edit,.pdm-table .pdm-edge{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0}
+.pdm-table .pdm-edit{display:block;width:100%;cursor:pointer}
+.pdm-table .pdm-edge{position:absolute;top:0;bottom:0;width:6px;cursor:ew-resize;touch-action:none;z-index:1}
+.pdm-table .pdm-edge[data-pdm-side="start"]{left:-2px}
+.pdm-table .pdm-edge[data-pdm-side="end"]{right:-2px}
+.pdm-table .pdm-edge::before{content:"";position:absolute;inset:0 2px;background:currentColor;opacity:.45}
+.pdm-table .pdm-edge:hover::before,.pdm-table .pdm-edge:focus-visible::before{opacity:1}
+.pdm-table .pdm-preview{outline:2px solid #a9d7ff;outline-offset:-2px}
+.pdm-table .pdm-trim{outline:1px dashed #f3ad88;outline-offset:-2px}
+.pdm-table .pdm-applied{outline:1px solid #a9d7ff;outline-offset:-1px}
+#pdmBookingPicker{background:#18222e;color:#edf5ff;border:1px solid #506782;border-radius:8px;padding:14px;max-width:min(92vw,430px)}
+#pdmBookingPicker::backdrop{background:#10151caa}
+#pdmBookingPicker h3{margin:0 0 8px;font-size:14px}
+#pdmBookingChoices{display:grid;gap:6px;margin-bottom:8px}
 .pdm-empty{padding:14px}
 
 
@@ -5906,7 +5922,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V240 · GitHub collaboration</h3>
+<h3 id="ghTitle">V244 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6103,7 +6119,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V240</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V244</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6179,7 +6195,9 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
             <button id="fitHeightBtn" class="btn active" type="button" title="Automatically fit the chart to the screen" aria-pressed="true">↕ Fit Height</button>
             <div id="scenarioBar" hidden><strong>Scenario · not saved</strong><button type="button" class="btn primary" id="keepScenario">Use plan</button><button type="button" class="btn" id="dropScenario">Discard</button></div>
             <button id="undoBtn" class="btn undo-btn" type="button" disabled
-              title="Undo last change · Ctrl+Z / Cmd+Z">↶ Undo</button>
+              title="Undo last change · Ctrl+Z / Cmd+Z" aria-keyshortcuts="Control+Z Meta+Z">↶ Undo</button>
+            <button id="redoBtn" class="btn undo-btn" type="button" disabled
+              title="Redo last undone change · Ctrl+Shift+Z / Cmd+Shift+Z" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">↷ Redo</button>
             <div class="copy-paste-toolbar">
               <button id="copyAssignmentBtn" class="btn" type="button" disabled
                 title="Copy selected assignment · Ctrl+C / Cmd+C">Copy</button>
@@ -6268,6 +6286,12 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
         </div>
         <div id="pdmToolbar" hidden>
           <strong>Dedicated Artist · Weekly Matrix</strong>
+          <span id="pdmBookingStatus" class="note" role="status"></span>
+          <dialog id="pdmBookingPicker" aria-labelledby="pdmBookingPickerTitle">
+            <h3 id="pdmBookingPickerTitle">Select a booking to edit</h3>
+            <div id="pdmBookingChoices"></div>
+            <form method="dialog"><button type="submit" class="btn">Cancel</button></form>
+          </dialog>
           <div class="pdm-actions"><button type="button" class="btn" id="pdmCsv">Export CSV</button><button type="button" class="btn" id="pdmXlsx">Export Excel</button><button type="button" class="btn" id="pdmGantt">Back to Gantt</button></div>
         </div>
         <div id="ganttScroll" class="gantt-scroll">
@@ -6836,7 +6860,7 @@ function cxArrange(){
   btn.title=cxOn?'Show the full workspace controls without changing view density':'Use compact workspace controls without changing view density';
   if(cxOn){
     for(const [el,slot] of [
-      ['#osmOpen','#osmMore'],['#undoBtn','#cxUndo'],['#fullscreenBtn','#cxScreen'],['.sidebar-toolbar','#cxFile'],
+      ['#osmOpen','#osmMore'],['#undoBtn','#cxUndo'],['#redoBtn','#cxUndo'],['#fullscreenBtn','#cxScreen'],['.sidebar-toolbar','#cxFile'],
       ['.compact-manage','#cxNew'],['#hmNewProject','#cxAdd'],['#scenarioBar','#cxScenario'],
       ['#startWeek','#cxStart'],['#weeksCount','#cxWeeks'],['#currentWeekBtn','#cxToday'],
       ['#departmentSwitch','#cxDept'],['#projectDensityTools','#cxDepth'],['#peopleGroupProjectBtn','#cxGroup'],
@@ -7070,7 +7094,7 @@ const defaultState={
 let scenario=null;
 let state=load();
 const UNDO_LIMIT=50;
-let undoStack=[];
+let undoStack=[],redoStack=[];
 let undoRestoring=false;
 let lastSavedSnapshot=JSON.stringify(state);
 let currentView='heatmap';
@@ -7200,66 +7224,71 @@ function toggleSidebar(){
   applySidebarState(!workspace.classList.contains('sidebar-collapsed'));
 }
 function updateUndoUI(){
-  const btn=document.querySelector('#undoBtn');
-  if(!btn) return;
-  const count=undoStack.length;
-  btn.disabled=count===0;
-  btn.innerHTML=count
-    ? `↶ Undo <span class="undo-count">${count}</span>`
-    : '↶ Undo';
-  btn.title=count
-    ? `Undo last change · ${count} step${count===1?'':'s'} available · Ctrl+Z / Cmd+Z`
-    : 'Nothing to undo';
+  const controls=[
+    ['#undoBtn',undoStack.length,'Undo','↶','Ctrl+Z / Cmd+Z'],
+    ['#redoBtn',redoStack.length,'Redo','↷','Ctrl+Shift+Z / Cmd+Shift+Z']
+  ];
+  for(const [selector,count,label,arrow,shortcut] of controls){
+    const btn=$(selector);
+    if(!btn)continue;
+    btn.disabled=!count;
+    btn.innerHTML=arrow+' '+label+(count?' <span class="undo-count">'+count+'</span>':'');
+    btn.title=(count?label+' · '+count+' step'+(count===1?'':'s')+' available':'Nothing to '+label.toLowerCase())+' · '+shortcut;
+  }
 }
 function save(){
   // Legacy plan cells retained for backup.
-  const snapshot=JSON.stringify(state);
-  if(snapshot!==lastSavedSnapshot){
-    if(!ghApplyingRemote&&!permInitializing){
-      const problem=permCheckLocal(lastSavedSnapshot,snapshot);
-      if(problem){
-        state=JSON.parse(lastSavedSnapshot);
-        permDeny(problem+' · Restricted edit reverted. Previous permitted draft kept.');
-        permScheduleRender();
-        return false;
-      }
-      permClear();
+  const snapshot=JSON.stringify(state),changed=snapshot!==lastSavedSnapshot;
+  if(changed&&!ghApplyingRemote&&!permInitializing){
+    const problem=permCheckLocal(lastSavedSnapshot,snapshot);
+    if(problem){
+      state=JSON.parse(lastSavedSnapshot);
+      permDeny(problem+' · Restricted edit reverted. Previous permitted draft kept.');
+      permScheduleRender();
+      return false;
     }
+    permClear();
+  }
+  if(!scenario)localStorage.setItem(KEY,snapshot);
+  if(changed){
     if(!undoRestoring){
       undoStack.push(lastSavedSnapshot);
       if(undoStack.length>UNDO_LIMIT)undoStack.shift();
+      redoStack.length=0;
     }
     lastSavedSnapshot=snapshot;
   }
-  if(!scenario)localStorage.setItem(KEY,snapshot);
   updateUndoUI();ghObserve();ghToolbarSync();
   return true;
 }
-function undoLastChange(){
+function restorePlanHistory(redo){
   if(typeof hmInlineEdit!=='undefined'&&hmInlineEdit)hmInlineClose(false);
-  if(!undoStack.length) return;
-  const previous=undoStack[undoStack.length-1];
-  const candidate=JSON.stringify(normalizeState(JSON.parse(previous)));
-  const problem=permCheckLocal(JSON.stringify(state),candidate);
-  if(problem){permDeny(problem+' · Undo blocked.');return;}
-  undoStack.pop();permClear();
+  const source=redo?redoStack:undoStack,target=redo?undoStack:redoStack;
+  if(!source.length)return;
+  const label=redo?'Redo':'Undo',before=JSON.stringify(state);
+  let restored,candidate;
   try{
-    undoRestoring=true;
-    state=normalizeState(JSON.parse(previous));
-    lastSavedSnapshot=JSON.stringify(state);
-    if(!scenario)localStorage.setItem(KEY,lastSavedSnapshot);
-  }catch(err){
-    console.error('Undo failed',err);
-    undoStack.length=0;
-  }finally{
-    undoRestoring=false;
-  }
-  if(typeof clearOverbookToast==='function') clearOverbookToast();
-  renderSelects();
-  renderArtistPool();
-  render();
-  updateUndoUI();
+    restored=normalizeState(JSON.parse(source.at(-1)));
+    candidate=JSON.stringify(restored);
+  }catch(err){console.error(label+' failed',err);return;}
+  const problem=permCheckLocal(before,candidate);
+  if(problem){permDeny(problem+' · '+label+' blocked.');return;}
+  try{if(!scenario)localStorage.setItem(KEY,candidate);}
+  catch(err){permDeny(label+' could not be saved locally.');return;}
+  source.pop();target.push(before);
+  if(target.length>UNDO_LIMIT)target.shift();
+  permClear();
+  const sc=$('#ganttScroll'),x=sc.scrollLeft,y=sc.scrollTop;
+  undoRestoring=true;
+  try{
+    state=restored;lastSavedSnapshot=candidate;
+    if(typeof clearOverbookToast==='function')clearOverbookToast();
+    renderSelects();renderArtistPool();render();
+    sc.scrollLeft=x;sc.scrollTop=y;
+  }finally{undoRestoring=false;updateUndoUI();}
 }
+function undoLastChange(){restorePlanHistory(false);}
+function redoLastChange(){restorePlanHistory(true);}
 function normalizeState(data){
   data=data||{};
   data.projects=Array.isArray(data.projects)?data.projects:[];
@@ -11789,7 +11818,7 @@ function render(){
   }else if(dedicated){
     $('#viewSubtitle').textContent='One row per artist · one column per week';
     $('#ganttTitle').textContent='Dedicated Artist';
-    $('#ganttDescription').textContent='Weekly bookings in the current range and filters. ~ indicates a tentative project.';
+    $('#ganttDescription').textContent='Click a project code to edit its booking, or drag its edge to change dates. ~ indicates a tentative project.';
     $('#gantt').innerHTML=renderProjectDedicatedMatrix(exportWeekStarts());
   }else if(currentView==='project'){
     $('#viewSubtitle').textContent='EP schedules & artist bookings';
@@ -13980,16 +14009,16 @@ document.addEventListener('keydown',e=>{
 });
 $('#sidebarToggleBtn').addEventListener('click',toggleSidebar);
 $('#undoBtn').addEventListener('click',undoLastChange);
+$('#redoBtn').addEventListener('click',redoLastChange);
 document.addEventListener('keydown',e=>{
-  const isUndo=(e.ctrlKey||e.metaKey) && !e.shiftKey && String(e.key).toLowerCase()==='z';
-  if(!isUndo) return;
+  if(e.defaultPrevented||e.isComposing||e.altKey||!(e.ctrlKey||e.metaKey)||String(e.key).toLowerCase()!=='z')return;
   const target=e.target;
   const tag=String(target?.tagName||'').toLowerCase();
   const editing=tag==='input' || tag==='textarea' || tag==='select' || target?.isContentEditable;
   // Preserve the browser's native text-field undo while typing.
   if(editing) return;
   e.preventDefault();
-  undoLastChange();
+  if(e.shiftKey)redoLastChange();else undoLastChange();
 });
 function plannerFilterSet(type){
   if(type==='project') return projectFilterIds;
@@ -16363,13 +16392,13 @@ $('#gantt').addEventListener('lostpointercapture',e=>{if(hmFill)hmFillEnd(e,true
 const hmClone=x=>JSON.parse(JSON.stringify(x));
 function startPlanScenario(){
   if(scenario||!hmInlineClose(true))return;
-  save();scenario={main:lastSavedSnapshot,undo:undoStack};
-  state=JSON.parse(scenario.main);undoStack=[];hmMoveEnabled=false;
+  save();scenario={main:lastSavedSnapshot,undo:undoStack,redo:redoStack};
+  state=JSON.parse(scenario.main);undoStack=[];redoStack=[];hmMoveEnabled=false;
   render();hmInlineStatus('Scenario · your saved plan is unchanged');
 }
 function endPlanScenario(keep){
   if(!scenario||!hmInlineClose(keep,false))return;
-  const prev=scenario;scenario=null;undoStack=prev.undo;lastSavedSnapshot=prev.main;
+  const prev=scenario;scenario=null;undoStack=prev.undo;redoStack=prev.redo;lastSavedSnapshot=prev.main;
   if(!keep)state=JSON.parse(prev.main);
   hmMoveEnabled=false;hmInlineSelection='';renderSelects();render();
   hmInlineStatus(keep?'Scenario saved · Undo to restore':'Scenario discarded');
@@ -16917,11 +16946,17 @@ function peopleMatrixModel(weeks=exportWeekStarts(),dedicated=false){
           for(const [id,r] of dayProjects){const rec=byProject.get(id)||{name:r.name,sum:0,days:0,ot:false};rec.sum+=r.fte;rec.days++;rec.ot=rec.ot||r.ot;byProject.set(id,rec);}
         }
         const text=[...byProject.values()].map(r=>r.name),projectText=text.join('\n');
+        const bookings=new Map();
+        if(dedicated)for(const a of assignments){
+          if(!byProject.has(a.projectId)||!(Number(a.fte)>0)||!days.some(d=>a.start<=d&&a.end>=d))continue;
+          if(!bookings.has(a.projectId))bookings.set(a.projectId,[]);
+          bookings.get(a.projectId).push(a);
+        }
         for(const [type,count] of leaveTypes)text.push(`${type} (${count}d)`);
         if(outside)text.push(outside===5?'OUTSIDE EMPLOYMENT / CONTRACT':`Outside employment / contract (${outside}d)`);
         if(over)text.push('OVERBOOKED');
         const kind=outside===5?'outside':over?'over':outside||leaveTypes.size?'leave':byProject.size?(dept==='Layout'?'layoutBooked':'animBooked'):(dept==='Layout'?'layoutFree':'animFree');
-        return dedicated?{text:projectText,detail:text.join('\n'),kind,projects:[...byProject].map(([id,r])=>({id,label:r.name}))}:{text:text.join('\n'),kind};
+        return dedicated?{text:projectText,detail:text.join('\n'),kind,projects:[...byProject].map(([id,r])=>({id,label:r.name,bookings:bookings.get(id)||[]}))}:{text:text.join('\n'),kind};
       });
       rows.push({name:p.name+' · '+(dedicated?artistRoleLabel(p):p.role),kind:'name',cells});
     }
@@ -17604,7 +17639,7 @@ function ghApply(x,before,confirmed=false){
   state=x;
   if(projectDepth==='custom'||cxOn)projectDepth=cxOn?'projects':'episodes';
   projectDepthInitialized=false;projectInfoOpen.clear();hmMoveEnabled=false;hmInlineSelection='';cxOSExceptions.clear();
-  try{renderSelects();render();undoStack=[];updateUndoUI();}catch(e){state=normalizeState(JSON.parse(before));lastSavedSnapshot=before;localStorage.setItem(KEY,before);try{renderSelects();render();}catch{}throw Error('Cloud version could not render. Local backup restored.');}finally{ghApplyingRemote=false;}
+  try{renderSelects();render();undoStack=[];redoStack=[];updateUndoUI();}catch(e){state=normalizeState(JSON.parse(before));lastSavedSnapshot=before;localStorage.setItem(KEY,before);try{renderSelects();render();}catch{}throw Error('Cloud version could not render. Local backup restored.');}finally{ghApplyingRemote=false;}
 }
 async function ghLoad(ref=null){
   ghEnsureLocal();const c=ghConnection,before=ghText();
@@ -17644,7 +17679,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V240 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V244 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -17659,7 +17694,7 @@ async function ghSave(auto=false){
  }
  try{
    if(!equal_(local,merged.data))ghApply(normalizeState(merged.data),before,true);
-   ghSetBaseline(sha,ghText());ghPendingCommit=null;ghResetPause();undoStack=[];updateUndoUI();
+   ghSetBaseline(sha,ghText());ghPendingCommit=null;ghResetPause();undoStack=[];redoStack=[];updateUndoUI();
  }catch(e){ghPendingCommit={submitted:before,saved:next,sha};throw Error('Cloud write completed, but merged screen could not load. Draft kept; load latest or retry Save.');}
  await tdAfterCloudSave(next,c,sha,(auto?'Auto saved':'Saved')+(rebased?' · merged with newer Cloud':' to GitHub')+' · '+merged.changed+' edit(s)');
  if(openedHere&&$('#ghDialog').open)$('#ghDialog').close();
@@ -17685,7 +17720,7 @@ $('#ghRemember').addEventListener('click',()=>{try{ghRememberConfig(ghConfig());
 $('#ghBadge').addEventListener('click',ghOpen);
 $('#ghQuickLoad').addEventListener('click',()=>{if(!ghConnection){ghOpen();return;}ghTask(()=>ghLoad());});
 $('#ghQuickSave').addEventListener('click',()=>{if(!ghConnection){ghOpen();return;}ghTask(()=>ghSave(false),'saving');});
-$('#ghRole').addEventListener('change',()=>{if(ghConnection){$('#ghRole').value=ghRole;return;}ghRole=$('#ghRole').value;undoStack=[];permClear();cxWrite(ghRoleKey,ghRole);ghRoleUI();render();});
+$('#ghRole').addEventListener('change',()=>{if(ghConnection){$('#ghRole').value=ghRole;return;}ghRole=$('#ghRole').value;undoStack=[];redoStack=[];permClear();cxWrite(ghRoleKey,ghRole);ghRoleUI();render();});
 $('#ghDownloadLatest').addEventListener('click',()=>ghTask(async()=>{const c=ghConnection;await ghPrivate(c);const r=await ghRemote(c);if(!r)throw Error('No Cloud file.');downloadTextFile('manpower_latest_cloud_'+today()+'.json',JSON.stringify(ghDecode(r)),'application/json');ghSay('Latest JSON exported; local draft unchanged.');}));
 $('#ghDisconnect').addEventListener('click',ghDisconnect);
 $('#ghCheck').addEventListener('click',()=>ghTask(()=>ghCheck(false)));
@@ -18409,6 +18444,21 @@ function projectMatrixActive(){return currentView==='project'&&zoomPercent<=20;}
 function dedicatedCodeHtml(code){
  return code.split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[_\/-])/).map(esc).join('<wbr>');
 }
+function pdmCanEdit(a){return !!a&&permCanEditAssignment(a)&&isAssignableProject(project(a.projectId));}
+function pdmBookingHtml(item,week,cls,style){
+ const list=item.bookings.filter(pdmCanEdit);
+ const label='<span>'+dedicatedCodeHtml(item.label)+'</span>';
+ if(!list.length)return '<div class="pdm-booking'+cls+'"'+style+'>'+label+'</div>';
+ const ids=esc(list.map(a=>a.id).join(','));
+ const editLabel=esc('Edit booking: '+item.label);
+ const handles=['start','end'].map(side=>{
+   const candidates=list.filter(a=>monday(a[side])===week);
+   if(candidates.length!==1)return '';
+   const a=candidates[0],title=esc('Drag to change '+side+' date: '+a[side]);
+   return '<button type="button" class="pdm-edge" data-pdm-id="'+esc(a.id)+'" data-pdm-side="'+side+'" title="'+title+'" aria-label="'+title+'"></button>';
+ }).join('');
+ return '<div class="pdm-booking'+cls+'"'+style+'><button type="button" class="pdm-edit" data-pdm-edit="'+ids+'" aria-label="'+editLabel+'">'+label+'</button>'+handles+'</div>';
+}
 function renderProjectDedicatedMatrix(weeks){
  const m=peopleMatrixModel(weeks,true);
  if(!m.rows.length)return '<p class="pdm-empty">No artists match the current filters.</p>';
@@ -18422,10 +18472,12 @@ function renderProjectDedicatedMatrix(weeks){
  const renderCell=(cell,i)=>{
    const bookings=cell.projects;
    const fill=bookings.length===1&&(cell.kind==='layoutBooked'||cell.kind==='animBooked');
-   const classes='pdm-cell '+cell.kind+(boundaries.has(i)?' pdm-bound':'')+(fill?' pdm-project-fill'+tentativeClass(bookings[0]):'');
+   const last=pdmLastResize;
+   const updated=last&&bookings.some(item=>item.bookings.some(a=>a.id===last.id&&a.start===last.start&&a.end===last.end));
+   const classes='pdm-cell '+cell.kind+(boundaries.has(i)?' pdm-bound':'')+(fill?' pdm-project-fill'+tentativeClass(bookings[0]):'')+(updated?' pdm-applied':'');
    const title=m.weeks[i]+(cell.detail?' · '+cell.detail.replace(/\n/g,' · '):'');
-   return '<td class="'+classes+'" title="'+esc(title)+'"'+(fill?styleFor(bookings[0].id):'')+'>'+
-     bookings.map(item=>'<span'+(fill?'':' class="pdm-project-chip'+tentativeClass(item)+'"'+styleFor(item.id))+'>'+dedicatedCodeHtml(item.label)+'</span>').join('')+'</td>';
+   return '<td class="'+classes+'" data-pdm-week="'+esc(m.weeks[i])+'" data-pdm-work-end="'+esc(addDays(m.weeks[i],4))+'" title="'+esc(title)+'"'+(fill?styleFor(bookings[0].id):'')+'>'+
+     bookings.map(item=>pdmBookingHtml(item,m.weeks[i],fill?'':' pdm-project-chip'+tentativeClass(item),fill?'':styleFor(item.id))).join('')+'</td>';
  };
  const boundaries=new Set(m.months.map(v=>v.start)),weekNum=d=>'W'+Math.ceil(Number(d.slice(8,10))/7);
  const th=(cl,text,title='')=>`<th scope="col" class="${cl}" title="${esc(title)}">${text}</th>`;
@@ -18445,6 +18497,102 @@ function exportDedicatedMatrix(format){
 $('#pdmCsv').addEventListener('click',()=>exportDedicatedMatrix('csv'));
 $('#pdmXlsx').addEventListener('click',()=>exportDedicatedMatrix('xlsx'));
 $('#pdmGantt').addEventListener('click',()=>applyZoom(40));
+function pdmFind(id){
+ const a=state.assignments.find(a=>String(a.id)===String(id));
+ return pdmCanEdit(a)?a:null;
+}
+function pdmOpen(ids){
+ const list=ids.map(pdmFind).filter(Boolean);
+ if(!list.length)return;
+ if(list.length===1){openEditAssignment(list[0].id);return;}
+ const choices=$('#pdmBookingChoices');
+ choices.replaceChildren(...list.map(a=>{
+   const b=document.createElement('button');
+   b.type='button';b.className='btn';
+   b.textContent=(episode(a.episodeId)?.name||project(a.projectId)?.name||'Booking')+' · '+a.start+' → '+a.end;
+   b.onclick=()=>{$('#pdmBookingPicker').close();if(pdmFind(a.id))openEditAssignment(a.id);};
+   return b;
+ }));
+ $('#pdmBookingPicker').showModal();
+}
+let pdmDrag=null,pdmLastResize=null,pdmIgnoreClickUntil=0;
+const pdmTableHost=$('#gantt');
+function pdmResizePreview(a,side,weeks){
+ const shifted=addDays(a[side],weeks*7);
+ return side==='start'?(shifted>a.end?a.end:shifted):(shifted<a.start?a.start:shifted);
+}
+pdmTableHost.addEventListener('click',e=>{
+ const edit=e.target.closest('[data-pdm-edit],.pdm-edge');
+ if(!edit||!projectMatrixActive())return;
+ if(e.detail>0&&Date.now()<pdmIgnoreClickUntil)return;
+ pdmOpen(edit.dataset.pdmEdit?.split(',')||[edit.dataset.pdmId]);
+});
+pdmTableHost.addEventListener('pointerdown',e=>{
+ const edge=e.target.closest('.pdm-edge');
+ if(!edge||e.button!==0||pdmDrag||!projectMatrixActive())return;
+ const a=pdmFind(edge.dataset.pdmId),width=edge.closest('td')?.getBoundingClientRect().width;
+ if(!a||!width)return;
+ const sc=$('#ganttScroll');
+ pdmDrag={pointer:e.pointerId,id:a.id,side:edge.dataset.pdmSide,x:e.clientX,scroll:sc.scrollLeft,width,start:a.start,end:a.end,cells:[...edge.closest('tr').cells].filter(td=>td.dataset.pdmWeek)};
+ pdmTableHost.querySelectorAll('.pdm-applied').forEach(td=>td.classList.remove('pdm-applied'));
+ edge.setPointerCapture(e.pointerId);
+});
+function pdmDragWeeks(d,e){
+ const dx=e.clientX-d.x+$('#ganttScroll').scrollLeft-d.scroll;
+ return Math.sign(dx)*Math.round(Math.abs(dx)/d.width);
+}
+pdmTableHost.addEventListener('pointermove',e=>{
+ const d=pdmDrag;
+ if(!d||d.pointer!==e.pointerId)return;
+ const weeks=pdmDragWeeks(d,e),date=pdmResizePreview(d,d.side,weeks);
+ const ns=d.side==='start'?date:d.start,ne=d.side==='end'?date:d.end;
+ for(const td of d.cells){
+   const {pdmWeek:ws,pdmWorkEnd:we}=td.dataset;
+   const after=ws<=ne&&we>=ns;
+   td.classList.toggle('pdm-preview',after);
+   td.classList.toggle('pdm-trim',!after&&ws<=d.end&&we>=d.start);
+ }
+ $('#pdmBookingStatus').textContent=ns+' → '+ne;
+});
+function pdmEndDrag(e,cancelled){
+ const d=pdmDrag;
+ if(!d||d.pointer!==e.pointerId)return;
+ pdmDrag=null;
+ for(const td of d.cells)td.classList.remove('pdm-preview','pdm-trim');
+ $('#pdmBookingStatus').textContent='';
+ if(cancelled||!projectMatrixActive())return;
+ const weeks=pdmDragWeeks(d,e);
+ if(!weeks)return;
+ pdmIgnoreClickUntil=Date.now()+300;
+ const a=pdmFind(d.id);
+ if(!a||a.start!==d.start||a.end!==d.end){
+   $('#pdmBookingStatus').textContent='Booking changed. Try again.';
+   return;
+ }
+ const next=pdmResizePreview(a,d.side,weeks);
+ if(next===a[d.side])return;
+ const ep=episode(a.episodeId),p=person(a.personId);
+ if(!ep||ep.projectId!==a.projectId||!p||!episodeUsesDepartment(ep,personDepartment(p))){
+   $('#pdmBookingStatus').textContent='Could not resize this booking.';
+   return;
+ }
+ const sc=$('#ganttScroll'),x=sc.scrollLeft,y=sc.scrollTop;
+ a[d.side]=next;
+ projectViewExpandBooking(a);
+ if(!save()){
+   $('#pdmBookingStatus').textContent='Booking change was not applied.';
+   return;
+ }
+ pdmLastResize={id:a.id,start:a.start,end:a.end};
+ renderSelects();
+ render();
+ sc.scrollLeft=x;sc.scrollTop=y;
+ $('#pdmBookingStatus').textContent=a.start+' → '+a.end+' · Updated locally';
+ showOverbookNotification([a.personId],'Resize Booking');
+}
+pdmTableHost.addEventListener('pointerup',e=>pdmEndDrag(e,false));
+pdmTableHost.addEventListener('pointercancel',e=>pdmEndDrag(e,true));
+pdmTableHost.addEventListener('lostpointercapture',e=>pdmEndDrag(e,true));
 
 
 ghFillConfig();ghRoleUI();ghControls();
@@ -18456,7 +18604,7 @@ applySidebarState(sidebarCollapsed(),false);
 cxInit();
 render();
 permInitializing=false;
-undoStack=[];
+undoStack=[];redoStack=[];
 updateUndoUI();
 applySavedGanttHeight();
 // Startup connection prompt; offline work is still available, but writes stay locked.
