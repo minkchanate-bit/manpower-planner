@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V239 · Dedicated Artist code wrap</title>
+<title>Weekly Gantt Manpower Planner V240 · Dedicated Artist project colors</title>
 
 <style>
 :root{
@@ -5854,6 +5854,18 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
 /* Wrap at explicit code boundaries without stretching the week grid. */
 .pdm-table .pdm-cell{padding-inline:1px}
 .pdm-cell span{display:block;white-space:normal;overflow-wrap:normal;word-break:normal;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+/* Use the People View project palette; keep actual warning colors on the cell. */
+.pdm-table .pdm-cell.pdm-project-fill,
+.pdm-table .pdm-project-chip{
+  background-color:color-mix(in srgb,var(--pdm-project) 36%,#15212c);
+  color:#f3f7fc;
+}
+.pdm-table .pdm-cell.pdm-project-fill.pdm-tentative,
+.pdm-table .pdm-project-chip.pdm-tentative{
+  background-color:color-mix(in srgb,var(--pdm-project) 23%,#15212c);
+}
+.pdm-table .pdm-project-chip{border-radius:2px}
+.pdm-table .pdm-project-chip+.pdm-project-chip{margin-top:2px}
 .pdm-empty{padding:14px}
 
 
@@ -5894,7 +5906,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V239 · GitHub collaboration</h3>
+<h3 id="ghTitle">V240 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6091,7 +6103,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V239</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V240</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -16909,7 +16921,7 @@ function peopleMatrixModel(weeks=exportWeekStarts(),dedicated=false){
         if(outside)text.push(outside===5?'OUTSIDE EMPLOYMENT / CONTRACT':`Outside employment / contract (${outside}d)`);
         if(over)text.push('OVERBOOKED');
         const kind=outside===5?'outside':over?'over':outside||leaveTypes.size?'leave':byProject.size?(dept==='Layout'?'layoutBooked':'animBooked'):(dept==='Layout'?'layoutFree':'animFree');
-        return dedicated?{text:projectText,detail:text.join('\n'),kind}:{text:text.join('\n'),kind};
+        return dedicated?{text:projectText,detail:text.join('\n'),kind,projects:[...byProject].map(([id,r])=>({id,label:r.name}))}:{text:text.join('\n'),kind};
       });
       rows.push({name:p.name+' · '+(dedicated?artistRoleLabel(p):p.role),kind:'name',cells});
     }
@@ -17632,7 +17644,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V239 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V240 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -18400,6 +18412,21 @@ function dedicatedCodeHtml(code){
 function renderProjectDedicatedMatrix(weeks){
  const m=peopleMatrixModel(weeks,true);
  if(!m.rows.length)return '<p class="pdm-empty">No artists match the current filters.</p>';
+ refreshPeopleProjectPalette();
+ const palette=new Map();
+ const styleFor=id=>{
+   if(!palette.has(id))palette.set(id,peopleProjectPalette(project(id)).color);
+   return ' style="--pdm-project:'+palette.get(id)+'"';
+ };
+ const tentativeClass=item=>item.label.startsWith('~ ')?' pdm-tentative':'';
+ const renderCell=(cell,i)=>{
+   const bookings=cell.projects;
+   const fill=bookings.length===1&&(cell.kind==='layoutBooked'||cell.kind==='animBooked');
+   const classes='pdm-cell '+cell.kind+(boundaries.has(i)?' pdm-bound':'')+(fill?' pdm-project-fill'+tentativeClass(bookings[0]):'');
+   const title=m.weeks[i]+(cell.detail?' · '+cell.detail.replace(/\n/g,' · '):'');
+   return '<td class="'+classes+'" title="'+esc(title)+'"'+(fill?styleFor(bookings[0].id):'')+'>'+
+     bookings.map(item=>'<span'+(fill?'':' class="pdm-project-chip'+tentativeClass(item)+'"'+styleFor(item.id))+'>'+dedicatedCodeHtml(item.label)+'</span>').join('')+'</td>';
+ };
  const boundaries=new Set(m.months.map(v=>v.start)),weekNum=d=>'W'+Math.ceil(Number(d.slice(8,10))/7);
  const th=(cl,text,title='')=>`<th scope="col" class="${cl}" title="${esc(title)}">${text}</th>`;
  const label=d=>String(Number(d.slice(8,10)));
@@ -18408,7 +18435,7 @@ function renderProjectDedicatedMatrix(weeks){
  <thead><tr><th class="pdm-label" scope="col" rowspan="2">Artist / Role</th>
  ${m.months.map(x=>`<th scope="colgroup" colspan="${x.end-x.start+1}" class="pdm-bound">${esc(x.label)}</th>`).join('')}</tr>
  <tr>${m.weeks.map((d,i)=>th(boundaries.has(i)?'pdm-bound':'',`<span>${label(d)}</span><small>${weekNum(d)}</small>`,'Week commencing '+d)).join('')}</tr></thead>
- <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr><th scope="row" class="pdm-label" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map((c,i)=>`<td class="pdm-cell ${c.kind}${boundaries.has(i)?' pdm-bound':''}" title="${esc(m.weeks[i]+(c.detail?' · '+c.detail.replace(/\n/g,' · '):''))}">${c.text.split('\n').filter(Boolean).map(n=>`<span>${dedicatedCodeHtml(n)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr><th scope="row" class="pdm-label" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map(renderCell).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function exportDedicatedMatrix(format){
  const model=peopleMatrixModel(exportWeekStarts(),true);
