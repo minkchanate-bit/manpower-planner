@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V236 · Dedicated Artist freeze panes</title>
+<title>Weekly Gantt Manpower Planner V239 · Dedicated Artist code wrap</title>
 
 <style>
 :root{
@@ -5843,7 +5843,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
 .pdm-table thead small{display:block;font-size:8px;color:#a9bdd4}
 .pdm-table .pdm-label{text-align:left;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .pdm-table tbody .pdm-label{background:#1b2533}
-.pdm-table .pdm-bound{border-left:2px solid #667e96}
+.pdm-table .pdm-bound{box-shadow:inset 2px 0 #667e96}
 .pdm-table .pdm-group th{text-align:left;padding:5px 6px;color:#f0fbff}
 .pdm-group.layoutGroup{background:#325745}.pdm-group.animGroup{background:#30596b}
 .pdm-cell.layoutFree{background:#1d3028}.pdm-cell.layoutBooked{background:#2f5847}
@@ -5851,7 +5851,9 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
 .pdm-cell.outside{background:#11151b;color:#aab7c4}
 .pdm-cell.leave{background:#403624;color:#ffdda6}
 .pdm-cell.over{background:#542f37;color:#ffd6dd}
-.pdm-cell span{display:block;overflow-wrap:anywhere;line-height:1.15}
+/* Wrap at explicit code boundaries without stretching the week grid. */
+.pdm-table .pdm-cell{padding-inline:1px}
+.pdm-cell span{display:block;white-space:normal;overflow-wrap:normal;word-break:normal;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
 .pdm-empty{padding:14px}
 
 
@@ -5892,7 +5894,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V236 · GitHub collaboration</h3>
+<h3 id="ghTitle">V239 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6089,7 +6091,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V236</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V239</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -17630,7 +17632,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V236 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V239 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -18392,6 +18394,9 @@ $('#gantt').addEventListener('click',e=>{
 
 
 function projectMatrixActive(){return currentView==='project'&&zoomPercent<=20;}
+function dedicatedCodeHtml(code){
+ return code.split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[_\/-])/).map(esc).join('<wbr>');
+}
 function renderProjectDedicatedMatrix(weeks){
  const m=peopleMatrixModel(weeks,true);
  if(!m.rows.length)return '<p class="pdm-empty">No artists match the current filters.</p>';
@@ -18403,7 +18408,7 @@ function renderProjectDedicatedMatrix(weeks){
  <thead><tr><th class="pdm-label" scope="col" rowspan="2">Artist / Role</th>
  ${m.months.map(x=>`<th scope="colgroup" colspan="${x.end-x.start+1}" class="pdm-bound">${esc(x.label)}</th>`).join('')}</tr>
  <tr>${m.weeks.map((d,i)=>th(boundaries.has(i)?'pdm-bound':'',`<span>${label(d)}</span><small>${weekNum(d)}</small>`,'Week commencing '+d)).join('')}</tr></thead>
- <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr><th scope="row" class="pdm-label" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map((c,i)=>`<td class="pdm-cell ${c.kind}${boundaries.has(i)?' pdm-bound':''}" title="${esc(m.weeks[i]+(c.detail?' · '+c.detail.replace(/\n/g,' · '):''))}">${c.text.split('\n').filter(Boolean).map(n=>`<span>${esc(n)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr><th scope="row" class="pdm-label" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map((c,i)=>`<td class="pdm-cell ${c.kind}${boundaries.has(i)?' pdm-bound':''}" title="${esc(m.weeks[i]+(c.detail?' · '+c.detail.replace(/\n/g,' · '):''))}">${c.text.split('\n').filter(Boolean).map(n=>`<span>${dedicatedCodeHtml(n)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function exportDedicatedMatrix(format){
  const model=peopleMatrixModel(exportWeekStarts(),true);
