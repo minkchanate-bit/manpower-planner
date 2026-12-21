@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V245 · Whole Project FTE</title>
+<title>Weekly Gantt Manpower Planner V248 · Right-click markers</title>
 
 <style>
 :root{
@@ -5341,7 +5341,6 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #gantt .hm-onhand-cell .hm-os-plan{display:block!important;color:#8edcd9!important;font-weight:800;font-size:max(7px,calc(8px * var(--hm-z)));line-height:1.1;white-space:nowrap}
 #gantt .hm-onhand-cell .hm-os-plan.hm-os-zero{color:#7e93a8!important}
 /* Marker lanes appear only on marked department rows, with narrow transparent frames. */
-#hmScaleToolbar #tmAdd.active{background:#bba7f9;color:#1a1230;border-color:#bba7f9}
 #tmToggle[aria-pressed="false"]{color:#8a99ad}
 #gantt .tm-band-row td{height:calc(16px * var(--hm-z))!important;padding-block:0!important;line-height:1}
 #gantt .tm-band-row .tm-gutter{border-bottom-color:transparent;background:#181f29!important}
@@ -5533,7 +5532,7 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 .people-booking-row .people-context-bar{background:#372b33;color:#ffced0;border:1px dashed #f87171;outline:1px dashed #ff777c!important;outline-offset:-1px!important;box-shadow:none!important;cursor:default}
 .people-hidden-booking{color:#eac78d;font-weight:700}
 </style>
-<style>.collab-supervisor #hmMoveMode,.collab-supervisor #tmAdd,.collab-supervisor #hmNewProject,.collab-supervisor #startScenario,.collab-supervisor #resetBtn,.collab-supervisor label:has(#importInput){display:none!important}.collab-supervisor #gantt .hm-fill-handle{display:none!important}</style><style>
+<style>.collab-supervisor #hmMoveMode,.collab-supervisor #hmNewProject,.collab-supervisor #startScenario,.collab-supervisor #resetBtn,.collab-supervisor label:has(#importInput){display:none!important}.collab-supervisor #gantt .hm-fill-handle{display:none!important}</style><style>
 .collab-supervisor :is(#openProjectSetupBtn,#openArtistPoolBtn,#openLeaveModalBtn,#duplicateEpisodeBtn,#copyEpisodeCrewBtn,#pasteEpisodeCrewBtn,[data-edit-project],[data-delete-project-header],[data-delete-project-row],[data-edit-project-color],[data-edit-episode],[data-delete-episode]){display:none!important}
 .perm-readonly{cursor:default!important}
 .perm-readonly :is(.resize-handle,.assignment-edit-btn,.project-resize-handle,.episode-resize-handle,.ep-department-resize-handle){display:none!important}
@@ -5821,7 +5820,6 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
 #gantt .pm-marker i{display:inline-block;flex:0 0 6px;width:6px;height:6px;margin:1px;transform:rotate(45deg);background:#ffd480}
 #gantt .pm-marker span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #gantt .pm-marker:focus-visible{outline:2px solid #fff6d9;outline-offset:-2px}
-button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
 </style>
 <style>
 #pdmToolbar[hidden]{display:none!important}
@@ -5922,7 +5920,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V245 · GitHub collaboration</h3>
+<h3 id="ghTitle">V248 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6119,7 +6117,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V245</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V248</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6272,7 +6270,6 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
           <span class="hm-pair-key" title="Plan HC · hover for bookings · red frame = over plan">Plan HC</span>
           <div class="plan-tools" id="planTools">
             <button type="button" class="btn primary" id="hmNewProject">+ Project</button>
-            <button type="button" class="btn" id="tmAdd" aria-pressed="false" title="Drag across a Layout / Anim Total row to mark a date range">+ Marker</button>
             <button type="button" class="btn" id="tmToggle" aria-pressed="true" title="Show or hide all timeline markers">Markers: on</button>
             <button type="button" class="btn" id="hmMoveMode" aria-pressed="false" title="Move the whole department or project, including weeks outside this view. Bookings stay on their dates.">↔ Move Profile</button>
             <select id="hmMoveScope" aria-label="Move scope" hidden><option value="department">Department + OS</option><option value="Layout">Layout + OS</option><option value="Animation">Anim + OS</option><option value="project">Whole project</option></select>
@@ -6280,7 +6277,7 @@ button.pm-add{font-size:10px;padding:3px 5px;margin:2px 0}
           </div>
           <button id="hmToProject" type="button" class="btn">Project View →</button>
           <details class="compact-help hm-help"><summary title="Heat Map legend">? Legend</summary>
-            <span class="hm-risk-legend">Plan HC only. Hover for booked artists and gap. Red frame = bookings exceed plan. Edit Total or OS here only. In-house = Total − OS. Move Profile shifts plan, not bookings. Project Scope changes both the visible projects and the Balance: Confirmed Only excludes tentative projects; Forecast includes them. Balance always includes planned OS coverage, not guaranteed contract capacity. Hover a balance cell for demand and distinct bookings. Markers: select + Marker then drag a Total row, or Shift-drag. Click a marker name to edit; drag its center or edges in Weekly view. Book Vendor: Full or Partial reduces effective demand over the selected dates without deleting base Plan or artist bookings. Click HC to edit the original Plan. Legacy vendor markers remain notes until edited and saved.</span>
+            <span class="hm-risk-legend">Plan HC only. Hover for booked artists and gap. Red frame = bookings exceed plan. Edit Total or OS here only. In-house = Total − OS. Move Profile shifts plan, not bookings. Project Scope changes both the visible projects and the Balance: Confirmed Only excludes tentative projects; Forecast includes them. Balance always includes planned OS coverage, not guaranteed contract capacity. Hover a balance cell for demand and distinct bookings. Markers: right-click a Total cell to open the marker editor. Shift-drag a range for markers or vendor bookings. Click a marker name to edit; drag its center or edges in Weekly view. Book Vendor: Full or Partial reduces effective demand over the selected dates without deleting base Plan or artist bookings. Click HC to edit the original Plan. In Weekly view, click the first Plan cell and paste numbers from Excel. Legacy vendor markers remain notes until edited and saved.</span>
           </details>
           <span class="hm-action-status" id="hmActionStatus" role="status"></span>
         </div>
@@ -10261,7 +10258,6 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
         </div>
         <div class="project-meta">${episodesForProject(pr.id).length} EP · ${pr.start} → ${pr.end}</div>
         ${sqpProjectInfo(pr)}
-        ${pmCanEdit(pr,'Project')?`<button type="button" class="btn pm-add" data-pm-add="${pr.id}">+ Milestone</button>`:''}
         <div class="project-hc-line">
           ${projectHeadcountHtml(pr)}
         </div>
@@ -11808,7 +11804,7 @@ function render(){
   if(currentView==='heatmap'){
     $('#viewSubtitle').textContent='Capacity · Plan';
     $('#ganttTitle').textContent='Capacity Heat Map';
-    $('#ganttDescription').textContent='Hover for booked artists · click Total or OS to edit Plan · resource balances use Plan';
+    $('#ganttDescription').textContent='Click Total or OS to edit Plan · right-click a Total cell to add a marker';
     $('#gantt').innerHTML=renderCapacityHeatMapView(hmModel);
   }else if(currentView==='squad'){
     $('#viewSubtitle').textContent='Project rosters';
@@ -11823,7 +11819,7 @@ function render(){
   }else if(currentView==='project'){
     $('#viewSubtitle').textContent='EP schedules & artist bookings';
     $('#ganttTitle').textContent='Project Weekly Gantt';
-    $('#ganttDescription').textContent='Layout / Anim Plan = Heat Map dates · EP and artist bars = execution bookings. Hover for details.';
+    $('#ganttDescription').textContent='Layout / Anim Plan comes from Heat Map · Right-click a Project or department timeline to add a milestone.';
     $('#gantt').innerHTML=renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr);
   }else if(currentView==='people'){
     $('#viewSubtitle').textContent=ghRole==='HOD'?'People-centric booking view • คนนี้กำลังอยู่ Project ไหน':ghRole+' only · Supervisor scope';
@@ -16355,7 +16351,7 @@ function hmInlineOpen(td){
     else if(e.key==='Delete'&&input.value===''){e.preventDefault();input.value='0';}
   });
   input.addEventListener('blur',()=>{if(hmInlineEdit?.input===input&&!hmFill)hmInlineClose(true);});
-  input.focus({preventScroll:true});input.select();hmInlineStatus(`${ep.name} · ${info.os?'OS Plan only':'Plan only'} · Enter to save · drag blue corner to fill`);
+  input.focus({preventScroll:true});input.select();hmInlineStatus(`${ep.name} · ${info.os?'OS Plan only':'Plan only'} · Enter to save · ${hmScale==='week'?'Ctrl+V for Excel ranges · ':''}drag blue corner to fill`);
 }
 $('#gantt').addEventListener('click',e=>{const td=e.target.closest('[data-hm-cell]');if(currentView==='heatmap'&&!hmMoveEnabled&&td&&!e.target.closest('button,input,.hm-fill-handle'))hmInlineOpen(td);});
 $('#gantt').addEventListener('pointerdown',e=>{
@@ -16370,6 +16366,65 @@ $('#gantt').addEventListener('pointerdown',e=>{
   }
   if(hmInlineEdit&&hmInlineEdit.td!==td){e.preventDefault();e.stopPropagation();if(hmInlineClose(true))hmInlineOpen(hmInlineCell(info.key));}
 },true);
+function hmPasteGrid(text){
+ const lines=text.replace(/\r\n?/g,'\n').split('\n');
+ if(lines.at(-1)==='')lines.pop();
+ return lines.map(line=>line.split('\t'));
+}
+function hmPastePlanCells(anchor,grid,periods){
+ const first=hmInlineInfo(anchor);
+ const from=periods.findIndex(p=>p.start===first?.start);
+ if(!first||from<0||isArchivedProject(first.pr))throw Error('Select an editable Plan cell first.');
+ const ops=[];
+ let row=anchor.parentElement;
+ for(const [r,values] of grid.entries()){
+   const cells=new Map([...(row?.querySelectorAll('[data-hm-cell]')||[])].map(td=>{
+     const info=hmInlineInfo(td);return [info?.start,info];
+   }));
+   for(const [c,raw] of values.entries()){
+     const token=raw.trim();
+     if(!token)continue;
+     const label='R'+(r+1)+' C'+(c+1);
+     const value=/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(token)?hmInlineNumber(token):null;
+     if(value===null)throw Error(label+': use non-negative numbers in 0.5 steps.');
+     const period=periods[from+c];
+     if(!period)throw Error(label+': outside the visible weeks. Show more weeks and try again.');
+     const info=cells.get(period.start);
+     if(!info||info.pr.id!==first.pr.id)throw Error(label+': paste only into editable Plan rows of the same project.');
+     if(!hmInlineDates(info,info.pr).length)throw Error(label+': no working days in that cell.');
+     ops.push({info,value});
+   }
+   row=row?.nextElementSibling;
+ }
+ return ops;
+}
+document.addEventListener('paste',e=>{
+ if(currentView!=='heatmap'||ghRole!=='HOD'||hmMoveEnabled||hmFill)return;
+ const target=e.target,anchor=target.closest?.('#gantt [data-hm-cell]');
+ if(!anchor||target.isContentEditable||target.matches?.('textarea,select,input:not(.hm-inline-input)'))return;
+ const text=e.clipboardData?.getData('text/plain');
+ if(!text?.trim())return;
+ const grid=hmPasteGrid(text);
+ if(grid.length===1&&grid[0].length===1&&target.matches?.('.hm-inline-input'))return;
+ e.preventDefault();
+ if(hmScale!=='week'){hmInlineStatus('Switch to Weekly view to paste an Excel range.');return;}
+ let ops;
+ try{ops=hmPastePlanCells(anchor,grid,hmPeriods());}
+ catch(err){hmInlineStatus('Paste cancelled · '+err.message);return;}
+ if(!ops.length)return;
+ const key=anchor.dataset.hmCell,before=JSON.stringify(state);
+ hmInlineClose(false);
+ try{
+   for(const {info,value} of ops)hmInlineApply(info,info.pr,value);
+   if(!save()){hmInlineStatus('Paste was not applied.');return;}
+ }catch(err){
+   state=JSON.parse(before);
+   hmInlineRefresh('Paste cancelled · Could not save locally.');
+   return;
+ }
+ hmInlineRefresh('Pasted '+ops.length+' Plan cell'+(ops.length===1?'':'s')+' · Undo to revert');
+ hmInlineCell(key)?.querySelector('.hm-target-button')?.focus({preventScroll:true});
+});
 function hmFillMove(e){
   if(!hmFill||e.pointerId!==hmFill.pointerId)return;
   const f=hmFill,sc=$('#ganttScroll'),box=sc.getBoundingClientRect();
@@ -17107,8 +17162,6 @@ function tmSync(){
   if(!active){tmMode=false;tmSelection=null;tmGesture=null;}
   $('#tmToggle').textContent=tmShown?'Markers: on':'Markers: off';
   $('#tmToggle').setAttribute('aria-pressed',String(tmShown));
-  $('#tmAdd').classList.toggle('active',active&&tmMode);
-  $('#tmAdd').setAttribute('aria-pressed',String(active&&tmMode));
   $('#gantt').classList.toggle('tm-select-mode',active&&tmMode);
 }
 function tmClearSelection(){tmSelection=null;$('#gantt').querySelectorAll('.tm-selected').forEach(el=>el.classList.remove('tm-selected'));$('#tmMenu').hidden=true;}
@@ -17161,12 +17214,6 @@ function tmOpenSelected(kind='marker'){
   const s=tmSelection;if(!s)return;
   $('#tmMenu').hidden=true;tmOpen(project(s.prId),s.dept,s.start,s.end,null,kind);
 }
-$('#tmAdd').addEventListener('click',()=>{
-  if(!hmInlineClose(true))return;
-  tmMode=!tmMode;tmClearSelection();
-  if(tmMode){tmShown=true;cxWrite('wg.v161.markers','1');hmMoveEnabled=false;hmMoveSyncUI();hmInlineRefresh();hmInlineStatus('Marker mode · drag across Layout or Anim Total, then choose Add Marker or Book Vendor. Esc cancels.');}
-  tmSync();
-});
 $('#tmToggle').addEventListener('click',()=>{if(!hmInlineClose(true))return;tmShown=!tmShown;cxWrite('wg.v161.markers',tmShown?'1':'0');tmRefresh();});
 $('#tmMenuAdd').addEventListener('click',()=>tmOpenSelected());
 $('#tmMenuVendor').addEventListener('click',()=>tmOpenSelected('vendor'));
@@ -17191,7 +17238,7 @@ function tmPointerDown(e){
     tmGesture={kind:e.target.closest('[data-tm-edge]')?.dataset.tmEdge||'move',prId:pr.id,m:{...m},x:e.clientX,y:e.clientY,pid:e.pointerId,delta:0,bar,dragged:false,weekWidth:([...$('#gantt').querySelectorAll('td[data-hm-cell]')].find(td=>{const i=hmInlineInfo(td);return i?.pr.id===pr.id&&i.track===m.dept;})?.getBoundingClientRect().width||hmZoomGeometry(hmZoomPercent).period),scroll:$('#ganttScroll').scrollLeft};
     return;
   }
-  if(hmMoveEnabled||(!tmMode&&!e.shiftKey))return;
+  if(hmMoveEnabled||!e.shiftKey)return;
   let cell=tmRangeCell(e.target);if(!cell)return;
   tmStop(e);const key=cell.key;if(!hmInlineClose(true))return;
   cell=tmRangeCell(hmInlineCell(key));if(!cell)return;
@@ -17237,15 +17284,15 @@ window.addEventListener('click',e=>{
   const bar=e.target.closest?.('.tm-bar');
   if(bar){tmStop(e);if(e.detail===0){const p=project(Number(bar.dataset.tmPr)),m=p&&tmLookup(p,bar.dataset.tmId);if(m)tmOpen(p,m.dept,m.start,m.end,m);}return;}
   if(tmMode&&tmRangeCell(e.target)){tmStop(e);}
-  if(!e.target.closest?.('#tmMenu,#tmAdd')&&!$('#tmMenu').hidden&&!tmRangeCell(e.target))tmClearSelection();
+  if(!e.target.closest?.('#tmMenu')&&!$('#tmMenu').hidden&&!tmRangeCell(e.target))tmClearSelection();
 },true);
 window.addEventListener('contextmenu',e=>{
   if(ghRole!=='HOD'||currentView!=='heatmap'||hmMoveEnabled)return;
   const bar=e.target.closest?.('.tm-bar');if(bar){tmStop(e);const p=project(Number(bar.dataset.tmPr)),m=p&&tmLookup(p,bar.dataset.tmId);if(m)tmOpen(p,m.dept,m.start,m.end,m);return;}
   const c=tmRangeCell(e.target);if(!c)return;
   tmStop(e);if(!hmInlineClose(true))return;
-  if(!tmSelection||tmSelection.prId!==c.pr.id||tmSelection.dept!==c.track||!overlaps(tmSelection.start,tmSelection.end,c.start,c.end))tmSelection={prId:c.pr.id,dept:c.track,start:c.start,end:c.end};
-  tmMode=true;tmSync();tmPaintSelection();tmMenuAt(e.clientX,e.clientY);
+  tmClearSelection();tmMode=false;tmSync();
+  tmOpen(c.pr,c.track,c.start,c.end);
 },true);
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(tmMode||tmGesture)&&!$('#tmDialog').open){tmStop(e);tmGesture=null;tmRefresh('Marker selection cancelled');}},true);
 
@@ -17715,7 +17762,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V245 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V248 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -18450,7 +18497,14 @@ $('#pmDelete').addEventListener('click',()=>{
  $('#pmDialog').close();render();
 });
 $('#gantt').addEventListener('contextmenu',e=>{
- if(currentView!=='project'||e.target.closest('button,.resize-handle,.project-resize-handle'))return;
+ if(currentView!=='project')return;
+ const marker=e.target.closest('[data-pm-project]');
+ if(marker){
+   const {pmProject:id,pmScope:scope,pmDate:date}=marker.dataset,pr=project(Number(id));
+   if(!pr||!pmReadable(scope))return;
+   e.preventDefault();e.stopPropagation();pmOpen(pr,scope,date);return;
+ }
+ if(e.target.closest('button,.resize-handle,.project-resize-handle'))return;
  const lane=e.target.closest('[data-pm-lane]');if(!lane)return;
  const {pmLane:id,pmScope:scope,pmStart:start,pmWeeks:weeks}=lane.dataset,pr=project(Number(id));
  if(!pmCanEdit(pr,scope))return;
@@ -18463,16 +18517,8 @@ $('#gantt').addEventListener('click',e=>{
  const marker=e.target.closest('[data-pm-project]');
  if(marker){
   const {pmProject:id,pmScope:scope,pmDate:date}=marker.dataset;
-  pmOpen(project(Number(id)),scope,date);return;
+  pmOpen(project(Number(id)),scope,date);
  }
- const add=e.target.closest('[data-pm-add]');
- if(!add)return;
- const pr=project(Number(add.dataset.pmAdd));
- if(!pmCanEdit(pr,'Project'))return;
- let d=$('#startWeek').value||pr.start;
- if(d<pr.start||d>pr.end)d=pr.start;
- while(!isWorkingDay(d))d=addDays(d,1);
- if(d<=pr.end)pmOpen(pr,'Project',d);
 });
 
 
