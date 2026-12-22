@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V250 · Dedicated Artist copy and paste</title>
+<title>Weekly Gantt Manpower Planner V251 · Dedicated Artist paste fix</title>
 
 <style>
 :root{
@@ -5882,7 +5882,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
 #pdmBookingPicker::backdrop{background:#10151caa}
 #pdmBookingPicker h3{margin:0 0 8px;font-size:14px}
 #pdmBookingChoices{display:grid;gap:6px;margin-bottom:8px}
-.pdm-table .pdm-cell.pdm-selected{outline:2px solid #a9d7ff;outline-offset:-2px}
+.pdm-table :is(.pdm-cell,.pdm-label).pdm-selected{outline:2px solid #a9d7ff;outline-offset:-2px}
 .pdm-table .pdm-edit.pdm-selected-code{background:#8bcdff44;text-decoration:underline}
 .pdm-empty{padding:14px}
 
@@ -5924,7 +5924,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V250 · GitHub collaboration</h3>
+<h3 id="ghTitle">V251 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6121,7 +6121,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V250</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V251</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -11819,7 +11819,7 @@ function render(){
   }else if(dedicated){
     $('#viewSubtitle').textContent='One row per artist · one column per week';
     $('#ganttTitle').textContent='Dedicated Artist';
-    $('#ganttDescription').textContent='Select a project code to copy or edit. Select an artist week to paste. Drag booking edges to resize. ~ indicates a tentative project.';
+    $('#ganttDescription').textContent='Copy a booking, then select a name for the same dates or a week for new dates. Drag booking edges to resize.';
     $('#gantt').innerHTML=renderProjectDedicatedMatrix(exportWeekStarts());
   }else if(currentView==='project'){
     $('#viewSubtitle').textContent='EP schedules & artist bookings';
@@ -17793,7 +17793,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V250 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V251 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -18600,7 +18600,7 @@ function renderProjectDedicatedMatrix(weeks){
  <thead><tr><th class="pdm-label" scope="col" rowspan="2">Artist / Role</th>
  ${m.months.map(x=>`<th scope="colgroup" colspan="${x.end-x.start+1}" class="pdm-bound">${esc(x.label)}</th>`).join('')}</tr>
  <tr>${m.weeks.map((d,i)=>th(boundaries.has(i)?'pdm-bound':'',`<span>${label(d)}</span><small>${weekNum(d)}</small>`,'Week commencing '+d)).join('')}</tr></thead>
- <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr data-pdm-person="${esc(r.personId)}"><th scope="row" class="pdm-label" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map(renderCell).join('')}</tr>`).join('')}</tbody></table>`;
+ <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr data-pdm-person="${esc(r.personId)}"><th scope="row" class="pdm-label" tabindex="-1" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map(renderCell).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function exportDedicatedMatrix(format){
  const model=peopleMatrixModel(exportWeekStarts(),true);
@@ -18638,7 +18638,7 @@ function pdmResizePreview(a,side,weeks){
 function pdmSelectedCell(){
  if(!pdmSelection)return null;
  const row=[...pdmTableHost.querySelectorAll('[data-pdm-person]')].find(r=>r.dataset.pdmPerson===pdmSelection.personId);
- return row?[...row.cells].find(td=>td.dataset.pdmWeek===pdmSelection.week)||null:null;
+ return row?(pdmSelection.week?[...row.cells].find(td=>td.dataset.pdmWeek===pdmSelection.week):row.cells[0])||null:null;
 }
 function pdmSyncActions(){
  pdmTableHost.querySelectorAll('.pdm-selected,.pdm-selected-code').forEach(el=>el.classList.remove('pdm-selected','pdm-selected-code'));
@@ -18654,13 +18654,13 @@ function pdmCopyOne(id){
  if(!a)return;
  pdmClipboard={personId:a.personId,projectId:a.projectId,episodeId:a.episodeId,start:a.start,end:a.end,fte:Number(a.fte),otHours:Math.max(0,Number(a.otHours)||0)};
  pdmSyncActions();
- $('#pdmBookingStatus').textContent='Copied '+project(a.projectId).name+' · select artist week to paste';
+ $('#pdmBookingStatus').textContent='Copied '+project(a.projectId).name+' · select a name or week to paste';
 }
 function pdmCopySelected(){
  if(!$('#pdmCopy').disabled)pdmOpen(pdmSelection.ids,pdmCopyOne);
 }
 function pdmPasteDates(copy,week){
- const offset=daysBetween(monday(copy.start),week);
+ const offset=week?daysBetween(monday(copy.start),week):0;
  return {start:addDays(copy.start,offset),end:addDays(copy.end,offset)};
 }
 function pdmPasteSelected(){
@@ -18668,28 +18668,30 @@ function pdmPasteSelected(){
  const copy=pdmClipboard, dest=person(Number(pdmSelection.personId)),pr=project(copy.projectId),ep=episode(copy.episodeId);
  const status=$('#pdmBookingStatus'),deny=message=>{status.textContent=message;return false;};
  if(!dest||!permOwnPerson(dest.id)||!permOwnPerson(copy.personId))return deny('This artist is read-only.');
- if(!isAssignableProject(pr)||!ep||ep.projectId!==pr.id)return deny('Source project or episode is no longer available.');
+ if(!pr||!isAssignableProject(pr)||!ep||ep.projectId!==pr.id)return deny('Source project or episode is no longer available.');
  const dept=personDepartment(dest);
  if(!episodeUsesDepartment(ep,dept))return deny('This episode does not use '+dept+'.');
  const {start,end}=pdmPasteDates(copy,pdmSelection.week);
- const span=epDepartmentSpan(ep,dept);
- if(start<(span?.start||ep.start)||end>(span?.end||ep.end))return deny('Paste would go outside '+ep.name+' / '+dept+' dates.');
- if(!personBookingCovers(dest,start,end))return deny('Paste would go outside '+dest.name+'’s contract or employment dates.');
+ const needsExtension=start<ep.start||end>ep.end;
+ if(needsExtension&&ghRole!=='HOD')return deny('These dates extend '+ep.name+'. Ask HOD to extend the episode, or choose another week.');
  if(state.assignments.some(a=>a.personId===dest.id&&a.projectId===pr.id&&a.episodeId===ep.id&&a.start===start&&a.end===end&&Number(a.fte)>0))return deny('That booking already exists.');
  const sc=$('#ganttScroll'),x=sc.scrollLeft,y=sc.scrollTop;
- const a={...copy,id:uid(),personId:dest.id,start,end};
- state.assignments.push(a);
+ const a={...copy,id:uid(),personId:dest.id,start,end},before=JSON.stringify(state);
  try{
+   state.assignments.push(a);
+   if(ghRole==='HOD')projectViewExpandBooking(a);
    if(!save())return deny('Paste was not applied.');
  }catch(err){
-   state.assignments=state.assignments.filter(item=>item!==a);
+   state=JSON.parse(before);
    return deny('Could not save the pasted booking locally.');
  }
  pdmLastResize={id:a.id,start,end};
  render();
  sc.scrollLeft=x;sc.scrollTop=y;
  pdmSelectedCell()?.focus({preventScroll:true});
- status.textContent='Pasted '+pr.name+' → '+dest.name+' · '+start+' → '+end;
+ const outside=!personCapacityCovers(dest,start,end);
+ status.textContent='Pasted '+pr.name+' → '+dest.name+' · '+start+' → '+end+
+   (needsExtension?' · EP dates extended':'')+(outside?' · Outside contract / employment':'');
  showOverbookNotification([dest.id],'Paste Booking');
 }
 $('#pdmCopy').addEventListener('click',pdmCopySelected);
@@ -18699,12 +18701,17 @@ pdmTableHost.addEventListener('click',e=>{
  if(!projectMatrixActive()||(e.detail>0&&Date.now()<pdmIgnoreClickUntil))return;
  const edge=e.target.closest('.pdm-edge');
  if(edge){pdmOpen([edge.dataset.pdmId]);return;}
- const td=e.target.closest('[data-pdm-week]'),row=td?.closest('[data-pdm-person]');
+ const td=e.target.closest('[data-pdm-week],th.pdm-label'),row=td?.closest('[data-pdm-person]');
  if(!row)return;
- const code=e.target.closest('[data-pdm-edit]');
- pdmSelection={personId:row.dataset.pdmPerson,week:td.dataset.pdmWeek,ids:code?.dataset.pdmEdit.split(',')||[]};
- if(!code)td.focus({preventScroll:true});
+ let code=e.target.closest('[data-pdm-edit]');
+ if(!code&&td.dataset.pdmWeek){
+   const codes=td.querySelectorAll('[data-pdm-edit]');
+   if(codes.length===1)code=codes[0];
+ }
+ pdmSelection={personId:row.dataset.pdmPerson,week:td.dataset.pdmWeek||null,ids:code?.dataset.pdmEdit.split(',')||[]};
+ (code||td).focus({preventScroll:true});
  pdmSyncActions();
+ if(pdmClipboard&&!permOwnPerson(row.dataset.pdmPerson))$('#pdmBookingStatus').textContent='This artist is read-only.';
 });
 pdmTableHost.addEventListener('dblclick',e=>{
  if(!projectMatrixActive()||Date.now()<pdmIgnoreClickUntil)return;
@@ -18714,8 +18721,8 @@ pdmTableHost.addEventListener('dblclick',e=>{
 document.addEventListener('keydown',e=>{
  if(!projectMatrixActive()||editableFieldFocused()||e.defaultPrevented||
     !(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.repeat)return;
- if(!pdmTableHost.contains(e.target)&&!$('#pdmToolbar').contains(e.target))return;
- if($('#pdmBookingPicker').open)return;
+ if(!pdmSelection||document.querySelector('dialog[open],.modal-backdrop.show'))return;
+ if(e.target!==document.body&&!pdmTableHost.contains(e.target)&&!$('#pdmToolbar').contains(e.target))return;
  const key=String(e.key||'').toLowerCase();
  if(key==='c'&&!$('#pdmCopy').disabled){e.preventDefault();pdmCopySelected();}
  if(key==='v'&&!$('#pdmPaste').disabled){e.preventDefault();pdmPasteSelected();}
