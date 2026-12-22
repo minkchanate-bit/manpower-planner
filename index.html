@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V248 · Right-click markers</title>
+<title>Weekly Gantt Manpower Planner V250 · Dedicated Artist copy and paste</title>
 
 <style>
 :root{
@@ -5350,6 +5350,8 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #gantt .tm-bar:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 #gantt .tm-label{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 #gantt .tm-bar.tm-vendor{border-style:dashed;border-color:#e5b96a;color:#e5b96a}
+#gantt .tm-project-lane{display:grid;grid-template-columns:repeat(var(--tm-slots),minmax(0,1fr));min-height:16px;background-color:#131b26;background-image:linear-gradient(to right,transparent calc(100% - 1px),#2b3441 0);background-size:var(--weekw) 100%}
+#gantt .tm-project-lane .tm-bar{box-sizing:border-box;height:16px;min-width:0;font-size:9px;cursor:default;touch-action:auto}
 #tmMenuVendor{color:#e5b96a}
 #tmDialog #tmColorField[hidden],#tmDialog #tmVendorFields[hidden],#tmDialog #tmVendorHCField[hidden]{display:none!important}
 #tmVendorFields{display:grid;gap:7px} #tmVendorFields select{width:100%}
@@ -5880,6 +5882,8 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
 #pdmBookingPicker::backdrop{background:#10151caa}
 #pdmBookingPicker h3{margin:0 0 8px;font-size:14px}
 #pdmBookingChoices{display:grid;gap:6px;margin-bottom:8px}
+.pdm-table .pdm-cell.pdm-selected{outline:2px solid #a9d7ff;outline-offset:-2px}
+.pdm-table .pdm-edit.pdm-selected-code{background:#8bcdff44;text-decoration:underline}
 .pdm-empty{padding:14px}
 
 
@@ -5920,7 +5924,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V248 · GitHub collaboration</h3>
+<h3 id="ghTitle">V250 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6117,7 +6121,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V248</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V250</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6289,7 +6293,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
             <div id="pdmBookingChoices"></div>
             <form method="dialog"><button type="submit" class="btn">Cancel</button></form>
           </dialog>
-          <div class="pdm-actions"><button type="button" class="btn" id="pdmCsv">Export CSV</button><button type="button" class="btn" id="pdmXlsx">Export Excel</button><button type="button" class="btn" id="pdmGantt">Back to Gantt</button></div>
+          <div class="pdm-actions"><button type="button" class="btn" id="pdmEdit" disabled>Edit</button><button type="button" class="btn" id="pdmCopy" disabled aria-keyshortcuts="Control+C Meta+C" title="Copy selected booking">Copy</button><button type="button" class="btn" id="pdmPaste" disabled aria-keyshortcuts="Control+V Meta+V" title="Paste in the selected artist week">Paste</button><button type="button" class="btn" id="pdmCsv">Export CSV</button><button type="button" class="btn" id="pdmXlsx">Export Excel</button><button type="button" class="btn" id="pdmGantt">Back to Gantt</button></div>
         </div>
         <div id="ganttScroll" class="gantt-scroll">
           <div id="gantt" class="gantt"></div>
@@ -9918,6 +9922,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
     const ws=addDays(start,i*7);
     return weekHeaderHtml(ws);
   }).join('');
+  const markerBuckets=tmShown?projectMarkerBuckets(start,weeks,dayDetailMode()):[];
   const projectBlocks=filteredProjectsForView().map(pr=>{
     const tentative=isTentativeProject(pr);
     const archived=isArchivedProject(pr);
@@ -10226,7 +10231,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
       }
     }
     const fillPairs=[],fillDepts=departmentsToShow(),fillDaily=dayDetailMode();
-    const deptMarkup=macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,bookedCrew,(pair,dept,date)=>fillPairs.push({actual:pair.total.actual,plan:pair.total.plan,dept,date}));
+    const deptMarkup=macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,bookedCrew,markerBuckets,(pair,dept,date)=>fillPairs.push({actual:pair.total.actual,plan:pair.total.plan,dept,date}));
     const fill=projectFillBadge(pr,fillPairs,start,rangeEnd,fillDepts,fillDaily);
     return `<div class="project-summary-row" data-project-drop="${pr.id}">
       <div class="project-info" data-project-drop="${pr.id}">
@@ -11224,7 +11229,7 @@ function projectDeptBidCell(pr,dept,start,crew,daily,onPair){
   const status=hmPairStatus(actual,plan),splitOver=pair.over&&status!=='over';
   return `<div class="macro-bid-cell bid-${status}${pair.over?' bid-over':''}" data-fill-target-project="${esc(String(pr.id))}" data-fill-target-dept="${dept}" data-fill-target-date="${start}" title="${esc(pair.tip)}" aria-label="${esc(pair.tip)}"><b>${actual||plan?actual+' / '+plan:'–'}</b>${splitOver?'<span class="macro-bid-mark">!</span>':''}${pair.issues?'<span class="macro-capacity-mark" aria-hidden="true">⚠</span>':''}</div>`;
 }
-function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew,onPair){
+function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew,markerBuckets,onPair){
   return departmentsToShow().map(dept=>{
     const s=macroDepartmentSchedule(pr,dept),label=dept==='Animation'?'Anim':dept;
     const bars=s.ranges.filter(r=>overlaps(r.start,r.end,start,rangeEnd)).map(r=>{
@@ -11239,7 +11244,7 @@ function macroDepartmentPlanRows(pr,start,rangeEnd,pxPerDay,weeks,crew,onPair){
       const ws=addDays(start,i*7);
       return `<div class="macro-bid-week${daily?' bid-daily':''}">${Array.from({length:daily?5:1},(_,j)=>projectDeptBidCell(pr,dept,addDays(ws,j),crew,daily,onPair)).join('')}</div>`;
     }).join('');
-    return `<div class="macro-dept-plan-row ${dept.toLowerCase()} ${s.start?'':'no-plan'}" data-dept-plan="${dept}" data-plan-start="${s.start}" data-plan-end="${s.end}"><div class="macro-dept-plan-label" title="${esc(macroPlanDateTitle(s))}"><b>${label} · Actual / Plan</b><span>${esc(short)}</span></div><div class="macro-dept-bid-stack" data-pm-lane="${pr.id}" data-pm-scope="${dept}" data-pm-start="${start}" data-pm-weeks="${weeks}"><div class="macro-bid-grid">${cells}</div><div class="timeline macro-dept-plan-track">${bars}</div>${pmStrip(pr,dept,start,rangeEnd,pxPerDay)}</div></div>`;
+    return `<div class="macro-dept-plan-row ${dept.toLowerCase()} ${s.start?'':'no-plan'}" data-dept-plan="${dept}" data-plan-start="${s.start}" data-plan-end="${s.end}"><div class="macro-dept-plan-label" title="${esc(macroPlanDateTitle(s))}"><b>${label} · Actual / Plan</b><span>${esc(short)}</span></div><div class="macro-dept-bid-stack" data-pm-lane="${pr.id}" data-pm-scope="${dept}" data-pm-start="${start}" data-pm-weeks="${weeks}">${projectMarkerBands(pr,dept,markerBuckets)}<div class="macro-bid-grid">${cells}</div><div class="timeline macro-dept-plan-track">${bars}</div>${pmStrip(pr,dept,start,rangeEnd,pxPerDay)}</div></div>`;
   }).join('');
 }
 function planBounds(pr){
@@ -11814,12 +11819,12 @@ function render(){
   }else if(dedicated){
     $('#viewSubtitle').textContent='One row per artist · one column per week';
     $('#ganttTitle').textContent='Dedicated Artist';
-    $('#ganttDescription').textContent='Click a project code to edit its booking, or drag its edge to change dates. ~ indicates a tentative project.';
+    $('#ganttDescription').textContent='Select a project code to copy or edit. Select an artist week to paste. Drag booking edges to resize. ~ indicates a tentative project.';
     $('#gantt').innerHTML=renderProjectDedicatedMatrix(exportWeekStarts());
   }else if(currentView==='project'){
     $('#viewSubtitle').textContent='EP schedules & artist bookings';
     $('#ganttTitle').textContent='Project Weekly Gantt';
-    $('#ganttDescription').textContent='Layout / Anim Plan comes from Heat Map · Right-click a Project or department timeline to add a milestone.';
+    $('#ganttDescription').textContent='Layout / Anim Plan and range markers come from Heat Map · Right-click a Project or department timeline to add a milestone.';
     $('#gantt').innerHTML=renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr);
   }else if(currentView==='people'){
     $('#viewSubtitle').textContent=ghRole==='HOD'?'People-centric booking view • คนนี้กำลังอยู่ Project ไหน':ghRole+' only · Supervisor scope';
@@ -11845,6 +11850,7 @@ function render(){
   $('#gantt').classList.toggle('day-detail',dayDetailMode() && currentView!=='heatmap');
   $('#gantt').classList.toggle('heatmap-mode',currentView==='heatmap');
   $('#gantt').classList.toggle('project-dedicated-mode',dedicated);
+  if(dedicated)pdmSyncActions();
   tmSync();
   $('#gantt').classList.toggle('squad-mode',squadMode);
   syncProjectDensity();
@@ -13978,7 +13984,7 @@ $('#gantt').addEventListener('click',e=>{
   updateCopyPasteUI();
 });
 document.addEventListener('keydown',e=>{
-  if(editableFieldFocused()) return;
+  if(editableFieldFocused()||projectMatrixActive()) return;
   if(!(e.ctrlKey||e.metaKey) || e.shiftKey) return;
   const key=String(e.key||'').toLowerCase();
   if(key==='c'){
@@ -17049,7 +17055,7 @@ function peopleMatrixModel(weeks=exportWeekStarts(),dedicated=false){
         const kind=outside===5?'outside':over?'over':outside||leaveTypes.size?'leave':byProject.size?(dept==='Layout'?'layoutBooked':'animBooked'):(dept==='Layout'?'layoutFree':'animFree');
         return dedicated?{text:projectText,detail:text.join('\n'),kind,projects:[...byProject].map(([id,r])=>({id,label:r.name,bookings:bookings.get(id)||[]}))}:{text:text.join('\n'),kind};
       });
-      rows.push({name:p.name+' · '+(dedicated?artistRoleLabel(p):p.role),kind:'name',cells});
+      rows.push({name:p.name+' · '+(dedicated?artistRoleLabel(p):p.role),kind:'name',personId:p.id,cells});
     }
   }
   return {weeks,months,rows};
@@ -17142,12 +17148,37 @@ function tmLayout(pr,dept,buckets){
   const lanes=[];for(const item of entries){let lane=lanes.find(l=>l.at(-1).b<item.a);if(!lane){lane=[];lanes.push(lane);}lane.push(item);}
   return lanes;
 }
+function tmLabel(m){
+  if(m.kind!=='vendor')return m.name;
+  const detail=m.vendorMode==='full'?'FULL':m.vendorMode==='partial'?'−'+hmNum(m.vendorHC)+' HC':'Note';
+  return 'Vendor · '+m.name+' · '+detail;
+}
+function projectMarkerBuckets(start,weeks,daily){
+  return Array.from({length:weeks},(_,i)=>{
+    const week=addDays(start,i*7);
+    if(!daily)return [{start:week,end:addDays(week,6)}];
+    // Project View skips weekends, so include them in Friday's marker slot.
+    return Array.from({length:5},(_,day)=>{
+      const date=addDays(week,day);
+      return {start:date,end:day===4?addDays(week,6):date};
+    });
+  }).flat();
+}
+function projectMarkerBands(pr,dept,buckets){
+  if(!buckets.length||!pmReadable(dept))return '';
+  return tmLayout(pr,dept,buckets).map(lane=>
+    `<div class="tm-project-lane" style="--tm-slots:${buckets.length}">${lane.map(({m,a,b})=>{
+      const name=tmLabel(m),title=esc(name+' · '+m.start+' → '+m.end);
+      return `<div class="tm-bar${m.kind==='vendor'?' tm-vendor':''}" style="--tm-color:${m.color};grid-column:${a+1}/${b+2}" title="${title}"><span class="tm-label">${esc(name)}</span></div>`;
+    }).join('')}</div>`
+  ).join('');
+}
 function tmBands(pr,dept,buckets,lanes){
   return lanes.map(lane=>{
     let next=0,html='';
     for(const {m,a,b} of lane){
       if(a>next)html+=`<td class="tm-blank" colspan="${a-next}"></td>`;
-      const vendor=m.kind==='vendor',name=(vendor?'Vendor · ':'')+m.name+(vendor?(m.vendorMode==='full'?' · FULL':m.vendorMode==='partial'?' · −'+hmNum(m.vendorHC)+' HC':' · Note'):'');
+      const vendor=m.kind==='vendor',name=tmLabel(m);
       const title=esc(name+' · '+m.start+' → '+m.end+' · Click to edit; drag center to move, edges to resize (weekly view)');
       const key=`data-tm-id="${esc(m.id)}" data-tm-pr="${pr.id}"`;
       html+=`<td class="tm-band" colspan="${b-a+1}" style="--tm-color:${m.color}"><button type="button" class="tm-bar${vendor?' tm-vendor':''}" ${key} title="${title}" aria-label="${title}">${hmScale==='week'&&m.start>=buckets[0].start?'<span class="tm-grip tm-grip-left" data-tm-edge="start" aria-hidden="true"></span>':''}<span class="tm-label">${esc(name)}</span>${hmScale==='week'&&m.end<=tmBucketEnd(buckets.at(-1))?'<span class="tm-grip tm-grip-right" data-tm-edge="end" aria-hidden="true"></span>':''}</button></td>`;
@@ -17762,7 +17793,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V248 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V250 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -18532,7 +18563,7 @@ function pdmBookingHtml(item,week,cls,style){
  const label='<span>'+dedicatedCodeHtml(item.label)+'</span>';
  if(!list.length)return '<div class="pdm-booking'+cls+'"'+style+'>'+label+'</div>';
  const ids=esc(list.map(a=>a.id).join(','));
- const editLabel=esc('Edit booking: '+item.label);
+ const editLabel=esc('Select booking: '+item.label);
  const handles=['start','end'].map(side=>{
    const candidates=list.filter(a=>monday(a[side])===week);
    if(candidates.length!==1)return '';
@@ -18558,7 +18589,7 @@ function renderProjectDedicatedMatrix(weeks){
    const updated=last&&bookings.some(item=>item.bookings.some(a=>a.id===last.id&&a.start===last.start&&a.end===last.end));
    const classes='pdm-cell '+cell.kind+(boundaries.has(i)?' pdm-bound':'')+(fill?' pdm-project-fill'+tentativeClass(bookings[0]):'')+(updated?' pdm-applied':'');
    const title=m.weeks[i]+(cell.detail?' · '+cell.detail.replace(/\n/g,' · '):'');
-   return '<td class="'+classes+'" data-pdm-week="'+esc(m.weeks[i])+'" data-pdm-work-end="'+esc(addDays(m.weeks[i],4))+'" title="'+esc(title)+'"'+(fill?styleFor(bookings[0].id):'')+'>'+
+   return '<td class="'+classes+'" tabindex="-1" data-pdm-week="'+esc(m.weeks[i])+'" data-pdm-work-end="'+esc(addDays(m.weeks[i],4))+'" title="'+esc(title)+'"'+(fill?styleFor(bookings[0].id):'')+'>'+
      bookings.map(item=>pdmBookingHtml(item,m.weeks[i],fill?'':' pdm-project-chip'+tentativeClass(item),fill?'':styleFor(item.id))).join('')+'</td>';
  };
  const boundaries=new Set(m.months.map(v=>v.start)),weekNum=d=>'W'+Math.ceil(Number(d.slice(8,10))/7);
@@ -18569,7 +18600,7 @@ function renderProjectDedicatedMatrix(weeks){
  <thead><tr><th class="pdm-label" scope="col" rowspan="2">Artist / Role</th>
  ${m.months.map(x=>`<th scope="colgroup" colspan="${x.end-x.start+1}" class="pdm-bound">${esc(x.label)}</th>`).join('')}</tr>
  <tr>${m.weeks.map((d,i)=>th(boundaries.has(i)?'pdm-bound':'',`<span>${label(d)}</span><small>${weekNum(d)}</small>`,'Week commencing '+d)).join('')}</tr></thead>
- <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr><th scope="row" class="pdm-label" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map(renderCell).join('')}</tr>`).join('')}</tbody></table>`;
+ <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr data-pdm-person="${esc(r.personId)}"><th scope="row" class="pdm-label" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map(renderCell).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function exportDedicatedMatrix(format){
  const model=peopleMatrixModel(exportWeekStarts(),true);
@@ -18583,31 +18614,111 @@ function pdmFind(id){
  const a=state.assignments.find(a=>String(a.id)===String(id));
  return pdmCanEdit(a)?a:null;
 }
-function pdmOpen(ids){
+function pdmOpen(ids,action=openEditAssignment){
  const list=ids.map(pdmFind).filter(Boolean);
  if(!list.length)return;
- if(list.length===1){openEditAssignment(list[0].id);return;}
+ if(list.length===1){action(list[0].id);return;}
  const choices=$('#pdmBookingChoices');
  choices.replaceChildren(...list.map(a=>{
    const b=document.createElement('button');
    b.type='button';b.className='btn';
    b.textContent=(episode(a.episodeId)?.name||project(a.projectId)?.name||'Booking')+' · '+a.start+' → '+a.end;
-   b.onclick=()=>{$('#pdmBookingPicker').close();if(pdmFind(a.id))openEditAssignment(a.id);};
+   b.onclick=()=>{$('#pdmBookingPicker').close();if(pdmFind(a.id))action(a.id);};
    return b;
  }));
+ $('#pdmBookingPickerTitle').textContent=action===pdmCopyOne?'Select a booking to copy':'Select a booking to edit';
  $('#pdmBookingPicker').showModal();
 }
-let pdmDrag=null,pdmLastResize=null,pdmIgnoreClickUntil=0;
+let pdmDrag=null,pdmLastResize=null,pdmIgnoreClickUntil=0,pdmSelection=null,pdmClipboard=null;
 const pdmTableHost=$('#gantt');
 function pdmResizePreview(a,side,weeks){
  const shifted=addDays(a[side],weeks*7);
  return side==='start'?(shifted>a.end?a.end:shifted):(shifted<a.start?a.start:shifted);
 }
+function pdmSelectedCell(){
+ if(!pdmSelection)return null;
+ const row=[...pdmTableHost.querySelectorAll('[data-pdm-person]')].find(r=>r.dataset.pdmPerson===pdmSelection.personId);
+ return row?[...row.cells].find(td=>td.dataset.pdmWeek===pdmSelection.week)||null:null;
+}
+function pdmSyncActions(){
+ pdmTableHost.querySelectorAll('.pdm-selected,.pdm-selected-code').forEach(el=>el.classList.remove('pdm-selected','pdm-selected-code'));
+ const td=projectMatrixActive()?pdmSelectedCell():null;
+ td?.classList.add('pdm-selected');
+ const code=td&&[...td.querySelectorAll('[data-pdm-edit]')].find(el=>el.dataset.pdmEdit===pdmSelection.ids.join(','));
+ code?.classList.add('pdm-selected-code');
+ $('#pdmEdit').disabled=$('#pdmCopy').disabled=!code;
+ $('#pdmPaste').disabled=!(td&&pdmClipboard&&permOwnPerson(pdmSelection.personId)&&permOwnPerson(pdmClipboard.personId));
+}
+function pdmCopyOne(id){
+ const a=pdmFind(id);
+ if(!a)return;
+ pdmClipboard={personId:a.personId,projectId:a.projectId,episodeId:a.episodeId,start:a.start,end:a.end,fte:Number(a.fte),otHours:Math.max(0,Number(a.otHours)||0)};
+ pdmSyncActions();
+ $('#pdmBookingStatus').textContent='Copied '+project(a.projectId).name+' · select artist week to paste';
+}
+function pdmCopySelected(){
+ if(!$('#pdmCopy').disabled)pdmOpen(pdmSelection.ids,pdmCopyOne);
+}
+function pdmPasteDates(copy,week){
+ const offset=daysBetween(monday(copy.start),week);
+ return {start:addDays(copy.start,offset),end:addDays(copy.end,offset)};
+}
+function pdmPasteSelected(){
+ if($('#pdmPaste').disabled)return;
+ const copy=pdmClipboard, dest=person(Number(pdmSelection.personId)),pr=project(copy.projectId),ep=episode(copy.episodeId);
+ const status=$('#pdmBookingStatus'),deny=message=>{status.textContent=message;return false;};
+ if(!dest||!permOwnPerson(dest.id)||!permOwnPerson(copy.personId))return deny('This artist is read-only.');
+ if(!isAssignableProject(pr)||!ep||ep.projectId!==pr.id)return deny('Source project or episode is no longer available.');
+ const dept=personDepartment(dest);
+ if(!episodeUsesDepartment(ep,dept))return deny('This episode does not use '+dept+'.');
+ const {start,end}=pdmPasteDates(copy,pdmSelection.week);
+ const span=epDepartmentSpan(ep,dept);
+ if(start<(span?.start||ep.start)||end>(span?.end||ep.end))return deny('Paste would go outside '+ep.name+' / '+dept+' dates.');
+ if(!personBookingCovers(dest,start,end))return deny('Paste would go outside '+dest.name+'’s contract or employment dates.');
+ if(state.assignments.some(a=>a.personId===dest.id&&a.projectId===pr.id&&a.episodeId===ep.id&&a.start===start&&a.end===end&&Number(a.fte)>0))return deny('That booking already exists.');
+ const sc=$('#ganttScroll'),x=sc.scrollLeft,y=sc.scrollTop;
+ const a={...copy,id:uid(),personId:dest.id,start,end};
+ state.assignments.push(a);
+ try{
+   if(!save())return deny('Paste was not applied.');
+ }catch(err){
+   state.assignments=state.assignments.filter(item=>item!==a);
+   return deny('Could not save the pasted booking locally.');
+ }
+ pdmLastResize={id:a.id,start,end};
+ render();
+ sc.scrollLeft=x;sc.scrollTop=y;
+ pdmSelectedCell()?.focus({preventScroll:true});
+ status.textContent='Pasted '+pr.name+' → '+dest.name+' · '+start+' → '+end;
+ showOverbookNotification([dest.id],'Paste Booking');
+}
+$('#pdmCopy').addEventListener('click',pdmCopySelected);
+$('#pdmPaste').addEventListener('click',pdmPasteSelected);
+$('#pdmEdit').addEventListener('click',()=>{if(!$('#pdmEdit').disabled)pdmOpen(pdmSelection.ids);});
 pdmTableHost.addEventListener('click',e=>{
- const edit=e.target.closest('[data-pdm-edit],.pdm-edge');
- if(!edit||!projectMatrixActive())return;
- if(e.detail>0&&Date.now()<pdmIgnoreClickUntil)return;
- pdmOpen(edit.dataset.pdmEdit?.split(',')||[edit.dataset.pdmId]);
+ if(!projectMatrixActive()||(e.detail>0&&Date.now()<pdmIgnoreClickUntil))return;
+ const edge=e.target.closest('.pdm-edge');
+ if(edge){pdmOpen([edge.dataset.pdmId]);return;}
+ const td=e.target.closest('[data-pdm-week]'),row=td?.closest('[data-pdm-person]');
+ if(!row)return;
+ const code=e.target.closest('[data-pdm-edit]');
+ pdmSelection={personId:row.dataset.pdmPerson,week:td.dataset.pdmWeek,ids:code?.dataset.pdmEdit.split(',')||[]};
+ if(!code)td.focus({preventScroll:true});
+ pdmSyncActions();
+});
+pdmTableHost.addEventListener('dblclick',e=>{
+ if(!projectMatrixActive()||Date.now()<pdmIgnoreClickUntil)return;
+ const code=e.target.closest('[data-pdm-edit]');
+ if(code)pdmOpen(code.dataset.pdmEdit.split(','));
+});
+document.addEventListener('keydown',e=>{
+ if(!projectMatrixActive()||editableFieldFocused()||e.defaultPrevented||
+    !(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.repeat)return;
+ if(!pdmTableHost.contains(e.target)&&!$('#pdmToolbar').contains(e.target))return;
+ if($('#pdmBookingPicker').open)return;
+ const key=String(e.key||'').toLowerCase();
+ if(key==='c'&&!$('#pdmCopy').disabled){e.preventDefault();pdmCopySelected();}
+ if(key==='v'&&!$('#pdmPaste').disabled){e.preventDefault();pdmPasteSelected();}
 });
 pdmTableHost.addEventListener('pointerdown',e=>{
  const edge=e.target.closest('.pdm-edge');
