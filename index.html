@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V251 · Dedicated Artist paste fix</title>
+<title>Weekly Gantt Manpower Planner V252 · Dashboard department colors</title>
 
 <style>
 :root{
@@ -5511,6 +5511,16 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 .td-weeks{display:block;position:relative;height:25px}
 .td-weeks>span{position:absolute;inset-block:0;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border-left:1px solid #2c3a4c;padding:0 2px}
 .td-track{background:#111a25;overflow:hidden}
+.td-track .td-project-base{background:#263444;border-color:#526477;padding:0}
+.td-dept-band{position:absolute;height:7px;border-radius:2px;z-index:1}
+.td-dept-band.td-layout{top:4px;background:#61c3a6}
+.td-dept-band.td-anim{top:12px;background:#7caaff}
+.td-marker-dot{position:absolute;top:8px;width:7px;height:7px;background:var(--td-color);border:1px solid #172434;transform:translateX(-50%) rotate(45deg);z-index:3}
+.td-dept-legend{display:flex;gap:10px;align-items:center;font-size:11px;color:#c0cede}
+.td-dept-legend span{display:inline-flex;align-items:center;gap:5px}
+.td-dept-legend i{width:9px;height:5px;border-radius:2px}
+.td-dept-legend .td-layout i{background:#61c3a6}
+.td-dept-legend .td-anim i{background:#7caaff}
 .td-gridline,.td-todayline{position:absolute;inset-block:0;display:block;width:1px;background:#2c3a4c;pointer-events:none}
 .td-todayline{background:#e37e82;z-index:2;opacity:.85}
 .td-roadgroup{margin-bottom:3px}
@@ -5924,7 +5934,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V251 · GitHub collaboration</h3>
+<h3 id="ghTitle">V252 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6121,7 +6131,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V251</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V252</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -17793,7 +17803,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V251 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V252 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -17928,6 +17938,28 @@ function tdTicks(r){
   }
   return ticks;
 }
+function tdProjectSchedule(snapshot,project,people){
+  const result=[];
+  for(const dept of ['Layout','Animation']){
+    let basis='Heat Map plan';
+    const valid=r=>r&&r.dept===dept&&tdDate(r.start)&&tdDate(r.end)&&r.start<=r.end;
+    let ranges=Array.isArray(project.departmentSchedule)?project.departmentSchedule.filter(valid):[];
+    if(!ranges.length){
+      basis='Episode schedule';
+      ranges=(snapshot.episodes||[]).filter(e=>e.projectId===project.id).flatMap(e=>e.departments.filter(valid));
+    }
+    if(!ranges.length){
+      basis='Artist bookings';
+      ranges=snapshot.bookings.filter(a=>a.projectId===project.id&&people.get(a.personId)?.department===dept);
+    }
+    let last=null;
+    for(const r of ranges.slice().sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end))){
+      if(last&&r.start<=tdAdd(last.end,1)){if(r.end>last.end)last.end=r.end;}
+      else{last={dept,start:r.start,end:r.end,basis};result.push(last);}
+    }
+  }
+  return result;
+}
 function tdRender(snapshot,root,opts={}){
   tdValid(snapshot);
   const day=tdToday(),dept=opts.dept||'all',type=opts.type||'all',selected=opts.person||'',proj=opts.project||'all';
@@ -17938,7 +17970,8 @@ function tdRender(snapshot,root,opts={}){
   const allProjects=snapshot.projects.slice().sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
   const bookedIds=new Set(eligible.map(a=>a.projectId));
   const markerVisible=m=>tdOverlap(m.start,m.end,from,to)&&(dept==='all'||m.dept===dept);
-  const projects=allProjects.filter(p=>(proj==='all'||p.id===proj)&&(tdOverlap(p.start,p.end,from,to)||bookedIds.has(p.id)||p.markers.some(markerVisible))&&(dept==='all'||bookedIds.has(p.id)||p.markers.some(markerVisible)));
+  const schedules=new Map(allProjects.map(p=>[p.id,tdProjectSchedule(snapshot,p,amap).filter(r=>(dept==='all'||r.dept===dept)&&tdOverlap(r.start,r.end,from,to))]));
+  const projects=allProjects.filter(p=>(proj==='all'||p.id===proj)&&(tdOverlap(p.start,p.end,from,to)||bookedIds.has(p.id)||p.markers.some(markerVisible)||schedules.get(p.id).length)&&(dept==='all'||bookedIds.has(p.id)||p.markers.some(markerVisible)||schedules.get(p.id).length));
   const pids=new Set(projects.map(p=>p.id)),bookings=eligible.filter(a=>pids.has(a.projectId));
   const bookedPeople=new Set(bookings.map(a=>a.personId));
   const fmtRegion=(s,e)=>tdFmt(s)+' – '+tdFmt(e);
@@ -17948,16 +17981,25 @@ function tdRender(snapshot,root,opts={}){
   const tickHeader=ticks.map(t=>'<span style="left:'+t.left+'%;width:'+t.width+'%" title="'+tdEsc(fmtRegion(t.start,t.end))+'">'+tdEsc(t.label)+'</span>').join('');
   const gridLines=ticks.slice(1).map(t=>'<i class="td-gridline" style="left:'+t.left+'%"></i>').join('');
   const todayLine=day>=from&&day<=to?'<i class="td-todayline" style="left:'+(tdDiff(from,day)+.5)/span*100+'%" title="Today"></i>':'';
-  function bar(a,b,color,label,extra=''){
+  function position(a,b){
     if(!tdOverlap(a,b,from,to))return '';
-    const start=Math.max(0,tdDiff(from,a)),end=Math.min(span-1,tdDiff(from,b)),left=start/span*100,width=(end-start+1)/span*100;
-    return '<div class="td-roadbar '+extra+'" style="left:'+left+'%;width:'+width+'%;--td-color:'+tdColor(color)+'" title="'+tdEsc(label+' · '+fmtRegion(a,b))+'">'+tdEsc(label)+'</div>';
+    const start=Math.max(0,tdDiff(from,a)),end=Math.min(span-1,tdDiff(from,b));
+    return 'left:'+start/span*100+'%;width:'+(end-start+1)/span*100+'%';
   }
-  const roadmap=projects.filter(p=>tdOverlap(p.start,p.end,from,to)||p.markers.some(markerVisible)).map(p=>{
-    const projectBar=bar(p.start,p.end,p.color,p.name);
-    const markers=p.markers.filter(markerVisible).sort((a,b)=>a.start.localeCompare(b.start));
-    const markerRows=markers.map(m=>'<div class="td-roadrow td-markerrow"><span class="td-markername" title="'+tdEsc(m.dept+' · '+m.name)+'">'+tdEsc(m.name)+'</span><div class="td-track td-markertrack">'+gridLines+bar(m.start,m.end,m.color,m.name,'td-markerbar')+todayLine+'</div></div>').join('');
-    return '<div class="td-roadgroup"><div class="td-roadrow"><button type="button" class="td-projectlink" data-td-project="'+tdEsc(p.id)+'">'+tdEsc(p.name)+'</button><div class="td-track">'+gridLines+projectBar+todayLine+'</div></div>'+markerRows+'</div>';
+  const roadmap=projects.map(p=>{
+    const base=position(p.start,p.end);
+    const projectBar=base?'<div class="td-roadbar td-project-base" style="'+base+'" title="'+tdEsc(p.name+' · '+fmtRegion(p.start,p.end))+'"></div>':'';
+    const bands=schedules.get(p.id).map(r=>{
+      const title=r.dept+' · '+fmtRegion(r.start,r.end)+' · '+r.basis;
+      return '<span role="img" class="td-dept-band '+(r.dept==='Layout'?'td-layout':'td-anim')+'" aria-label="'+tdEsc(title)+'" title="'+tdEsc(title)+'" style="'+position(r.start,r.end)+'"></span>';
+    }).join('');
+    const markers=p.markers.filter(markerVisible).map(m=>{
+      const left=(Math.max(0,tdDiff(from,m.start))+.5)/span*100;
+      const title=m.dept+' · '+m.name+' · '+fmtRegion(m.start,m.end);
+      return '<span role="img" class="td-marker-dot" aria-label="'+tdEsc(title)+'" title="'+tdEsc(title)+'" style="left:'+left+'%;--td-color:'+tdColor(m.color)+'"></span>';
+    }).join('');
+    if(!base&&!bands&&!markers)return '';
+    return '<div class="td-roadrow"><button type="button" class="td-projectlink" data-td-project="'+tdEsc(p.id)+'">'+tdEsc(p.name)+'</button><div class="td-track">'+gridLines+projectBar+bands+markers+todayLine+'</div></div>';
   }).join('');
   const me=ids.has(selected)?amap.get(selected):null;
   // Show project-level booking periods, never EP names. Only join truly adjacent
@@ -17992,7 +18034,7 @@ function tdRender(snapshot,root,opts={}){
   root.innerHTML='<div class="td-filterbar"><label>Department<select data-td-filter="dept"><option value="all">All departments</option><option value="Layout"'+(dept==='Layout'?' selected':'')+'>Layout</option><option value="Animation"'+(dept==='Animation'?' selected':'')+'>Animation</option></select></label><label>Artist type<select data-td-filter="type"><option value="all"'+(type==='all'?' selected':'')+'>All artists</option><option value="inhouse"'+(type==='inhouse'?' selected':'')+'>In-house</option><option value="os"'+(type==='os'?' selected':'')+'>OS / Freelance</option></select></label><label>Project<select data-td-filter="project"><option value="all">All projects</option>'+allProjects.map(p=>opt(p,proj)).join('')+'</select></label><label>My schedule<select data-td-filter="person"><option value="">Choose artist</option>'+persons.map(p=>opt(p,selected)).join('')+'</select></label><span class="td-muted td-updated">Updated '+tdEsc(snapshot.updatedAt?new Date(snapshot.updatedAt).toLocaleString():'—')+'</span></div>'+
     '<div class="td-rangebar td-card"><div class="td-rangegroup" role="group" aria-label="Timeline scale">'+controls+'</div><div class="td-rangegroup td-rangedates"><label>Start<input type="date" data-td-date="from" min="1900-01-01" max="2200-12-31" value="'+tdEsc(opts.draftFrom??from)+'"></label><label>End<input type="date" data-td-date="to" min="1900-01-01" max="2200-12-31" value="'+tdEsc(opts.draftTo??to)+'"></label><button type="button" data-td-apply>Apply</button></div><div class="td-rangegroup td-nav"><button type="button" data-td-nav="-1" aria-label="Previous range">‹</button><button type="button" data-td-nav="0">Today</button><button type="button" data-td-nav="1" aria-label="Next range">›</button></div><div class="td-rangesummary"><strong>'+tdEsc(fmtRegion(from,to))+'</strong><span class="td-muted">'+tdModes[mode]+' view</span></div><span class="td-rangeerror" role="status" data-td-rangeerror></span></div>'+
     '<div class="td-kpis"><div class="td-card"><small>Team members</small><strong>'+persons.length+'</strong></div><div class="td-card"><small>Projects in range</small><strong>'+projects.length+'</strong></div><div class="td-card"><small>Artists booked in range</small><strong>'+bookedPeople.size+'</strong></div></div>'+
-    '<section class="td-card td-roadmap"><div class="td-sectionhead"><h2>Project timeline</h2>'+historyNote+'</div><div class="td-roadscroll"><div class="td-roadinner" style="min-width:'+Math.max(540,112+ticks.length*(tdTickScale(range)==='day'?32:52))+'px"><div class="td-roadrow td-roadhead"><b>Project</b><div class="td-weeks">'+tickHeader+'</div></div>'+(roadmap||'<p class="td-muted">No projects in this range.</p>')+'</div></div></section>'+
+    '<section class="td-card td-roadmap"><div class="td-sectionhead"><h2>Project timeline</h2><div class="td-dept-legend" aria-label="Department colors"><span class="td-layout"><i></i>Layout</span><span class="td-anim"><i></i>Animation</span></div>'+historyNote+'</div><div class="td-roadscroll"><div class="td-roadinner" style="min-width:'+Math.max(540,112+ticks.length*(tdTickScale(range)==='day'?32:52))+'px"><div class="td-roadrow td-roadhead"><b>Project</b><div class="td-weeks">'+tickHeader+'</div></div>'+(roadmap||'<p class="td-muted">No projects in this range.</p>')+'</div></div></section>'+
     (me?'<section class="td-card"><h2>'+tdEsc(me.name)+' · My schedule</h2>'+(myRows||'<p class="td-muted">No booking in this range for these filters.</p>')+'</section>':'')+'<div class="td-sectionhead"><h2>Project teams</h2><span class="td-muted">Bookings in selected range</span></div><div class="td-projectgrid">'+(roster||'<p class="td-muted">No matching projects.</p>')+'</div>';
 }
 function tdBind(root,getSnapshot,opts){
@@ -18044,6 +18086,21 @@ function tdBuildEpisodes(source,projectIds){
   });
 }
 
+// Share department timeline dates only; do not publish plan counts or vendor records.
+function tdBuildDepartmentSchedule(project){
+  return ['Layout','Animation'].flatMap(dept=>{
+    const plan=project.macroPlan160?.[dept],target=plan?.target||{},os=plan?.os||{};
+    const days=[...new Set([...Object.keys(target),...Object.keys(os)])]
+      .filter(d=>tdDate(d)&&isWorkingDay(d)&&(Number(target[d])>0||Number(os[d])>0)).sort();
+    const out=[];
+    for(const d of days){
+      const last=out.at(-1);
+      if(last&&addWorkingDays(last.end,1)===d)last.end=d;
+      else out.push({dept,start:d,end:d});
+    }
+    return out;
+  });
+}
 function tdBuild(source,day=tdToday()){
   const activePeople=(source.people||[]).filter(p=>['Layout','Animation'].includes(p.department)&&(isFreelance(p)||(!['inactive','resigned','terminated','archived'].includes(String(p.employmentStatus||'').toLowerCase())&&(!tdDate(p.lastWorkingDay)||p.lastWorkingDay>=day)&&(!tdDate(p.contractEnd)||p.contractEnd>=day))));
   const people=activePeople.map(p=>({id:String(p.id),name:String(p.name||''),department:p.department,role:isFreelance(p)?artistRoleLabel(p):String(p.role||'')}));
@@ -18051,7 +18108,7 @@ function tdBuild(source,day=tdToday()){
   const ids=new Set(people.map(p=>p.id));
   const rawBookings=(source.assignments||[]).filter(a=>ids.has(String(a.personId))&&tdDate(a.start)&&tdDate(a.end)&&a.start<=a.end&&a.end>=day&&(Number(a.fte)>0||(!osIds.has(String(a.personId))&&Number(a.otHours)>0)));
   const bookedProjects=new Set(rawBookings.map(a=>String(a.projectId)));
-  const projects=(source.projects||[]).filter(p=>projectStatus(p)==='confirmed'&&tdDate(p.start)&&tdDate(p.end)&&p.start<=p.end&&(p.end>=day||bookedProjects.has(String(p.id)))).map(p=>({id:String(p.id),name:String(p.name||''),start:p.start,end:p.end,color:tdColor(p.color),markers:tmList(p).filter(m=>m.kind!=='vendor'&&m.end>=day).map(m=>({name:m.name,dept:m.dept,start:m.start,end:m.end,color:tdColor(m.color)}))}));
+  const projects=(source.projects||[]).filter(p=>projectStatus(p)==='confirmed'&&tdDate(p.start)&&tdDate(p.end)&&p.start<=p.end&&(p.end>=day||bookedProjects.has(String(p.id)))).map(p=>({id:String(p.id),name:String(p.name||''),start:p.start,end:p.end,color:tdColor(p.color),departmentSchedule:tdBuildDepartmentSchedule(p),markers:tmList(p).filter(m=>m.kind!=='vendor'&&m.end>=day).map(m=>({name:m.name,dept:m.dept,start:m.start,end:m.end,color:tdColor(m.color)}))}));
   const projectIds=new Set(projects.map(p=>p.id));
   const episodes=tdBuildEpisodes(source,projectIds),epMap=new Map(episodes.map(e=>[e.id,e]));
   const seen=new Set(),bookings=[];
