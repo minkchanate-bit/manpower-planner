@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V252 · Dashboard department colors</title>
+<title>Weekly Gantt Manpower Planner V256 · Dedicated Artist staffing gaps</title>
 
 <style>
 :root{
@@ -5353,8 +5353,13 @@ body:not(.cx-mode) .cx-only, .cx-popup[hidden],.cx-mode .cx-only[hidden],.cx-mod
 #gantt .tm-project-lane{display:grid;grid-template-columns:repeat(var(--tm-slots),minmax(0,1fr));min-height:16px;background-color:#131b26;background-image:linear-gradient(to right,transparent calc(100% - 1px),#2b3441 0);background-size:var(--weekw) 100%}
 #gantt .tm-project-lane .tm-bar{box-sizing:border-box;height:16px;min-width:0;font-size:9px;cursor:default;touch-action:auto}
 #tmMenuVendor{color:#e5b96a}
-#tmDialog #tmColorField[hidden],#tmDialog #tmVendorFields[hidden],#tmDialog #tmVendorHCField[hidden]{display:none!important}
+#gantt .ep-vendor-labels{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+#gantt .ep-vendor-pill{display:inline-block;padding:1px 5px;border:1px solid #997848;border-radius:4px;background:#392f22;color:#f2c985;font:600 10px/1.35 system-ui;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#gantt button.ep-vendor-pill:hover{background:#584326}
+#tmDialog #tmColorField[hidden],#tmDialog #tmVendorFields[hidden],#tmDialog #tmVendorHCField[hidden],#tmDialog #tmVendorHCEndField[hidden],#tmDialog #tmVendorEdges[hidden],#tmDialog #tmVendorEdgesPreview[hidden]{display:none!important}
 #tmVendorFields{display:grid;gap:7px} #tmVendorFields select{width:100%}
+#tmVendorEdges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#tmVendorEdgesPreview{margin:0;color:#aed2ec;font-variant-numeric:tabular-nums}
 #gantt .tm-grip{position:absolute;inset-block:0;width:5px;cursor:ew-resize;touch-action:none}
 #gantt .tm-grip-left{left:0;border-left:1px solid var(--tm-color)}
 #gantt .tm-grip-right{right:0;border-right:1px solid var(--tm-color)}
@@ -5839,6 +5844,18 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
 #pdmToolbar strong{font-size:12px;color:#e0ecf8}
 #pdmToolbar .pdm-actions{display:flex;gap:5px;flex-wrap:wrap}
 #pdmToolbar button{font-size:11px;padding:4px 7px}
+#pdmStaffing{flex-basis:100%;min-width:0;border:1px solid #374b60;border-radius:6px;background:#14202c;padding:5px 8px}
+#pdmStaffing summary{cursor:pointer;color:#e1edfa;font-weight:650;font-size:12px}
+#pdmStaffingBody{margin-top:7px}
+.pdm-gap-list{display:grid;gap:4px;max-height:clamp(84px,20vh,200px);overflow:auto}
+#pdmStaffing .pdm-gap-row{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(4em,.6fr) minmax(6rem,.75fr) minmax(8em,1fr);align-items:center;text-align:left;gap:5px 9px;width:100%;color:#e1edfa;background:#1d2a3a;border:1px solid #34495f;border-radius:4px}
+#pdmStaffing .pdm-gap-row:hover,#pdmStaffing .pdm-gap-row:focus-visible{background:#2c4157}
+.pdm-gap-project{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdm-gap-number{color:#ffc18c;font-weight:750}
+.pdm-gap-extra{font-size:11px;color:#a8bbcf;margin:5px 0 0}
+.pdm-table thead .pdm-gap-week{background:#66482e;color:#fff0d9}
+.pdm-table td.pdm-gap-match{outline:2px solid #ffc98b;outline-offset:-2px}
+@media(max-width:620px){#pdmStaffing .pdm-gap-row{grid-template-columns:minmax(6em,1fr) minmax(6em,1fr)}}
 #gantt.project-dedicated-mode{min-width:100%;width:100%}
 .pdm-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;color:#e9f1f8;background:#111923;font-size:10px}
 .pdm-table .pdm-name-col{width:165px}
@@ -5934,7 +5951,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V252 · GitHub collaboration</h3>
+<h3 id="ghTitle">V256 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6000,8 +6017,17 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
       <label>Start <input id="tmStart" type="date" required></label>
       <label>End <input id="tmEnd" type="date" required></label>
       <div id="tmVendorFields" class="tm-full" hidden>
-        <label>Outsource scope <select id="tmVendorMode"><option value="full">Full Outsource · all department HC</option><option value="partial">Partial Outsource · selected HC</option></select></label>
-        <label id="tmVendorHCField" hidden>HC to remove <input id="tmVendorHC" type="number" min="0.5" step="0.5" value="1"></label>
+        <label>Episode <select id="tmVendorEpisode"></select></label>
+        <label>Plan adjustment <select id="tmVendorMode"></select></label>
+        <label id="tmVendorHCField" hidden><span id="tmVendorHCLabel">HC to remove</span> <input id="tmVendorHC" type="number" min="0.5" step="0.5" value="1"></label>
+        <label id="tmVendorHCEndField" hidden>Vendor HC · last week <input id="tmVendorHCEnd" type="number" min="0" step="0.5" value="1"></label>
+        <div id="tmVendorEdges" hidden>
+          <label>Head · first-week HC <input id="tmHeadHC" type="number" min="0" step="0.5" value="0"></label>
+          <label>Head · weeks <input id="tmHeadWeeks" type="number" min="0" step="1" value="1"></label>
+          <label>Tail · last-week HC <input id="tmTailHC" type="number" min="0" step="0.5" value="0"></label>
+          <label>Tail · weeks <input id="tmTailWeeks" type="number" min="0" step="1" value="1"></label>
+        </div>
+        <p class="note" id="tmVendorEdgesPreview" aria-live="polite" hidden></p>
         <p class="note" id="tmVendorNote">Full affects the entire project department during these dates. Original HC and artist bookings stay intact.</p>
       </div>
       <label id="tmColorField" class="tm-full">Frame color <input id="tmColor" type="color" value="#a78bfa"></label>
@@ -6131,7 +6157,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V252</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V256</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -6304,6 +6330,10 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
             <form method="dialog"><button type="submit" class="btn">Cancel</button></form>
           </dialog>
           <div class="pdm-actions"><button type="button" class="btn" id="pdmEdit" disabled>Edit</button><button type="button" class="btn" id="pdmCopy" disabled aria-keyshortcuts="Control+C Meta+C" title="Copy selected booking">Copy</button><button type="button" class="btn" id="pdmPaste" disabled aria-keyshortcuts="Control+V Meta+V" title="Paste in the selected artist week">Paste</button><button type="button" class="btn" id="pdmCsv">Export CSV</button><button type="button" class="btn" id="pdmXlsx">Export Excel</button><button type="button" class="btn" id="pdmGantt">Back to Gantt</button></div>
+          <details id="pdmStaffing">
+            <summary id="pdmStaffingTitle">Staffing gaps</summary>
+            <div id="pdmStaffingBody"></div>
+          </details>
         </div>
         <div id="ganttScroll" class="gantt-scroll">
           <div id="gantt" class="gantt"></div>
@@ -10161,6 +10191,7 @@ function renderProjectGantt(start,weeks,rangeEnd,pxPerDay,todayVisible,todayStr)
                 <div class="ep-department-meta">
                   ${esc(ep.name)} · Booked artists only
                 </div>
+                ${tmEpisodeVendorPills(pr,ep,department)}
                 ${conflictBadge(overlapByDepartment.get(epDepartmentCollapseKey(ep.id,department)))}
               </div>
               <div class="ep-department-stack">
@@ -11162,8 +11193,15 @@ function vendorRelief(pr,dept,date,total){
   const markers=Array.isArray(pr.timelineMarkers)?pr.timelineMarkers:[];
   for(const m of markers){
     if(!m||m.kind!=='vendor'||m.dept!==dept||!tmDate(m.start)||!tmDate(m.end)||date<m.start||date>m.end)continue;
-    if(m.vendorMode==='full')full=true;
+    const linked=m.episodeId!==undefined&&m.episodeId!==null&&m.episodeId!=='';
+    if(linked){
+      const ep=tmVendorEpisode(pr,dept,m.episodeId);
+      if(!ep||date<ep.start||date>ep.end)continue;
+    }
+    if(!linked&&m.vendorMode==='full')full=true;
     else if(m.vendorMode==='partial'&&Number.isFinite(m.vendorHC)&&m.vendorHC>0)partial+=m.vendorHC;
+    else if(m.vendorMode==='ramp')partial+=tmVendorRampAt(m,date);
+    else if(m.vendorMode==='edges')partial+=tmVendorEdgesAt(m,date);
     // V209 vendor markers are notes until explicitly edited and saved.
   }
   return {full,removed:Math.min(Math.max(0,total),full?Math.max(0,total):partial)};
@@ -17131,14 +17169,92 @@ const tmDepts=['Layout','Animation'];
 function tmDate(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(+parse(v))&&ymd(parse(v))===v;}
 function tmList(pr){return (Array.isArray(pr.timelineMarkers)?pr.timelineMarkers:[]).filter(m=>m&&typeof m.id==='string'&&tmDepts.includes(m.dept)&&typeof m.name==='string'&&/^#[a-fA-F0-9]{6}$/.test(m.color)&&tmDate(m.start)&&tmDate(m.end)&&m.start<=m.end);}
 function tmLookup(pr,id){return tmList(pr).find(m=>m.id===id);}
+function tmVendorHcValid(n){return Number.isFinite(n)&&n>=0&&Number.isSafeInteger(n*2);}
+function tmVendorRampWeeks(start,end){
+ if(!tmDate(start)||!tmDate(end)||start>end)return null;
+ let a=start,b=end;
+ while(a<=b&&!isWorkingDay(a))a=addDays(a,1);
+ while(b>=a&&!isWorkingDay(b))b=addDays(b,-1);
+ if(a>b)return null;
+ const first=monday(a),last=monday(b);
+ return {first,last,steps:daysBetween(first,last)/7};
+}
+function tmVendorRampAt(m,date){
+ const a=m.vendorHC,b=m.vendorHCEnd;
+ if(!tmVendorHcValid(a)||!tmVendorHcValid(b)||date<m.start||date>m.end||!isWorkingDay(date))return 0;
+ const w=tmVendorRampWeeks(m.start,m.end);
+ if(!w)return 0;
+ if(w.steps===0)return a===b?a:0;
+ const i=Math.max(0,Math.min(w.steps,daysBetween(w.first,monday(date))/7));
+ return Math.round(2*(a+(b-a)*i/w.steps))/2;
+}
+function tmVendorEdgesConfig(m){
+ const span=tmVendorRampWeeks(m.start,m.end);
+ const {vendorHC:base,headHC,tailHC,headWeeks,tailWeeks}=m;
+ if(!span||!tmVendorHcValid(base)||!tmVendorHcValid(headHC)||!tmVendorHcValid(tailHC)||
+   !Number.isSafeInteger(headWeeks)||headWeeks<0||!Number.isSafeInteger(tailWeeks)||tailWeeks<0||
+   headWeeks+tailWeeks>span.steps+1)return null;
+ return {...span,count:span.steps+1,base,headHC,tailHC,headWeeks,tailWeeks};
+}
+function tmVendorEdgesWeek(p,i){
+ const lerp=(a,b,t)=>Math.round(2*(a+(b-a)*t))/2;
+ if(i<p.headWeeks)return p.headWeeks===1?p.headHC:lerp(p.headHC,p.base,i/(p.headWeeks-1));
+ const tailStart=p.count-p.tailWeeks;
+ if(i>=tailStart)return p.tailWeeks===1?p.tailHC:lerp(p.base,p.tailHC,(i-tailStart)/(p.tailWeeks-1));
+ return p.base;
+}
+function tmVendorEdgesAt(m,date){
+ if(date<m.start||date>m.end||!isWorkingDay(date))return 0;
+ const p=tmVendorEdgesConfig(m);
+ return p?tmVendorEdgesWeek(p,daysBetween(p.first,monday(date))/7):0;
+}
+function tmVendorHCText(m){
+ if(m.vendorMode==='edges')return [
+   m.headWeeks?hmNum(m.headHC)+' HC / '+m.headWeeks+'w head':'',
+   hmNum(m.vendorHC)+' HC base',
+   m.tailWeeks?hmNum(m.tailHC)+' HC / '+m.tailWeeks+'w tail':''
+ ].filter(Boolean).join(' · ');
+ return m.vendorMode==='ramp'?hmNum(m.vendorHC)+' → '+hmNum(m.vendorHCEnd)+' HC':
+   m.vendorMode==='partial'?'−'+hmNum(m.vendorHC)+' HC':m.vendorMode==='full'?'FULL':'No HC change';
+}
+function tmVendorEpisode(pr,dept,id){
+ if(!pr||id===null||id===undefined||id==='')return null;
+ const ep=episode(Number(id));
+ return ep&&String(ep.projectId)===String(pr.id)&&episodeUsesDepartment(ep,dept)?ep:null;
+}
+function tmEpisodeVendorPills(pr,ep,dept){
+ const marks=tmList(pr).filter(m=>m.kind==='vendor'&&m.dept===dept&&String(m.episodeId)===String(ep.id));
+ if(!marks.length)return '';
+ return '<div class="ep-vendor-labels">'+marks.map(m=>{
+   const text=esc('Vendor · '+m.name),title=esc(m.start+' → '+m.end+' · '+tmVendorHCText(m));
+   return ghRole==='HOD'?'<button type="button" class="ep-vendor-pill" data-pv-vendor="'+esc(m.id)+'" data-pv-project="'+esc(pr.id)+'" title="'+title+'">'+text+'</button>':
+     '<span class="ep-vendor-pill" title="'+title+'">'+text+'</span>';
+ }).join('')+'</div>';
+}
+$('#gantt').addEventListener('click',e=>{
+ const b=e.target.closest('[data-pv-vendor]');
+ if(!b||currentView!=='project'||ghRole!=='HOD')return;
+ const pr=project(Number(b.dataset.pvProject)),m=pr&&tmLookup(pr,b.dataset.pvVendor);
+ if(m)tmOpen(pr,m.dept,m.start,m.end,m);
+});
 function tmSave(pr,values,id=null){
   if(!pr||isArchivedProject(pr)||!tmDepts.includes(values.dept)||!String(values.name||'').trim()||!/^#[a-fA-F0-9]{6}$/.test(values.color)||!tmDate(values.start)||!tmDate(values.end)||values.start>values.end)return false;
   if(id!==null&&!tmLookup(pr,id))return false;
   const previous=id===null?null:tmLookup(pr,id),vendor=(previous?.kind??values.kind)==='vendor';
-  const mode=vendor?(values.vendorMode??previous?.vendorMode):null;
-  const hc=Number(values.vendorHC??previous?.vendorHC);
+  const linkedId=vendor?(Object.hasOwn(values,'episodeId')?values.episodeId:previous?.episodeId):null;
+  const linked=linkedId!==undefined&&linkedId!==null&&linkedId!=='';
+  const ep=linked?tmVendorEpisode(pr,values.dept,linkedId):null;
+  const mode=vendor?(values.vendorMode??previous?.vendorMode??'note'):null;
+  if(linked&&(!ep||values.start<ep.start||values.end>ep.end||mode==='full'))return false;
+  const hc=Number(values.vendorHC??previous?.vendorHC),hcEnd=Number(values.vendorHCEnd??previous?.vendorHCEnd);
+  const edges=Object.fromEntries(['headHC','tailHC','headWeeks','tailWeeks'].map(k=>[k,Number(values[k]??previous?.[k])]));
+  if(mode==='edges'&&!tmVendorEdgesConfig({...values,...edges,vendorHC:hc}))return false;
   if(mode==='partial'&&(!Number.isFinite(hc)||hc<=0||Math.abs(hc*2-Math.round(hc*2))>1e-6))return false;
-  const m={id:id||'tm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),dept:values.dept,name:values.name.trim().slice(0,100),color:vendor?'#e5b96a':values.color,start:values.start,end:values.end,...(vendor?{kind:'vendor',...(mode==='full'?{vendorMode:'full'}:mode==='partial'?{vendorMode:'partial',vendorHC:hc}:{})}:{})};
+  if(mode==='ramp'){
+    const w=tmVendorRampWeeks(values.start,values.end);
+    if(!w||!tmVendorHcValid(hc)||!tmVendorHcValid(hcEnd)||(w.steps===0&&hc!==hcEnd))return false;
+  }
+  const m={id:id||'tm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),dept:values.dept,name:values.name.trim().slice(0,100),color:vendor?'#e5b96a':values.color,start:values.start,end:values.end,...(vendor?{kind:'vendor',...(linked?{episodeId:ep.id}:{}),...(mode==='full'?{vendorMode:'full'}:mode==='partial'?{vendorMode:'partial',vendorHC:hc}:mode==='ramp'?{vendorMode:'ramp',vendorHC:hc,vendorHCEnd:hcEnd}:mode==='edges'?{vendorMode:'edges',vendorHC:hc,...edges}:{vendorMode:'note'})}:{})};
   const arr=Array.isArray(pr.timelineMarkers)?pr.timelineMarkers:[];
   pr.timelineMarkers=id===null?[...arr,m]:arr.map(x=>x?.id===id?m:x);
   return m;
@@ -17160,8 +17276,9 @@ function tmLayout(pr,dept,buckets){
 }
 function tmLabel(m){
   if(m.kind!=='vendor')return m.name;
-  const detail=m.vendorMode==='full'?'FULL':m.vendorMode==='partial'?'−'+hmNum(m.vendorHC)+' HC':'Note';
-  return 'Vendor · '+m.name+' · '+detail;
+  const detail=tmVendorHCText(m);
+  const ep=m.episodeId!=null?episode(Number(m.episodeId)):null;
+  return 'Vendor · '+(ep?ep.name+' · ':'')+m.name+' · '+detail;
 }
 function projectMarkerBuckets(start,weeks,daily){
   return Array.from({length:weeks},(_,i)=>{
@@ -17230,27 +17347,84 @@ function tmOpen(pr,dept,start,end,m=null,kind='marker'){
   $('#tmError').textContent='';
   $('#tmDialogTitle').textContent=vendor?(m?'Edit vendor booking':'Book Vendor'):(m?'Edit marker':'Add marker');
   $('#tmSaveBtn').textContent=vendor?'Save booking':'Save marker';
-  $('#tmName').placeholder=vendor?'EP05 – Studio A':'EP03 / Delivery';
+  $('#tmName').placeholder=vendor?'Studio A':'EP03 / Delivery';
   $('#tmColorField').hidden=vendor;
   $('#tmVendorFields').hidden=!vendor;
-  $('#tmVendorMode').innerHTML='<option value="full">Full '+esc(dept)+' Outsource</option><option value="partial">Partial '+esc(dept)+' Outsource</option>';
-  $('#tmVendorMode').value=m?.vendorMode==='partial'?'partial':'full';
-  $('#tmVendorHC').value=m?.vendorHC||1;
-  $('#tmVendorNote').textContent=(vendor&&m&&!m.vendorMode?'Existing note: saving activates demand reduction. ':'')+'Applies only to '+dept+' in '+pr.name+'. Other departments are unchanged. Original Plan and artist bookings are preserved.';
-  tmVendorSync(vendor);
+  const episodeSelect=$('#tmVendorEpisode');
+  episodeSelect.innerHTML='<option value="">Project department (no EP)</option>'+episodesForProject(pr.id).filter(ep=>tmVendorEpisode(pr,dept,ep.id)).map(ep=>'<option value="'+esc(ep.id)+'">'+esc(ep.name)+'</option>').join('');
+  episodeSelect.value=m?.episodeId==null?'':String(m.episodeId);
+  if(episodeSelect.selectedIndex<0)episodeSelect.value='';
+  tmVendorModes(m?.vendorMode||'note');
+  $('#tmVendorHC').value=m?.vendorHC??1;
+  $('#tmVendorHCEnd').value=m?.vendorHCEnd??m?.vendorHC??1;
+  const defaultSpan=tmVendorRampWeeks(m?.start||start,m?.end||end);
+  $('#tmHeadHC').value=m?.headHC??m?.vendorHC??1;
+  $('#tmTailHC').value=m?.tailHC??m?.vendorHCEnd??m?.vendorHC??1;
+  $('#tmHeadWeeks').value=m?.headWeeks??(defaultSpan?1:0);
+  $('#tmTailWeeks').value=m?.tailWeeks??(defaultSpan?.steps>0?1:0);
   $('#tmDialogContext').textContent=pr.name+' · '+dept;
   $('#tmName').value=m?.name||'';$('#tmColor').value=vendor?'#e5b96a':m?.color||'#a78bfa';
   $('#tmStart').value=m?.start||start;$('#tmEnd').value=m?.end||end;
+  tmVendorSync(vendor);
   $('#tmDelete').hidden=!m;$('#tmDialog').showModal();$('#tmName').focus();
 }
+function tmVendorModes(selected='note'){
+  const linked=!!$('#tmVendorEpisode').value;
+  const select=$('#tmVendorMode');
+  select.innerHTML='<option value="note">Label only · do not change plan</option><option value="partial">Reduce plan by a specific HC</option><option value="ramp">Vendor HC · first to last week</option><option value="edges">Vendor HC · edit head &amp; tail</option>'+
+    (linked?'':'<option value="full">Full Outsource · all department HC</option>');
+  select.value=linked&&selected==='full'?'note':selected;
+  if(select.selectedIndex<0)select.value='note';
+}
 function tmVendorSync(vendor=tmEditing?.kind==='vendor'){
-  const partial=vendor&&$('#tmVendorMode').value==='partial';
+  const mode=$('#tmVendorMode').value,ramp=vendor&&mode==='ramp',edges=vendor&&mode==='edges',hc=vendor&&(mode==='partial'||ramp||edges);
+  $('#tmVendorEpisode').disabled=!vendor;
+  $('#tmVendorNote').textContent=mode==='note'?'Shows the vendor and dates without changing the Plan.':mode==='full'?
+    'Removes all demand for this project department during these dates. Existing artist bookings stay intact.':mode==='ramp'?
+    'Interpolates Vendor HC by week (0.5 steps) and subtracts it from this department’s plan. A one-week range needs equal values. Existing artist bookings stay intact.':
+    mode==='edges'?'Head ramps into base HC. Tail ramps out from base HC. The weeks in between stay at base. Use 0 weeks to skip an end.':
+    'Subtracts this amount from the project department plan during these dates. Does not change existing artist bookings.';
   $('#tmVendorMode').disabled=!vendor;
-  $('#tmVendorHCField').hidden=!partial;
-  $('#tmVendorHC').disabled=!partial;
-  $('#tmVendorHC').required=partial;
+  $('#tmVendorHCField').hidden=!hc;
+  $('#tmVendorHC').disabled=!hc;
+  $('#tmVendorHC').required=hc;
+  $('#tmVendorHC').min=ramp||edges?'0':'0.5';
+  $('#tmVendorHCLabel').textContent=edges?'Vendor HC · base':ramp?'Vendor HC · first week':'HC to remove';
+  $('#tmVendorHCEndField').hidden=!ramp;
+  $('#tmVendorHCEnd').disabled=!ramp;
+  $('#tmVendorHCEnd').required=ramp;
+  $('#tmVendorEdges').hidden=!edges;
+  for(const field of $('#tmVendorEdges').querySelectorAll('input')){field.disabled=!edges;field.required=edges;}
+  tmVendorEdgesPreview();
+}
+function tmVendorEdgesInput(){
+  const num=id=>$(id).valueAsNumber;
+  return {start:$('#tmStart').value,end:$('#tmEnd').value,vendorHC:num('#tmVendorHC'),headHC:num('#tmHeadHC'),headWeeks:num('#tmHeadWeeks'),tailHC:num('#tmTailHC'),tailWeeks:num('#tmTailWeeks')};
+}
+function tmVendorEdgesPreview(){
+  const node=$('#tmVendorEdgesPreview');
+  node.hidden=$('#tmVendorMode').value!=='edges'||$('#tmVendorFields').hidden;
+  if(node.hidden)return;
+  const p=tmVendorEdgesConfig(tmVendorEdgesInput());
+  if(!p){node.textContent='Head + tail weeks must fit inside the booking.';return;}
+  const rest=p.count-p.headWeeks-p.tailWeeks;
+  node.textContent=p.count+' weeks · '+rest+' middle weeks'+(p.count<=16?' · '+Array.from({length:p.count},(_,i)=>hmNum(tmVendorEdgesWeek(p,i))).join(' / ')+' HC':'');
+}
+for(const id of ['#tmStart','#tmEnd','#tmVendorHC','#tmHeadHC','#tmHeadWeeks','#tmTailHC','#tmTailWeeks']){
+ $('#'+id.slice(1)).addEventListener('input',tmVendorEdgesPreview);
 }
 $('#tmVendorMode').addEventListener('change',()=>tmVendorSync());
+$('#tmVendorEpisode').addEventListener('change',()=>{
+  if(tmEditing?.kind!=='vendor')return;
+  const ep=tmVendorEpisode(project(tmEditing.prId),tmEditing.dept,$('#tmVendorEpisode').value);
+  if(ep){
+    const span=epDepartmentSpan(ep,tmEditing.dept);
+    $('#tmStart').value=span?.start>=ep.start&&span.start<=ep.end?span.start:ep.start;
+    $('#tmEnd').value=span?.end>=ep.start&&span.end<=ep.end?span.end:ep.end;
+  }
+  tmVendorModes();
+  tmVendorSync();
+});
 function tmOpenSelected(kind='marker'){
   const s=tmSelection;if(!s)return;
   $('#tmMenu').hidden=true;tmOpen(project(s.prId),s.dept,s.start,s.end,null,kind);
@@ -17262,9 +17436,18 @@ $('#tmCancel').addEventListener('click',()=>$('#tmDialog').close());
 $('#tmDialog').addEventListener('close',()=>{tmEditing=null;tmClearSelection();tmMode=false;tmSync();});
 $('#tmForm').addEventListener('submit',e=>{
   e.preventDefault();if(!tmEditing||ghRole!=='HOD')return;
-  const pr=project(tmEditing.prId),values={kind:tmEditing.kind,dept:tmEditing.dept,name:$('#tmName').value.trim(),start:$('#tmStart').value,end:$('#tmEnd').value,color:$('#tmColor').value,...(tmEditing.kind==='vendor'?{vendorMode:$('#tmVendorMode').value,vendorHC:Number($('#tmVendorHC').value)}:{})};
-  if(!tmSave(pr,values,tmEditing.id)){ $('#tmError').textContent='Enter a name, valid dates, and positive HC in 0.5 steps for Partial Outsource.';return;}
-  const vendor=tmEditing.kind==='vendor';$('#tmDialog').close();tmShown=true;cxWrite('wg.v161.markers','1');tmRefresh(vendor?'Vendor saved · Effective demand recalculated · Base Plan and artist bookings kept':'Marker saved · Plan and artist bookings unchanged');
+  const pr=project(tmEditing.prId),values={kind:tmEditing.kind,dept:tmEditing.dept,name:$('#tmName').value.trim(),start:$('#tmStart').value,end:$('#tmEnd').value,color:$('#tmColor').value,...(tmEditing.kind==='vendor'?{episodeId:$('#tmVendorEpisode').value||null,vendorMode:$('#tmVendorMode').value,vendorHC:Number($('#tmVendorHC').value),vendorHCEnd:Number($('#tmVendorHCEnd').value)}:{})};
+  if(values.vendorMode==='edges'){
+    Object.assign(values,tmVendorEdgesInput());
+    if(!tmVendorEdgesConfig(values)){$('#tmError').textContent='Use HC in 0.5 steps and make sure head + tail weeks fit inside the booking.';return;}
+  }
+  if(values.vendorMode==='ramp'){
+    const span=tmVendorRampWeeks(values.start,values.end);
+    if(!span){$('#tmError').textContent='Select a date range with at least one working day.';return;}
+    if(span.steps===0&&values.vendorHC!==values.vendorHCEnd){$('#tmError').textContent='Use the same HC at both ends for a one-week range, or select more weeks.';return;}
+  }
+  if(!tmSave(pr,values,tmEditing.id)){ $('#tmError').textContent='Enter a name, valid dates within the linked EP, and valid HC in 0.5 steps.';return;}
+  const vendor=tmEditing.kind==='vendor';$('#tmDialog').close();tmShown=true;cxWrite('wg.v161.markers','1');tmRefresh(vendor?(values.vendorMode==='note'?'Vendor saved · Plan unchanged':'Vendor saved · Effective demand recalculated · Base Plan and artist bookings kept'):'Marker saved · Plan and artist bookings unchanged');
 });
 $('#tmDelete').addEventListener('click',()=>{if(!tmEditing||ghRole!=='HOD')return;const label=tmEditing.kind==='vendor'?'Vendor booking':'Marker';if(!confirm(label==='Vendor booking'?'Delete vendor booking? The original Plan is retained; effective demand will be recalculated.':'Delete this marker? The plan and artist bookings will not change.'))return;tmDelete(project(tmEditing.prId),tmEditing.id);$('#tmDialog').close();tmRefresh(label+' deleted'+(label==='Vendor booking'?' · Effective demand recalculated':''));});
 function tmStop(e){e.preventDefault();e.stopImmediatePropagation();}
@@ -17311,7 +17494,10 @@ function tmPointerUp(e,cancel=false){
   if(g.kind==='select'){tmMenuAt(e.clientX+10,e.clientY+10);return;}
     const pr=project(g.prId),m=pr&&tmLookup(pr,g.m.id);
   if(!m){tmRefresh();return;}
-  if(g.dragged&&g.delta){tmSave(pr,{...m,...tmDragDates(g)},m.id);tmRefresh(m.kind==='vendor'?'Vendor moved · Effective demand recalculated · Base Plan kept':'Marker moved · Plan unchanged');}
+  if(g.dragged&&g.delta){
+    const updated=tmSave(pr,{...m,...tmDragDates(g)},m.id);
+    tmRefresh(!updated?'Could not move marker. Check the linked EP dates.':m.kind==='vendor'?(m.vendorMode==='note'?'Vendor moved · Plan unchanged':'Vendor moved · Effective demand recalculated · Base Plan kept'):'Marker moved · Plan unchanged');
+  }
   else if(!g.dragged){tmOpen(pr,m.dept,m.start,m.end,m);}
 }
 // Window capture is intentionally before existing cell edit/fill/move handlers.
@@ -17803,7 +17989,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V252 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V256 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
@@ -18616,6 +18802,7 @@ function dedicatedCodeHtml(code){
 }
 function pdmCanEdit(a){return !!a&&permCanEditAssignment(a)&&isAssignableProject(project(a.projectId));}
 function pdmBookingHtml(item,week,cls,style){
+ style+=' data-pdm-booked-project="'+esc(item.id)+'"';
  const list=item.bookings.filter(pdmCanEdit);
  const label='<span>'+dedicatedCodeHtml(item.label)+'</span>';
  if(!list.length)return '<div class="pdm-booking'+cls+'"'+style+'>'+label+'</div>';
@@ -18629,7 +18816,56 @@ function pdmBookingHtml(item,week,cls,style){
  }).join('');
  return '<div class="pdm-booking'+cls+'"'+style+'><button type="button" class="pdm-edit" data-pdm-edit="'+ids+'" aria-label="'+editLabel+'">'+label+'</button>'+handles+'</div>';
 }
+function pdmStaffingSummary(projects,weeks,depts){
+ const gaps=[],noPlan=[];
+ if(!weeks.length)return {gaps,noPlan};
+ const start=weeks[0],end=addDays(weeks.at(-1),4);
+ for(const pr of projects){
+   if(isArchivedProject(pr)||!overlaps(pr.start,pr.end,start,end))continue;
+   const crew=projectUsedIndex(pr,start,end),eps=episodesForProject(pr.id);
+   for(const dept of depts){
+     let first=null,hasPlan=false,hasBooking=false;
+     for(const week of weeks){
+       let worst=null;
+       for(let i=0;i<5;i++){
+         const date=addDays(week,i);
+         if(date<pr.start||date>pr.end)continue;
+         const v=planDay(pr,dept,date);
+         const actual=crew(date,date,[dept]).size,plan=hmWholeHeads(v.total),gap=plan-actual;
+         hasPlan=hasPlan||Number(v.baseTotal)>0||plan>0;
+         hasBooking=hasBooking||actual>0;
+         if(gap>0&&(!worst||gap>worst.gap))worst={week,date,actual,plan,gap};
+       }
+       if(!first&&worst)first=worst;
+     }
+     const item={projectId:pr.id,name:pr.name,dept,tentative:isTentativeProject(pr)};
+     if(first)gaps.push({...item,...first});
+     else if(!hasPlan&&(hasBooking||eps.some(ep=>episodeUsesDepartment(ep,dept))))noPlan.push(item);
+   }
+ }
+ gaps.sort((a,b)=>Number(a.tentative)-Number(b.tentative)||a.week.localeCompare(b.week)||a.date.localeCompare(b.date)||b.gap-a.gap||a.name.localeCompare(b.name));
+ return {gaps,noPlan};
+}
+function pdmRenderStaffing(weeks){
+ const depts=departmentsToShow().filter(d=>ghRole==='HOD'||ghRole===d);
+ const {gaps,noPlan}=pdmStaffingSummary(filteredProjectsForView(),weeks,depts);
+ const confirmed=gaps.filter(g=>!g.tentative).length,forecast=gaps.length-confirmed;
+ $('#pdmStaffingTitle').textContent='Staffing gaps · '+confirmed+
+   (forecast?' · '+forecast+' tentative':'')+(noPlan.length?' · '+noPlan.length+' no plan':'');
+ const names=noPlan.map(r=>esc(r.name)+' · '+esc(r.dept==='Animation'?'Anim':r.dept)).join(', ');
+ const rows=gaps.map(g=>{
+   const d=g.dept==='Animation'?'Anim':g.dept;
+   const tip='Week of '+g.week+' · worst day '+g.date+' · '+g.actual+' booked / '+g.plan+' planned. Jump to week.';
+   return '<button type="button" class="pdm-gap-row" data-pdm-gap-project="'+esc(g.projectId)+'" data-pdm-gap-dept="'+esc(g.dept)+'" data-pdm-gap-week="'+esc(g.week)+'" data-pdm-gap-date="'+esc(g.date)+'" title="'+esc(tip)+'">'+
+    '<span class="pdm-gap-project">'+esc(g.name)+(g.tentative?' · Tentative':'')+'</span><span>'+esc(d)+'</span><span>Week of '+esc(dateLabel(g.week))+'</span>'+
+    '<span><b class="pdm-gap-number">Short '+g.gap+'</b> · '+g.actual+'/'+g.plan+'</span></button>';
+ }).join('');
+ $('#pdmStaffingBody').innerHTML=(rows?'<div class="pdm-gap-list">'+rows+'</div>':'<p class="pdm-gap-extra">No staffing gaps found in plans in this range.</p>')+
+   (names?'<p class="pdm-gap-extra"><b>No plan:</b> '+names+'</p>':'')+
+   '<p class="pdm-gap-extra">First week with a gap · worst day in that week. Counts all booked artists for the project and department, including OS. Plan is after Vendor.</p>';
+}
 function renderProjectDedicatedMatrix(weeks){
+ pdmRenderStaffing(weeks);
  const m=peopleMatrixModel(weeks,true);
  if(!m.rows.length)return '<p class="pdm-empty">No artists match the current filters.</p>';
  refreshPeopleProjectPalette();
@@ -18650,13 +18886,13 @@ function renderProjectDedicatedMatrix(weeks){
      bookings.map(item=>pdmBookingHtml(item,m.weeks[i],fill?'':' pdm-project-chip'+tentativeClass(item),fill?'':styleFor(item.id))).join('')+'</td>';
  };
  const boundaries=new Set(m.months.map(v=>v.start)),weekNum=d=>'W'+Math.ceil(Number(d.slice(8,10))/7);
- const th=(cl,text,title='')=>`<th scope="col" class="${cl}" title="${esc(title)}">${text}</th>`;
+ const th=(cl,text,title,week)=>`<th scope="col" class="${cl}" data-pdm-header-week="${esc(week)}" title="${esc(title)}">${text}</th>`;
  const label=d=>String(Number(d.slice(8,10)));
  return `<table class="pdm-table" aria-label="Dedicated artists by project and week" style="min-width:${165+m.weeks.length*27}px">
  <colgroup><col class="pdm-name-col">${m.weeks.map(()=>'<col>').join('')}</colgroup>
  <thead><tr><th class="pdm-label" scope="col" rowspan="2">Artist / Role</th>
  ${m.months.map(x=>`<th scope="colgroup" colspan="${x.end-x.start+1}" class="pdm-bound">${esc(x.label)}</th>`).join('')}</tr>
- <tr>${m.weeks.map((d,i)=>th(boundaries.has(i)?'pdm-bound':'',`<span>${label(d)}</span><small>${weekNum(d)}</small>`,'Week commencing '+d)).join('')}</tr></thead>
+ <tr>${m.weeks.map((d,i)=>th(boundaries.has(i)?'pdm-bound':'',`<span>${label(d)}</span><small>${weekNum(d)}</small>`,'Week commencing '+d,d)).join('')}</tr></thead>
  <tbody>${m.rows.map(r=>r.kind.endsWith('Group')?`<tr class="pdm-group ${r.kind}"><th colspan="${m.weeks.length+1}">${esc(r.name)}</th></tr>`:`<tr data-pdm-person="${esc(r.personId)}"><th scope="row" class="pdm-label" tabindex="-1" title="${esc(r.name)}">${esc(r.name)}</th>${r.cells.map(renderCell).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function exportDedicatedMatrix(format){
@@ -18688,6 +18924,31 @@ function pdmOpen(ids,action=openEditAssignment){
 }
 let pdmDrag=null,pdmLastResize=null,pdmIgnoreClickUntil=0,pdmSelection=null,pdmClipboard=null;
 const pdmTableHost=$('#gantt');
+$('#pdmStaffing').addEventListener('click',e=>{
+ const button=e.target.closest('[data-pdm-gap-week]');
+ if(!button||!projectMatrixActive())return;
+ const {pdmGapProject:id,pdmGapDept:dept,pdmGapWeek:week,pdmGapDate:date}=button.dataset;
+ pdmTableHost.querySelectorAll('.pdm-gap-week,.pdm-gap-match').forEach(el=>el.classList.remove('pdm-gap-week','pdm-gap-match'));
+ const head=[...pdmTableHost.querySelectorAll('[data-pdm-header-week]')].find(th=>th.dataset.pdmHeaderWeek===week);
+ if(!head){$('#pdmBookingStatus').textContent='Shortfall on '+date+' · no matching artist rows in this view';return;}
+ head.classList.add('pdm-gap-week');
+ let first=null;
+ for(const row of pdmTableHost.querySelectorAll('[data-pdm-person]')){
+   const p=person(Number(row.dataset.pdmPerson));
+   if(!p||personDepartment(p)!==dept)continue;
+   const cell=[...row.cells].find(td=>td.dataset.pdmWeek===week);
+   if(!cell||![...cell.querySelectorAll('[data-pdm-booked-project]')].some(el=>el.dataset.pdmBookedProject===id))continue;
+   cell.classList.add('pdm-gap-match');first=first||cell;
+ }
+ const sc=$('#ganttScroll'),bounds=sc.getBoundingClientRect(),label=pdmTableHost.querySelector('.pdm-table thead .pdm-label');
+ const frozen=label?.getBoundingClientRect().width||0;
+ sc.scrollLeft+=head.getBoundingClientRect().left-bounds.left-frozen-10;
+ if(first){
+   const top=pdmTableHost.querySelector('.pdm-table thead')?.getBoundingClientRect().bottom||bounds.top,r=first.getBoundingClientRect();
+   if(r.top<top||r.bottom>bounds.bottom)sc.scrollTop+=r.top-top-8;
+ }
+ $('#pdmBookingStatus').textContent='Shortfall on '+date+(first?'':' · no matching visible bookings');
+});
 function pdmResizePreview(a,side,weeks){
  const shifted=addDays(a[side],weeks*7);
  return side==='start'?(shifted>a.end?a.end:shifted):(shifted<a.start?a.start:shifted);
