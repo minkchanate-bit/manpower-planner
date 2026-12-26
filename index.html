@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekly Gantt Manpower Planner V256 · Dedicated Artist staffing gaps</title>
+<title>Weekly Gantt Manpower Planner V257 · Hold Vendor HC at head and tail</title>
 
 <style>
 :root{
@@ -5951,7 +5951,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
   <div class="td-main"><div id="tdContent"></div><details class="td-card" style="margin-top:12px"><summary>Team cloud settings</summary><p class="td-muted">Optional: separate private repository; the team sees only filtered bookings and markers from the saved plan. Never use the management repository.</p><div class="td-filterbar"><label>Team repository<input id="tdRepo" autocomplete="off"></label><label>Branch<input id="tdBranch" value="main" autocomplete="off"></label><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="tdAutoPublish"> Sync Team Dashboard on Cloud Save</label><button type="button" id="tdConfigSave">Remember settings</button></div><div id="tdCloudInfo" role="status" class="td-muted"></div></details></div>
 </dialog>
 <dialog id="ghDialog" aria-labelledby="ghTitle">
-<h3 id="ghTitle">V256 · GitHub collaboration</h3>
+<h3 id="ghTitle">V257 · GitHub collaboration</h3>
 <p>Connect and load Cloud first. Choose your working scope; Save merges only changes against the latest GitHub revision. Same-record conflicts are blocked. People View shows only the selected supervisor department. Other departments and master plan are read-only in other views. Working scope is an app guard, not GitHub server-side permission.</p><label>Working mode <select id="ghRole"><option value="HOD">HOD · all</option><option value="Layout">Layout Supervisor</option><option value="Animation">Animation Supervisor</option></select></label>
 <details id="ghSettings"><summary id="ghSettingsLabel">Repository settings</summary>
 <div class="gh-grid">
@@ -6022,10 +6022,12 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
         <label id="tmVendorHCField" hidden><span id="tmVendorHCLabel">HC to remove</span> <input id="tmVendorHC" type="number" min="0.5" step="0.5" value="1"></label>
         <label id="tmVendorHCEndField" hidden>Vendor HC · last week <input id="tmVendorHCEnd" type="number" min="0" step="0.5" value="1"></label>
         <div id="tmVendorEdges" hidden>
-          <label>Head · first-week HC <input id="tmHeadHC" type="number" min="0" step="0.5" value="0"></label>
+          <label>Head · HC <input id="tmHeadHC" type="number" min="0" step="0.5" value="0"></label>
           <label>Head · weeks <input id="tmHeadWeeks" type="number" min="0" step="1" value="1"></label>
-          <label>Tail · last-week HC <input id="tmTailHC" type="number" min="0" step="0.5" value="0"></label>
+          <label class="tm-full">Head pattern <select id="tmHeadPattern"><option value="hold">Hold HC for all head weeks</option><option value="ramp">Ramp up/down to base HC</option></select></label>
+          <label>Tail · HC <input id="tmTailHC" type="number" min="0" step="0.5" value="0"></label>
           <label>Tail · weeks <input id="tmTailWeeks" type="number" min="0" step="1" value="1"></label>
+          <label class="tm-full">Tail pattern <select id="tmTailPattern"><option value="hold">Hold HC for all tail weeks</option><option value="ramp">Ramp from base HC to tail HC</option></select></label>
         </div>
         <p class="note" id="tmVendorEdgesPreview" aria-live="polite" hidden></p>
         <p class="note" id="tmVendorNote">Full affects the entire project department during these dates. Original HC and artist bookings stay intact.</p>
@@ -6157,7 +6159,7 @@ button.pv-fill-badge:focus-visible{outline:2px solid #b8daff;outline-offset:1px}
         <button class="btn" type="button" id="riskOpen" title="Upcoming manpower risks">Risks</button>
         <button class="btn" type="button" id="tdOpen" title="Read-only team dashboard">Team</button>
         <button class="btn" type="button" id="thaiHolidayBtn" aria-pressed="true" title="Thai holiday reference · 2026–2027 · visual only">TH Holidays</button>
-        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V256</span>
+        <span id="ghToolbar" role="group" aria-label="Cloud controls"><span style="font-size:10px;color:#9fb3c9;margin-right:2px" title="Application version">V257</span>
           <button class="btn" type="button" id="ghBadge" data-status="offline" title="Cloud settings">Cloud · Local</button>
           <button class="btn" type="button" id="ghQuickLoad" title="Load latest cloud plan">↓ Load</button>
           <button class="btn" type="button" id="ghQuickSave" title="Merge changes into latest private GitHub revision">↑ Save</button>
@@ -17194,13 +17196,14 @@ function tmVendorEdgesConfig(m){
  if(!span||!tmVendorHcValid(base)||!tmVendorHcValid(headHC)||!tmVendorHcValid(tailHC)||
    !Number.isSafeInteger(headWeeks)||headWeeks<0||!Number.isSafeInteger(tailWeeks)||tailWeeks<0||
    headWeeks+tailWeeks>span.steps+1)return null;
- return {...span,count:span.steps+1,base,headHC,tailHC,headWeeks,tailWeeks};
+ return {...span,count:span.steps+1,base,headHC,tailHC,headWeeks,tailWeeks,
+   headPattern:m.headPattern==='hold'?'hold':'ramp',tailPattern:m.tailPattern==='hold'?'hold':'ramp'};
 }
 function tmVendorEdgesWeek(p,i){
  const lerp=(a,b,t)=>Math.round(2*(a+(b-a)*t))/2;
- if(i<p.headWeeks)return p.headWeeks===1?p.headHC:lerp(p.headHC,p.base,i/(p.headWeeks-1));
+ if(i<p.headWeeks)return p.headWeeks===1||p.headPattern==='hold'?p.headHC:lerp(p.headHC,p.base,i/(p.headWeeks-1));
  const tailStart=p.count-p.tailWeeks;
- if(i>=tailStart)return p.tailWeeks===1?p.tailHC:lerp(p.base,p.tailHC,(i-tailStart)/(p.tailWeeks-1));
+ if(i>=tailStart)return p.tailWeeks===1||p.tailPattern==='hold'?p.tailHC:lerp(p.base,p.tailHC,(i-tailStart)/(p.tailWeeks-1));
  return p.base;
 }
 function tmVendorEdgesAt(m,date){
@@ -17210,9 +17213,9 @@ function tmVendorEdgesAt(m,date){
 }
 function tmVendorHCText(m){
  if(m.vendorMode==='edges')return [
-   m.headWeeks?hmNum(m.headHC)+' HC / '+m.headWeeks+'w head':'',
+   m.headWeeks?hmNum(m.headHC)+' HC / '+m.headWeeks+'w head'+(m.headPattern==='hold'?' (hold)':' (ramp)'):'',
    hmNum(m.vendorHC)+' HC base',
-   m.tailWeeks?hmNum(m.tailHC)+' HC / '+m.tailWeeks+'w tail':''
+   m.tailWeeks?hmNum(m.tailHC)+' HC / '+m.tailWeeks+'w tail'+(m.tailPattern==='hold'?' (hold)':' (ramp)'):''
  ].filter(Boolean).join(' · ');
  return m.vendorMode==='ramp'?hmNum(m.vendorHC)+' → '+hmNum(m.vendorHCEnd)+' HC':
    m.vendorMode==='partial'?'−'+hmNum(m.vendorHC)+' HC':m.vendorMode==='full'?'FULL':'No HC change';
@@ -17248,6 +17251,7 @@ function tmSave(pr,values,id=null){
   if(linked&&(!ep||values.start<ep.start||values.end>ep.end||mode==='full'))return false;
   const hc=Number(values.vendorHC??previous?.vendorHC),hcEnd=Number(values.vendorHCEnd??previous?.vendorHCEnd);
   const edges=Object.fromEntries(['headHC','tailHC','headWeeks','tailWeeks'].map(k=>[k,Number(values[k]??previous?.[k])]));
+  for(const k of ['headPattern','tailPattern'])edges[k]=(values[k]??previous?.[k])==='hold'?'hold':'ramp';
   if(mode==='edges'&&!tmVendorEdgesConfig({...values,...edges,vendorHC:hc}))return false;
   if(mode==='partial'&&(!Number.isFinite(hc)||hc<=0||Math.abs(hc*2-Math.round(hc*2))>1e-6))return false;
   if(mode==='ramp'){
@@ -17362,6 +17366,8 @@ function tmOpen(pr,dept,start,end,m=null,kind='marker'){
   $('#tmTailHC').value=m?.tailHC??m?.vendorHCEnd??m?.vendorHC??1;
   $('#tmHeadWeeks').value=m?.headWeeks??(defaultSpan?1:0);
   $('#tmTailWeeks').value=m?.tailWeeks??(defaultSpan?.steps>0?1:0);
+  $('#tmHeadPattern').value=m?.vendorMode==='edges'&&m.headPattern!=='hold'?'ramp':'hold';
+  $('#tmTailPattern').value=m?.vendorMode==='edges'&&m.tailPattern!=='hold'?'ramp':'hold';
   $('#tmDialogContext').textContent=pr.name+' · '+dept;
   $('#tmName').value=m?.name||'';$('#tmColor').value=vendor?'#e5b96a':m?.color||'#a78bfa';
   $('#tmStart').value=m?.start||start;$('#tmEnd').value=m?.end||end;
@@ -17382,7 +17388,7 @@ function tmVendorSync(vendor=tmEditing?.kind==='vendor'){
   $('#tmVendorNote').textContent=mode==='note'?'Shows the vendor and dates without changing the Plan.':mode==='full'?
     'Removes all demand for this project department during these dates. Existing artist bookings stay intact.':mode==='ramp'?
     'Interpolates Vendor HC by week (0.5 steps) and subtracts it from this department’s plan. A one-week range needs equal values. Existing artist bookings stay intact.':
-    mode==='edges'?'Head ramps into base HC. Tail ramps out from base HC. The weeks in between stay at base. Use 0 weeks to skip an end.':
+    mode==='edges'?'Hold keeps the entered HC for every selected head or tail week. Ramp interpolates to or from base. Use 0 weeks to skip an end.':
     'Subtracts this amount from the project department plan during these dates. Does not change existing artist bookings.';
   $('#tmVendorMode').disabled=!vendor;
   $('#tmVendorHCField').hidden=!hc;
@@ -17394,12 +17400,12 @@ function tmVendorSync(vendor=tmEditing?.kind==='vendor'){
   $('#tmVendorHCEnd').disabled=!ramp;
   $('#tmVendorHCEnd').required=ramp;
   $('#tmVendorEdges').hidden=!edges;
-  for(const field of $('#tmVendorEdges').querySelectorAll('input')){field.disabled=!edges;field.required=edges;}
+  for(const field of $('#tmVendorEdges').querySelectorAll('input,select')){field.disabled=!edges;field.required=edges;}
   tmVendorEdgesPreview();
 }
 function tmVendorEdgesInput(){
   const num=id=>$(id).valueAsNumber;
-  return {start:$('#tmStart').value,end:$('#tmEnd').value,vendorHC:num('#tmVendorHC'),headHC:num('#tmHeadHC'),headWeeks:num('#tmHeadWeeks'),tailHC:num('#tmTailHC'),tailWeeks:num('#tmTailWeeks')};
+  return {start:$('#tmStart').value,end:$('#tmEnd').value,vendorHC:num('#tmVendorHC'),headHC:num('#tmHeadHC'),headWeeks:num('#tmHeadWeeks'),tailHC:num('#tmTailHC'),tailWeeks:num('#tmTailWeeks'),headPattern:$('#tmHeadPattern').value,tailPattern:$('#tmTailPattern').value};
 }
 function tmVendorEdgesPreview(){
   const node=$('#tmVendorEdgesPreview');
@@ -17410,7 +17416,7 @@ function tmVendorEdgesPreview(){
   const rest=p.count-p.headWeeks-p.tailWeeks;
   node.textContent=p.count+' weeks · '+rest+' middle weeks'+(p.count<=16?' · '+Array.from({length:p.count},(_,i)=>hmNum(tmVendorEdgesWeek(p,i))).join(' / ')+' HC':'');
 }
-for(const id of ['#tmStart','#tmEnd','#tmVendorHC','#tmHeadHC','#tmHeadWeeks','#tmTailHC','#tmTailWeeks']){
+for(const id of ['#tmStart','#tmEnd','#tmVendorHC','#tmHeadHC','#tmHeadWeeks','#tmTailHC','#tmTailWeeks','#tmHeadPattern','#tmTailPattern']){
  $('#'+id.slice(1)).addEventListener('input',tmVendorEdgesPreview);
 }
 $('#tmVendorMode').addEventListener('change',()=>tmVendorSync());
@@ -17989,7 +17995,7 @@ async function ghSave(auto=false){
  try{localStorage.setItem(ghBackupKey,before);}catch(e){throw Error('Unable to keep local recovery. Export JSON and free storage first.');}
  let sha=r?.sha;
  if(!r||!equal_(merged.data,cloud)){
-   const body={message:'V256 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
+   const body={message:'V257 '+ghRole+' · Merge manpower changes '+new Date().toISOString(),content:encoded,branch:c.branch,...(r?{sha:r.sha}:{})};
    const out=await ghAPI(ghFileURL(c),{method:'PUT',body});
    if(!out?.content?.sha){ghBase=undefined;throw Error('Unknown write result. Check / load Cloud before retrying.');}
    sha=out.content.sha;
